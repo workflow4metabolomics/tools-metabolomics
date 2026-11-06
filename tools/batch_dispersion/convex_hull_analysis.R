@@ -28,6 +28,12 @@ option_list <- list(
         help = "variableMetadata containing the data",
         metavar = "NAME"
     ),
+    make_option(c("--log10"),
+        type = "logical",
+        default = FALSE,
+        help = "Apply log10 transformation to the data",
+        metavar = "BOOL"
+    ),
     make_option(c("--single_graph"),
         type = "logical",
         default = FALSE,
@@ -111,6 +117,11 @@ mode <- opt$mode
 
 #### ---- Create data ----
 dataMatrix_t <- t(dataMatrix)
+
+if (opt$log10) {
+    dataMatrix_t <- log10(dataMatrix_t)
+}
+
 pool_s <- transform(merge(sampleMetadata, dataMatrix_t, by = 0), row.names = Row.names, Row.names = NULL)
 pool_s <- pool_s[order(pool_s[[order_col]]), ]
 if (length(variables) == 0) {
@@ -151,7 +162,8 @@ tryCatch(
             shared_single_plot_convex_hulls(
                 target_file_path = opt$output_plot,
                 convex_analysis_res = result,
-                show_points = opt$points
+                show_points = opt$points,
+                standardize_per_variable = TRUE
             )
         } else {
             plot_all_convex_hulls(

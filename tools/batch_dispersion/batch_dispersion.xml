@@ -37,6 +37,7 @@
                 --variables '$variables'
             #end if
             --single_graph '$single_graph'
+            --log10 '$log10_flag'
             --mode '$mode'
             --points '$points'
             --output_plot '$output_plot'
@@ -62,6 +63,8 @@
                 <column name="value" index="0"/>
             </options>
         </param>
+        <param name='log10_flag' type='boolean' truevalue='TRUE' falsevalue='FALSE' checked='true'
+               label="Apply log10 transformation to the data"/>
         <conditional name="graph_type">
             <param name='mode' type='select'
                label='Sample order mode'
@@ -94,6 +97,7 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
             <param name="points" value="TRUE"/>
@@ -107,6 +111,7 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name='variables' value="Intensity1"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
@@ -121,6 +126,7 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name='variables' value="Intensity2"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
@@ -135,6 +141,7 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name='variables' value="Intensity1,Intensity2"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
@@ -149,6 +156,7 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name="graph_type|single_graph" value="true"/>
             <param name="graph_type|mode" value="global"/>
             <param name="points" value="TRUE"/>

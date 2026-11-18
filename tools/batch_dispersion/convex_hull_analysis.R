@@ -40,6 +40,12 @@ option_list <- list(
         help = "Display all variables on the same graph",
         metavar = "BOOL"
     ),
+    make_option(c("--compact_batch_display"),
+        type = "logical",
+        default = FALSE,
+        help = "Display batches in a compact way",
+        metavar = "BOOL"
+    ),
     make_option(c("--mode"),
         type = "character",
         default = "global",
@@ -163,14 +169,16 @@ tryCatch(
                 target_file_path = opt$output_plot,
                 convex_analysis_res = result,
                 show_points = opt$points,
-                standardize_per_variable = TRUE
+                standardize_per_variable = TRUE,
+                use_compact_order = opt$compact_batch_display
             )
         } else {
             plot_all_convex_hulls(
                 target_file_path = opt$output_plot,
                 convex_analysis_res = result,
                 show_points = opt$points,
-                mode = mode
+                mode = mode,
+                use_compact_order = opt$compact_batch_display
             )
         }
         cat("Plot saved as", opt$output_plot, "\n")

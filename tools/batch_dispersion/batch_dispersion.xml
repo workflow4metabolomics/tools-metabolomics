@@ -1,10 +1,10 @@
 <tool id="batch_dispersion" name="Batch Dispersion" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@"
-      profile="23.0">
+      profile="23.1">
     <description>
         Indicators computation and convex hull plots to assess intra and inter batch dispersion.
     </description>
     <macros>
-        <token name="@TOOL_VERSION@">0.1.6</token>
+        <token name="@TOOL_VERSION@">0.2.0</token>
         <token name="@VERSION_SUFFIX@">0</token>
     </macros>
     <edam_topics>
@@ -17,8 +17,10 @@
     </creator>
     <requirements>
         <requirement type="package" version="4.5.2">r-base</requirement>
-	    <requirement type="package" version="3.5.2">r-ggplot2</requirement>
-	    <requirement type="package" version="1.7.5">r-optparse</requirement>
+        <requirement type="package" version="1.4.1">r-qpdf</requirement>
+        <requirement type="package" version="1.7.5">r-optparse</requirement>
+        <requirement type="package" version="1.2.0">r-cowplot</requirement>
+        <requirement type="package" version="3.5.2">r-ggplot2</requirement>
         <requirement type="package" version="@TOOL_VERSION@">r-dispersionindicators</requirement>
     </requirements>
     
@@ -37,6 +39,8 @@
                 --variables '$variables'
             #end if
             --single_graph '$single_graph'
+            --compact_batch_display '$compact_batch_display'
+            --log10 '$log10_flag'
             --mode '$mode'
             --points '$points'
             --output_plot '$output_plot'
@@ -62,6 +66,8 @@
                 <column name="value" index="0"/>
             </options>
         </param>
+        <param name='log10_flag' type='boolean' truevalue='TRUE' falsevalue='FALSE' checked='true'
+               label="Apply log10 transformation to the data"/>
         <conditional name="graph_type">
             <param name='mode' type='select'
                label='Sample order mode'
@@ -72,9 +78,12 @@
             <when value="global">
                 <param name='single_graph' type='boolean' truevalue='TRUE' falsevalue='FALSE' checked='true'
                        label='Display all variables on the same graph (in case of global sample order)'/>
+                <param name="compact_batch_display" type="boolean" truevalue="TRUE" falsevalue="FALSE" checked="false"
+                       label="Compact batch display"/>
             </when>
             <when value="batchwise">
                 <param name='single_graph' type='hidden' value='false'/>
+                <param name="compact_batch_display" type="hidden" value="false"/>
             </when>
         </conditional>
     	<param name='points' type='boolean' truevalue='TRUE' falsevalue='FALSE' checked='true' label='Display points on the graph'/>
@@ -94,8 +103,10 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
+            <param name="graph_type|compact_batch_display" value="false"/>
             <param name="points" value="TRUE"/>
             <output name="output_plot" file="expected_plots_all.pdf" compare="sim_size" delta_frac="0.1"/>
             <output name="output_vm" file="expected_variable_metadata_all.txt"/>
@@ -107,9 +118,11 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name='variables' value="Intensity1"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
+            <param name="graph_type|compact_batch_display" value="false"/>
             <param name="points" value="TRUE"/>
             <output name="output_plot" file="expected_plot_int1.pdf" compare="sim_size" delta_frac="0.1"/>
             <output name="output_vm" file="expected_variable_metadata1.txt"/>
@@ -121,9 +134,11 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name='variables' value="Intensity2"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
+            <param name="graph_type|compact_batch_display" value="false"/>
             <param name="points" value="TRUE"/>
             <output name="output_plot" file="expected_plot_int2.pdf" compare="sim_size" delta_frac="0.1"/>
             <output name="output_vm" file="expected_variable_metadata2.txt"/>
@@ -135,9 +150,11 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name='variables' value="Intensity1,Intensity2"/>
             <param name="graph_type|single_graph" value="false"/>
             <param name="graph_type|mode" value="global"/>
+            <param name="graph_type|compact_batch_display" value="false"/>
             <param name="points" value="TRUE"/>
             <output name="output_plot" file="expected_plots_all.pdf" compare="sim_size" delta_frac="0.1"/>
             <output name="output_vm" file="expected_variable_metadata_all.txt"/>
@@ -149,8 +166,10 @@
             <param name="variableMetadata" value="convexdispersion_variableMetadata.txt"/>
             <param name="batch_col" value='2'/>
             <param name="sample_order_col" value='3'/>
+            <param name="log10_flag" value="FALSE"/>
             <param name="graph_type|single_graph" value="true"/>
             <param name="graph_type|mode" value="global"/>
+            <param name="graph_type|compact_batch_display" value="false"/>
             <param name="points" value="TRUE"/>
             <output name="output_plot" file="expected_single_plot.pdf" compare="sim_size" delta_frac="0.1"/>
             <output name="output_vm" file="expected_variable_metadata_all.txt"/>
@@ -283,6 +302,11 @@ TOOL PARAMETERS
   | **FALSE (unchecked):** Display each variable on a separate graph.
   | Default: FALSE
 
+**compact_batch_display:**
+  | **TRUE (checked):** Display batches in a compact manner, i.e. only one sample order increment within batch samples and two between batches.
+  | **FALSE (unchecked):** Display batches correspondingly to the true sample order.
+  | Default: FALSE
+
 **points:**
   | **TRUE (checked):** Display individual intensity data points on the convex hull plots.
   | **FALSE (unchecked):** Show only the convex hull polygon without data points.
@@ -325,6 +349,13 @@ KNOWN ISSUES
 ==========
 CHANGE LOG
 ==========
+
+-------------------------------
+Version 0.2.0+galaxy0
+-------------------------------
+
+Compact display option
+Minor display improvement (scientific notations of indicators on plots, handling of legend overflow)
 
 -------------------------------
 Version 0.1.5+galaxy1

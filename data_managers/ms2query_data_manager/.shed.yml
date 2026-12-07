@@ -9,7 +9,7 @@ long_description: |
 
   Part of the W4M project: http://workflow4metabolomics.org
 homepage_url: https://github.com/iomega/ms2query
-remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/ms2query_data_manager
+remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/data_managers/ms2query_data_manager
 name: data_manager_ms2query_library
 owner: workflow4metabolomics
 type: unrestricted

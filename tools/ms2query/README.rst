@@ -19,12 +19,28 @@ Tools
     either by re-using the published MS2Deepscore/Spec2Vec models or by training
     new models. The resulting zip is installed with the data manager below.
 
+Dependencies
+------------
+
+Both tools require ``ms2query=1.2.3`` and an explicitly pinned
+``ms2deepscore=0.5.0``. The MS2Query 1.2.3 conda recipe leaves ms2deepscore
+unconstrained, so a solve today picks ms2deepscore 1.0.0, which is incompatible
+with the matchms 0.17.0 that ms2query pins (``ImportError: load_spectra``).
+0.5.0 is the version shipped in the published biocontainer
+``ms2query:1.2.3--pyhdfd78af_0``, i.e. exactly what nf-core/metaboigniter runs.
+That image (built 2023-10-09) contains: ms2query 1.2.3, ms2deepscore 0.5.0,
+matchms 0.17.0, matchmsextras 0.4.1, spec2vec 0.8.0, tensorflow 2.8.1 (CPU),
+rdkit 2023.03.3, pandas 1.5.3, numpy 1.24.4, scikit-learn 1.3.1, onnx 1.12.0,
+onnxruntime 1.16.0, gensim 4.3.2, h5py 3.9.0 and python 3.10.8. The tools also
+declare that biocontainer explicitly, so container-based instances run in the
+byte-identical environment.
+
 Libraries
 ---------
 
 Libraries (models + embeddings + SQLite spectra database) are installed per
 instance by the *MS2Query library* data manager from the companion repository
-``data_manager_ms2query_library``:
+``data_manager_ms2query_library`` (``data_managers/ms2query_data_manager``):
 
 - GNPS 15-12-2021, positive mode -- https://doi.org/10.5281/zenodo.7947603 (~2 GB)
 - GNPS 15-12-2021, negative mode -- https://doi.org/10.5281/zenodo.7944658 (~0.9 GB)

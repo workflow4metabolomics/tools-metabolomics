@@ -1,12 +1,23 @@
 <?xml version="1.0"?>
 <macros>
     <token name="@TOOL_VERSION@">1.2.3</token>
+    <token name="@MS2DEEPSCORE_VERSION@">0.5.0</token>
     <token name="@VERSION_SUFFIX@">0</token>
     <token name="@PROFILE@">23.0</token>
 
+    <!-- The MS2Query 1.2.3 conda recipe does not constrain ms2deepscore, so an
+         unpinned solve pulls ms2deepscore 1.0.0 which is incompatible with the
+         matchms 0.17.0 that ms2query pins (ImportError: load_spectra). The
+         published biocontainer for MS2Query 1.2.3 (pyhdfd78af_0, built
+         2023.10.09) and therefore nf-core/metaboigniter ships
+         ms2deepscore 0.5.0, matchms 0.17.0, spec2vec 0.8.0, tensorflow 2.8.1,
+         rdkit 2023.03.3, pandas 1.5.3, numpy 1.24.4 and python 3.10.8, so pin
+         ms2deepscore to the same version to get a consistent environment
+         without the container. -->
     <xml name="requirements">
         <requirements>
             <requirement type="package" version="@TOOL_VERSION@">ms2query</requirement>
+            <requirement type="package" version="@MS2DEEPSCORE_VERSION@">ms2deepscore</requirement>
             <container type="docker">quay.io/biocontainers/ms2query:@TOOL_VERSION@--pyhdfd78af_0</container>
         </requirements>
     </xml>

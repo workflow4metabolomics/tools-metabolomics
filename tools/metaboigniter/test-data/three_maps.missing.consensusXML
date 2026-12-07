@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <?xml-stylesheet type="text/xsl" href="https://www.openms.de/xml-stylesheet/ConsensusXML.xsl" ?>
-<consensusXML version="1.7" id="cm_9000643929090885635" experiment_type="label-free" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/ConsensusXML_1_7.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<consensusXML version="1.7" id="cm_775898225002038063" experiment_type="label-free" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/ConsensusXML_1_7.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<IdentificationRun id="PI_0" date="0000-00-00T00:00:00" search_engine="" search_engine_version="">
+		<SearchParameters db="" db_version="" taxonomy="" mass_type="monoisotopic" charges="" enzyme="unknown_enzyme" missed_cleavages="0" precursor_peak_tolerance="0" precursor_peak_tolerance_ppm="false" peak_mass_tolerance="0" peak_mass_tolerance_ppm="false" >
+		</SearchParameters>
+		<ProteinIdentification score_type="" higher_score_better="true" significance_threshold="0">
+		</ProteinIdentification>
+	</IdentificationRun>
 	<mapList count="3">
 		<map id="0" name="map_1.mzML" unique_id="1000" label="" size="1">
 		</map>
@@ -10,12 +16,21 @@
 		</map>
 	</mapList>
 	<consensusElementList>
-		<consensusElement id="e_9867900325917729459" quality="0.0" charge="1">
+		<consensusElement id="e_5927587681210298423" quality="0.0" charge="1">
 			<centroid rt="100.0" mz="181.070699999999988" it="1.5e04"/>
 			<groupedElementList>
 				<element map="0" id="300" rt="100.0" mz="181.070699999999988" it="7000.0" charge="1"/>
 				<element map="1" id="301" rt="100.0" mz="181.070699999999988" it="8000.0" charge="1"/>
 			</groupedElementList>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="181.0707" RT="100" >
+				<UserParam type="floatList" name="masstrace_centroid_mz" value="[181.070699999999988, 182.07405]"/>
+				<UserParam type="floatList" name="masstrace_intensity" value="[1.5e04, 1500.0]"/>
+				<UserParam type="floatList" name="isotope_calcdist_mz" value="[181.070699999999988, 182.07405]"/>
+				<UserParam type="floatList" name="isotope_calcdist_int" value="[1.5e04, 1500.0]"/>
+				<UserParam type="float" name="feature_quality" value="1.0"/>
+				<UserParam type="int" name="map_index" value="0"/>
+				<UserParam type="float" name="normalized_intensity" value="1.0"/>
+			</PeptideIdentification>
 		</consensusElement>
 	</consensusElementList>
 </consensusXML>

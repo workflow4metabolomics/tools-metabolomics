@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<featureMap version="1.9" id="fm_5687878936073502936" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/FeatureXML_1_9.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<featureList count="5">
+		<feature id="f_2594134688868386452">
+			<position dim="0">100.0</position>
+			<position dim="1">100.0</position>
+			<intensity>1000.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+		</feature>
+		<feature id="f_3987086270462694099">
+			<position dim="0">200.0</position>
+			<position dim="1">150.0</position>
+			<intensity>4000.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+		</feature>
+		<feature id="f_8421949024263656224">
+			<position dim="0">100.0</position>
+			<position dim="1">181.070699999999988</position>
+			<intensity>7000.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+		</feature>
+		<feature id="f_15563217166547548627">
+			<position dim="0">100.0</position>
+			<position dim="1">100.0</position>
+			<intensity>1100.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+		</feature>
+		<feature id="f_14908351594696641154">
+			<position dim="0">300.0</position>
+			<position dim="1">300.0</position>
+			<intensity>50.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+		</feature>
+	</featureList>
+</featureMap>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<featureMap version="1.9" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/FeatureXML_1_9.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<IdentificationRun id="PI_0" date="0000-00-00T00:00:00" search_engine="" search_engine_version="">
+		<SearchParameters db="" db_version="" taxonomy="" mass_type="monoisotopic" charges="" enzyme="unknown_enzyme" missed_cleavages="0" precursor_peak_tolerance="0" precursor_peak_tolerance_ppm="false" peak_mass_tolerance="0" peak_mass_tolerance_ppm="false" >
+		</SearchParameters>
+		<ProteinIdentification score_type="" higher_score_better="true" significance_threshold="0">
+		</ProteinIdentification>
+	</IdentificationRun>
+	<featureList count="3">
+		<feature id="f_100">
+			<position dim="0">100.0</position>
+			<position dim="1">100.0</position>
+			<intensity>1000.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="100" RT="100" >
+				<UserParam type="floatList" name="isotope_calcdist_mz" value="[100.0]"/>
+				<UserParam type="floatList" name="isotope_calcdist_int" value="[300.0]"/>
+				<UserParam type="stringList" name="masstrace_intensity" value="[]"/>
+				<UserParam type="stringList" name="masstrace_centroid_mz" value="[]"/>
+				<UserParam type="float" name="feature_quality" value="1.0"/>
+				<UserParam type="float" name="normalized_intensity" value="0.083333333333333"/>
+			</PeptideIdentification>
+		</feature>
+		<feature id="f_101">
+			<position dim="0">200.0</position>
+			<position dim="1">150.0</position>
+			<intensity>4000.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="150" RT="200" >
+				<UserParam type="stringList" name="isotope_calcdist_mz" value="[]"/>
+				<UserParam type="stringList" name="isotope_calcdist_int" value="[]"/>
+				<UserParam type="stringList" name="masstrace_intensity" value="[]"/>
+				<UserParam type="stringList" name="masstrace_centroid_mz" value="[]"/>
+				<UserParam type="float" name="feature_quality" value="1.0"/>
+				<UserParam type="float" name="normalized_intensity" value="0.333333333333333"/>
+			</PeptideIdentification>
+		</feature>
+		<feature id="f_102">
+			<position dim="0">100.0</position>
+			<position dim="1">181.070699999999988</position>
+			<intensity>7000.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="181.0707" RT="100" >
+				<UserParam type="floatList" name="isotope_calcdist_mz" value="[181.070693969726563, 182.074005126953125]"/>
+				<UserParam type="floatList" name="isotope_calcdist_int" value="[1.0e04, 500.0]"/>
+				<UserParam type="stringList" name="masstrace_intensity" value="[]"/>
+				<UserParam type="stringList" name="masstrace_centroid_mz" value="[]"/>
+				<UserParam type="float" name="feature_quality" value="1.0"/>
+				<UserParam type="float" name="normalized_intensity" value="0.583333333333333"/>
+			</PeptideIdentification>
+		</feature>
+	</featureList>
+</featureMap>

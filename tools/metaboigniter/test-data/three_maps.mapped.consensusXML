@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="https://www.openms.de/xml-stylesheet/ConsensusXML.xsl" ?>
+<consensusXML version="1.7" id="cm_775898225002038063" experiment_type="label-free" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/ConsensusXML_1_7.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<IdentificationRun id="PI_0" date="0000-00-00T00:00:00" search_engine="" search_engine_version="">
+		<SearchParameters db="" db_version="" taxonomy="" mass_type="monoisotopic" charges="" enzyme="unknown_enzyme" missed_cleavages="0" precursor_peak_tolerance="0" precursor_peak_tolerance_ppm="false" peak_mass_tolerance="0" peak_mass_tolerance_ppm="false" >
+		</SearchParameters>
+		<ProteinIdentification score_type="" higher_score_better="true" significance_threshold="0">
+		</ProteinIdentification>
+	</IdentificationRun>
+	<mapList count="3">
+		<map id="0" name="map_1.mzML" unique_id="1000" label="" size="1">
+		</map>
+		<map id="1" name="map_2.mzML" unique_id="1001" label="" size="1">
+		</map>
+		<map id="2" name="map_3.mzML" unique_id="1002" label="" size="1">
+		</map>
+	</mapList>
+	<consensusElementList>
+		<consensusElement id="e_2343649294305816709" quality="0.0" charge="1">
+			<centroid rt="100.0" mz="100.0" it="6000.0"/>
+			<groupedElementList>
+				<element map="0" id="100" rt="100.0" mz="100.0" it="1000.0" charge="1"/>
+				<element map="1" id="101" rt="100.0" mz="100.0" it="2000.0" charge="1"/>
+				<element map="2" id="102" rt="100.0" mz="100.0" it="3000.0" charge="1"/>
+			</groupedElementList>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="100" RT="100" >
+				<UserParam type="floatList" name="masstrace_centroid_mz" value="[100.0, 101.003349999999998]"/>
+				<UserParam type="floatList" name="masstrace_intensity" value="[6000.0, 600.0]"/>
+				<UserParam type="floatList" name="isotope_calcdist_mz" value="[100.0, 101.003349999999998]"/>
+				<UserParam type="floatList" name="isotope_calcdist_int" value="[6000.0, 600.0]"/>
+				<UserParam type="float" name="feature_quality" value="1.0"/>
+				<UserParam type="int" name="map_index" value="0"/>
+				<UserParam type="float" name="normalized_intensity" value="1.0"/>
+			</PeptideIdentification>
+		</consensusElement>
+		<consensusElement id="e_4767544534054186793" quality="0.0" charge="1">
+			<centroid rt="200.0" mz="150.0" it="1.5e04"/>
+			<groupedElementList>
+				<element map="0" id="200" rt="200.0" mz="150.0" it="4000.0" charge="1"/>
+				<element map="1" id="201" rt="200.0" mz="150.0" it="5000.0" charge="1"/>
+				<element map="2" id="202" rt="200.0" mz="150.0" it="6000.0" charge="1"/>
+			</groupedElementList>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="150" RT="200" >
+				<UserParam type="floatList" name="masstrace_centroid_mz" value="[150.0, 151.003350000000012]"/>
+				<UserParam type="floatList" name="masstrace_intensity" value="[1.5e04, 1500.0]"/>
+				<UserParam type="floatList" name="isotope_calcdist_mz" value="[150.0, 151.003350000000012]"/>
+				<UserParam type="floatList" name="isotope_calcdist_int" value="[1.5e04, 1500.0]"/>
+				<UserParam type="float" name="feature_quality" value="1.0"/>
+				<UserParam type="int" name="map_index" value="0"/>
+				<UserParam type="float" name="normalized_intensity" value="1.0"/>
+			</PeptideIdentification>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="150" RT="200" spectrum_reference="controllerType=0 controllerNumber=1 scan=3" >
+				<UserParam type="int" name="spectrum_index" value="2"/>
+				<UserParam type="string" name="id_file" value="tiny_ms2.mzML"/>
+				<UserParam type="int" name="id_file_index" value="0"/>
+			</PeptideIdentification>
+		</consensusElement>
+		<consensusElement id="e_5927587681210298423" quality="0.0" charge="1">
+			<centroid rt="100.0" mz="181.070699999999988" it="1.5e04"/>
+			<groupedElementList>
+				<element map="0" id="300" rt="100.0" mz="181.070699999999988" it="7000.0" charge="1"/>
+				<element map="1" id="301" rt="100.0" mz="181.070699999999988" it="8000.0" charge="1"/>
+			</groupedElementList>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="181.0707" RT="100" >
+				<UserParam type="floatList" name="masstrace_centroid_mz" value="[181.070699999999988, 182.07405]"/>
+				<UserParam type="floatList" name="masstrace_intensity" value="[1.5e04, 1500.0]"/>
+				<UserParam type="floatList" name="isotope_calcdist_mz" value="[181.070699999999988, 182.07405]"/>
+				<UserParam type="floatList" name="isotope_calcdist_int" value="[1.5e04, 1500.0]"/>
+				<UserParam type="float" name="feature_quality" value="1.0"/>
+				<UserParam type="int" name="map_index" value="0"/>
+				<UserParam type="float" name="normalized_intensity" value="1.0"/>
+			</PeptideIdentification>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="181.0707" RT="100" spectrum_reference="controllerType=0 controllerNumber=1 scan=2" >
+				<UserParam type="int" name="spectrum_index" value="1"/>
+				<UserParam type="string" name="id_file" value="tiny_ms2.mzML"/>
+				<UserParam type="int" name="id_file_index" value="0"/>
+			</PeptideIdentification>
+		</consensusElement>
+	</consensusElementList>
+</consensusXML>

@@ -33,8 +33,8 @@ python '$__tool_directory__/bin/cleanup.py'
                help="sirius_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
         <param name="fingerid" type="data" format="tabular" optional="true" label="CSI:FingerID structure results"
                help="fingerid_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
-        <param name="ms2query" type="data" format="csv" optional="true" label="MS2Query results"
-               help="MS2Query CSV output. Optional."/>
+        <param name="ms2query" type="data" format="csv,tsv,tabular" optional="true" label="MS2Query results"
+               help="MS2Query result table. The upstream script reads this table tab separated, so a tab separated table (as written by metaboigniter concatenate tables with TSV output) is required for the feature IDs to be rewritten."/>
     </inputs>
     <outputs>
         <data name="quantification" format="tsv" label="${tool.name} on ${on_string}: quantification and identifications"/>
@@ -44,7 +44,7 @@ python '$__tool_directory__/bin/cleanup.py'
         <data name="fingerid_annotated" format="tabular" from_work_dir="annotated/fingerid.tsv" label="${tool.name} on ${on_string}: CSI:FingerID results with feature IDs">
             <filter>fingerid</filter>
         </data>
-        <data name="ms2query_annotated" format="tsv" from_work_dir="annotated/ms2query.tsv" label="${tool.name} on ${on_string}: MS2Query results with feature IDs">
+        <data name="ms2query_annotated" format="tabular" from_work_dir="annotated/ms2query.tsv" label="${tool.name} on ${on_string}: MS2Query results with feature IDs">
             <filter>ms2query</filter>
         </data>
     </outputs>
@@ -57,7 +57,7 @@ python '$__tool_directory__/bin/cleanup.py'
             <param name="consensus" value="three_maps.consensusXML" ftype="consensusxml"/>
             <param name="sirius" value="sirius_sample.tsv" ftype="tabular"/>
             <param name="fingerid" value="fingerid_sample.tsv" ftype="tabular"/>
-            <param name="ms2query" value="ms2query_sample.csv" ftype="csv"/>
+            <param name="ms2query" value="ms2query_sample.tsv" ftype="tabular"/>
             <output name="quantification">
                 <assert_contents>
                     <has_text text="feature_ids"/>
@@ -119,8 +119,11 @@ Notes
 -----
 
 The upstream script drops the ``sequence`` column of the consensus map data
-frame unconditionally; with pyOpenMS 2.9.1 that column does not exist, so the
-vendored copy is patched to drop it only if it is present.
+frame unconditionally. ``ConsensusMap.get_df()`` provides that column in pyOpenMS
+2.9.1, so the vendored script is unchanged.
+
+The identification tables are read and written tab separated regardless of their
+file extension, so the MS2Query table has to be tab separated.
     ]]></help>
     <expand macro="citations"/>
 </tool>

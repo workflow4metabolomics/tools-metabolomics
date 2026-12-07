@@ -35,31 +35,66 @@ def make_spectrum(level, rt, mz, intensity, precursor_mz=None, charge=None):
 
 def write_mzml(path, spectra):
     experiment = py.MSExperiment()
-    for spectrum in spectra:
+    source_file = py.SourceFile()
+    source_file.setNameOfFile(os.path.basename(path))
+    source_file.setPathToFile(os.path.abspath(path))
+    source_file.setFileType("mzML")
+    # Thermo RAW native ID format, needed by pyopenms.SpectrumLookup
+    source_file.setNativeIDType("Thermo RAW file")
+    source_file.setNativeIDTypeAccession("MS:1000768")
+    experiment.setSourceFiles([source_file])
+    for index, spectrum in enumerate(spectra, start=1):
+        spectrum.setNativeID("controllerType=0 controllerNumber=1 scan=%d" % index)
         experiment.addSpectrum(spectrum)
     py.MzMLFile().store(path, experiment)
 
 
-def make_mzml(path, ms2_rt, ms2_mz=181.0707, shift=0.0):
-    """One MS1 spectrum plus one MS2 spectrum of a glucose-like compound."""
-    ms1 = make_spectrum(
-        1,
-        100.0 + shift,
-        [181.0707 + shift * 0.001, 182.0740, 100.0, 200.0],
-        [10000.0, 500.0, 300.0, 200.0],
-    )
-    ms2 = make_spectrum(
-        2,
-        ms2_rt,
-        [163.0601, 145.0495, 127.0390, 85.0284, 61.0284, 43.0180],
-        [500.0, 400.0, 300.0, 200.0, 150.0, 100.0],
-        precursor_mz=ms2_mz,
-        charge=1,
-    )
-    write_mzml(path, [ms1, ms2])
+def make_mzml(path, ms2_spectra):
+    """One MS1 spectrum plus one MS2 spectrum per entry of ``ms2_spectra``.
+
+    ``ms2_spectra`` is a list of (retention time, precursor m/z) tuples.
+    """
+    spectra = [
+        make_spectrum(
+            1,
+            100.0,
+            [181.0707, 182.0740, 150.0, 100.0, 200.0],
+            [10000.0, 500.0, 8000.0, 300.0, 200.0],
+        )
+    ]
+    for rt, precursor_mz in ms2_spectra:
+        spectra.append(
+            make_spectrum(
+                2,
+                rt,
+                [163.0601, 145.0495, 127.0390, 85.0284, 61.0284, 43.0180],
+                [500.0, 400.0, 300.0, 200.0, 150.0, 100.0],
+                precursor_mz=precursor_mz,
+                charge=1,
+            )
+        )
+    write_mzml(path, spectra)
 
 
-def make_consensus(path, n_maps, features):
+def add_isotope_annotation(consensus_feature, intensity):
+    """Attach the C13 metadata that bin/c13detection.py writes."""
+    peptide = py.PeptideIdentification()
+    peptide.setRT(consensus_feature.getRT())
+    peptide.setMZ(consensus_feature.getMZ())
+    mz_values = [consensus_feature.getMZ(), consensus_feature.getMZ() + 1.00335]
+    intensities = [intensity, intensity / 10.0]
+    peptide.setIdentifier("UNKNOWN_SEARCH_RUN_IDENTIFIER")
+    peptide.setMetaValue("masstrace_centroid_mz", mz_values)
+    peptide.setMetaValue("masstrace_intensity", intensities)
+    peptide.setMetaValue("isotope_calcdist_mz", mz_values)
+    peptide.setMetaValue("isotope_calcdist_int", intensities)
+    peptide.setMetaValue("feature_quality", 1.0)
+    peptide.setMetaValue("map_index", 0)
+    peptide.setMetaValue("normalized_intensity", 1.0)
+    consensus_feature.setPeptideIdentifications([peptide])
+
+
+def make_consensus(path, n_maps, features, annotate_isotopes=False):
     """features: list of (mz, rt, [intensity, ...]) with one intensity per map."""
     consensus_map = py.ConsensusMap()
     headers = {}
@@ -70,6 +105,10 @@ def make_consensus(path, n_maps, features):
         header.unique_id = 1000 + index
         headers[index] = header
     consensus_map.setColumnHeaders(headers)
+    if annotate_isotopes:
+        run = py.ProteinIdentification()
+        run.setIdentifier("UNKNOWN_SEARCH_RUN_IDENTIFIER")
+        consensus_map.setProteinIdentifications([run])
     for number, (mz, rt, intensities) in enumerate(features):
         consensus_feature = py.ConsensusFeature()
         consensus_feature.setMZ(mz)
@@ -86,6 +125,8 @@ def make_consensus(path, n_maps, features):
             consensus_feature.insert(map_index, handle)
             total += intensity
         consensus_feature.setIntensity(total)
+        if annotate_isotopes:
+            add_isotope_annotation(consensus_feature, total)
         consensus_map.push_back(consensus_feature)
     consensus_map.sortByMZ()
     consensus_map.setUniqueIds()
@@ -165,9 +206,9 @@ def main():
     def path(name):
         return os.path.join(out, name)
 
-    make_mzml(path("tiny.mzML"), ms2_rt=100.0)
-    make_mzml(path("tiny_ms2.mzML"), ms2_rt=100.0, shift=0.0)
-    make_mzml(path("tiny_ms2b.mzML"), ms2_rt=400.0, shift=1.0)
+    make_mzml(path("tiny.mzML"), [(100.0, 181.0707)])
+    make_mzml(path("tiny_ms2.mzML"), [(100.0, 181.0707), (200.0, 150.0)])
+    make_mzml(path("tiny_ms2b.mzML"), [(400.0, 182.0740)])
 
     # three input maps; the last feature has a missing value in map 3
     make_consensus(
@@ -178,6 +219,7 @@ def main():
             (150.0, 200.0, [4000.0, 5000.0, 6000.0]),
             (181.0707, 100.0, [7000.0, 8000.0]),
         ],
+        annotate_isotopes=True,
     )
     make_consensus(path("single_map.consensusXML"), 1, [(181.0707, 100.0, [9000.0])])
 
@@ -211,9 +253,9 @@ def main():
         + TAB.join(["e_101", "InChI=1S/C9H12N2O4", "NC(=O)c1ccccc1", "1"]) + "\n",
     )
     write_text(
-        path("ms2query_sample.csv"),
-        ",".join(["feature_id", "ms2query_model_prediction", "smiles"]) + "\n"
-        + ",".join(["e_102", "0.85", "OCC1OC(O)C(O)C(O)C1O"]) + "\n",
+        path("ms2query_sample.tsv"),
+        TAB.join(["feature_id", "ms2query_model_prediction", "smiles"]) + "\n"
+        + TAB.join(["e_300", "0.85", "OCC1OC(O)C(O)C(O)C1O"]) + "\n",
     )
     write_text(
         path("sirius_sample_part1.tsv"),

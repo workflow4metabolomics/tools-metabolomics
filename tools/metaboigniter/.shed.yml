@@ -1,0 +1,28 @@
+categories:
+  - Metabolomics
+description: '[W4M][LC-MS] metaboigniter helper tools - pyOpenMS scripts and SIRIUS search'
+long_description: |
+  Galaxy wrappers for the helper scripts of nf-core/metaboigniter
+  (https://github.com/nf-core/metaboigniter), an untargeted LC-MS metabolomics
+  pipeline. The pipeline ships small pyOpenMS/pandas scripts in its bin/
+  directory and a bash driver for SIRIUS; none of them is available from
+  conda/bioconda as an executable, so they are vendored into this repository and
+  wrapped one tool per script.
+
+  Covered steps: splitting a consensus map into complete/missing features,
+  requantifying feature maps, building the FeatureFinderMetaboIdent search
+  library, merging feature maps, C13 isotope detection, MS/MS to consensus
+  mapping, splitting a consensus map for parallel identification, generating
+  SIRIUS .ms and MS2Query .mgf files, concatenating the per-part identification
+  tables, exporting the final quantification table, splitting MGF/.ms files,
+  merging file lists, and running SIRIUS.
+
+  Custom SIRIUS structure databases used by the SIRIUS tool are installed with
+  the companion data manager (data_manager_sirius_structure_db).
+
+  Part of the W4M project: http://workflow4metabolomics.org
+homepage_url: https://github.com/nf-core/metaboigniter
+remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/metaboigniter
+name: metaboigniter
+owner: workflow4metabolomics
+type: unrestricted

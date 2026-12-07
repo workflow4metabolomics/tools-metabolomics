@@ -1,0 +1,98 @@
+<tool id="metaboigniter_pyopenms_c13detection" name="metaboigniter C13 detection" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>annotate features with isotope patterns from the raw spectra</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/c13detection.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+python '$__tool_directory__/bin/c13detection.py'
+    --input_feature '$feature_map'
+    --input_mzml '$spectra'
+    --output_feature '$output'
+    --ppm $ppm
+    --mz $mz
+    --rt $rt
+    --iterations $iterations
+    --polarity '$polarity'
+    ]]></command>
+    <inputs>
+        <param name="feature_map" type="data" format="featurexml" label="Feature map"
+               help="FeatureXML file of one sample, e.g. after MetaboliteAdductDecharger."/>
+        <param name="spectra" type="data" format="mzml" label="Mass spectra"
+               help="mzML file of the same sample. Used to extract the isotope pattern around each feature."/>
+        <param argument="--ppm" type="float" value="10.0" min="0" label="m/z tolerance (ppm)"
+               help="Mass tolerance for finding the monoisotopic and the subsequent isotope peaks."/>
+        <param argument="--mz" type="float" value="6.5" min="0" label="m/z search window (Da)"
+               help="Window around the feature m/z in which the monoisotopic peak is searched."/>
+        <param argument="--rt" type="float" value="3.0" min="0" label="Retention time window (s)"
+               help="Window around the feature retention time in which isotope peaks are searched."/>
+        <param argument="--iterations" type="integer" value="3" min="0" max="20" label="Isotope peaks to look for"
+               help="Number of additional isotope peaks searched after the monoisotopic peak."/>
+        <param argument="--polarity" type="select" label="Polarity">
+            <option value="positive" selected="true">positive</option>
+            <option value="negative">negative</option>
+        </param>
+    </inputs>
+    <outputs>
+        <data name="output" format="featurexml" label="${tool.name} on ${on_string}: annotated feature map"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="feature_map" value="three_maps.featureXML" ftype="featurexml"/>
+            <param name="spectra" value="tiny.mzML" ftype="mzml"/>
+            <param name="polarity" value="positive"/>
+            <output name="output" file="three_maps.c13.featureXML" ftype="featurexml"/>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="feature_map" value="three_maps.featureXML" ftype="featurexml"/>
+            <param name="spectra" value="tiny.mzML" ftype="mzml"/>
+            <param name="iterations" value="1"/>
+            <param name="polarity" value="negative"/>
+            <output name="output">
+                <assert_contents>
+                    <has_text text="isotope_calcdist_mz"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Extracts the precursor isotope pattern of every feature from the raw spectra and
+stores it as peptide identification metadata on the feature, so that it can be
+used by SIRIUS later on.
+
+For each feature the tool
+
+1. searches the most intense peak within the ``m/z search window`` and the
+   ``m/z tolerance`` of the feature m/z and the ``retention time window`` of the
+   feature retention time,
+2. follows the C13/C12 mass difference (1.00335 Da, divided by the charge) for
+   ``Isotope peaks to look for`` steps,
+3. stores the measured pattern (``masstrace_centroid_mz``/``masstrace_intensity``)
+   together with the calculated pattern, the feature quality and the intensity
+   normalized to the sum of all features as metadata of a peptide identification
+   attached to the feature.
+
+This tool wraps ``bin/c13detection.py`` from nf-core/metaboigniter (MIT licence)
+and is called by the ``PYOPENMS_C13DETECTION`` step of the pipeline.
+
+Inputs
+------
+
+``Feature map``
+    FeatureXML of one sample; typically the output of MetaboliteAdductDecharger.
+
+``Mass spectra``
+    The mzML file the feature map was computed from.
+
+Outputs
+-------
+
+FeatureXML with one peptide identification per feature carrying the isotope
+pattern metadata. Convex hulls and subordinates are removed from the features.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

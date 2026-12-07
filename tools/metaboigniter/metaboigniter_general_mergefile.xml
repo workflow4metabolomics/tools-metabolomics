@@ -1,0 +1,81 @@
+<tool id="metaboigniter_general_mergefile" name="metaboigniter merge files" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>concatenate a list of files in collection order</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <requirements>
+        <requirement type="package" version="9.4">coreutils</requirement>
+    </requirements>
+    <version_command><![CDATA[cat --version | head -n 1]]></version_command>
+    <command detect_errors="aggressive"><![CDATA[
+#for $i, $part in enumerate($inputs)
+    #if $i == 0
+        cat '$part' > merged.dat &&
+    #else
+        cat '$part' >> merged.dat &&
+    #end if
+#end for
+true
+    ]]></command>
+    <inputs>
+        <param name="inputs" type="data" format="txt,mgf,msp,tabular,csv,json" multiple="true" min="1"
+               label="Files to concatenate"
+               help="The parts are concatenated in the order of the collection, e.g. the parts written by metaboigniter split MGF or .ms file."/>
+        <param argument="--output_format" type="select" label="Output format">
+            <option value="mgf" selected="true">MGF</option>
+            <option value="txt">Text</option>
+            <option value="tabular">Tabular</option>
+            <option value="csv">CSV</option>
+            <option value="json">JSON</option>
+        </param>
+    </inputs>
+    <outputs>
+        <data name="merged" format="mgf" from_work_dir="merged.dat" label="${tool.name} on ${on_string}: merged file">
+            <change_format>
+                <when input="output_format" value="txt" format="txt"/>
+                <when input="output_format" value="tabular" format="tabular"/>
+                <when input="output_format" value="csv" format="csv"/>
+                <when input="output_format" value="json" format="json"/>
+            </change_format>
+        </data>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="inputs" value="search_params_part1.mgf,search_params_part2.mgf" ftype="mgf"/>
+            <param name="output_format" value="mgf"/>
+            <output name="merged" file="search_params.merged.mgf" ftype="mgf"/>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="inputs" value="search_params_part1.ms,search_params_part2.ms" ftype="txt"/>
+            <param name="output_format" value="txt"/>
+            <output name="merged">
+                <assert_contents>
+                    <has_text text="&gt;compound"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Concatenates all files of a list collection into one file, preserving the order
+of the collection. It replaces the ``cat <parts> > <output>`` step
+(``GENERAL_MERGEFILE``) of nf-core/metaboigniter and is used to merge the MGF and
+``.ms`` parts that were written for the parts of a split consensus map.
+
+Inputs
+------
+
+``Files to concatenate``
+    Two or more files of the same format. Their order in the collection defines
+    the order in the output.
+
+``Output format``
+    Galaxy datatype of the result. Choose the format that matches the input files
+    (MGF, text for SIRIUS ``.ms``, tabular, CSV or JSON).
+
+Outputs
+-------
+
+A single file with the concatenated content. No header is added or removed.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

@@ -1,0 +1,96 @@
+<tool id="metaboigniter_pyopenms_conctsv" name="metaboigniter concatenate tables" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>merge split identification tables back into one file</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pandas"/>
+    <required_files>
+        <include path="bin/conc_tsv.py"/>
+    </required_files>
+    <version_command><![CDATA[python -c "import pandas; print(pandas.__version__)"]]></version_command>
+    <command detect_errors="aggressive"><![CDATA[
+#import re
+#silent $names = []
+#for $table in $infiles
+    #silent $names.append(re.sub(r'[^\w.-]', '_', str($table.element_identifier)))
+#end for
+#if len(set($names)) != len($names)
+    echo 'ERROR: the input collection contains duplicate element identifiers.' >&2 &&
+    exit 1 &&
+#end if
+mkdir -p inputs &&
+#for $i, $table in enumerate($infiles)
+    ln -s '$table' 'inputs/${names[$i]}.$input_type' &&
+#end for
+python '$__tool_directory__/bin/conc_tsv.py'
+    --input_dir inputs/
+    --output_file '$output'
+    --input_type '$input_type'
+    --output_type '$output_type'
+    ]]></command>
+    <inputs>
+        <param name="infiles" type="data" format="csv,tsv,tabular" multiple="true" min="1"
+               label="Tables to concatenate"
+               help="The per-part result tables, e.g. the sirius_*.tsv files written for the parts of a split consensus map. Tables are sorted by the part number in their element identifier (_part1, _part2, ...) before concatenation."/>
+        <param argument="--input_type" type="select" label="Input format">
+            <option value="csv" selected="true">CSV</option>
+            <option value="tsv">TSV</option>
+        </param>
+        <param argument="--output_type" type="select" label="Output format">
+            <option value="csv" selected="true">CSV</option>
+            <option value="tsv">TSV</option>
+        </param>
+    </inputs>
+    <outputs>
+        <data name="output" format="csv" label="${tool.name} on ${on_string}: concatenated table">
+            <change_format>
+                <when input="output_type" value="tsv" format="tabular"/>
+            </change_format>
+        </data>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="infiles" value="sirius_sample_part1.tsv,sirius_sample_part2.tsv" ftype="tabular"/>
+            <param name="input_type" value="tsv"/>
+            <param name="output_type" value="tsv"/>
+            <output name="output" file="sirius_sample.contc.tsv" ftype="tabular"/>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="infiles" value="sirius_sample_part2.tsv,sirius_sample_part1.tsv" ftype="tabular"/>
+            <param name="input_type" value="tsv"/>
+            <param name="output_type" value="csv"/>
+            <output name="output">
+                <assert_contents>
+                    <has_text text="Feature_ID"/>
+                    <has_text text=","/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Concatenates several identification tables into one. Rows are kept in the order
+of the input tables, which are sorted by the part number contained in their
+element identifier (``_part1``, ``_part2``, ...) so that a split consensus map
+gives the same row order as an unsplit run.
+
+This tool wraps ``bin/conc_tsv.py`` from nf-core/metaboigniter (MIT licence) and
+is called by the ``PYOPENMS_CONCTSV`` step of the pipeline (three times: for the
+SIRIUS, CSI:FingerID and MS2Query results).
+
+Inputs
+------
+
+``Tables to concatenate``
+    The per-part result tables. Their element identifiers must be unique and must
+    contain the part number, otherwise the concatenation order is arbitrary.
+
+``Input format`` / ``Output format``
+    CSV or TSV. The upstream pipeline reads and writes both.
+
+Outputs
+-------
+
+One table with the union of all rows and with a single header.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

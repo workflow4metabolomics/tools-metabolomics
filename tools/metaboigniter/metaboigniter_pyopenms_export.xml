@@ -1,0 +1,126 @@
+<tool id="metaboigniter_pyopenms_export" name="metaboigniter export quantification" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>consensus map and identification results as a tabular file</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/cleanup.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+mkdir -p annotated &&
+python '$__tool_directory__/bin/cleanup.py'
+    --input_consensus '$consensus'
+    --output '$quantification'
+    #if $sirius
+        --sirius_file '$sirius'
+        --sirius_id 'annotated/sirius.tsv'
+    #end if
+    #if $fingerid
+        --finger_file '$fingerid'
+        --finger_id 'annotated/fingerid.tsv'
+    #end if
+    #if $ms2query
+        --ms2query_file '$ms2query'
+        --ms2query_id 'annotated/ms2query.tsv'
+    #end if
+    ]]></command>
+    <inputs>
+        <param name="consensus" type="data" format="consensusxml" label="Consensus map"
+               help="The final annotated consensus map, e.g. after identity linking."/>
+        <param name="sirius" type="data" format="tabular" optional="true" label="SIRIUS molecular formula results"
+               help="sirius_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
+        <param name="fingerid" type="data" format="tabular" optional="true" label="CSI:FingerID structure results"
+               help="fingerid_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
+        <param name="ms2query" type="data" format="csv" optional="true" label="MS2Query results"
+               help="MS2Query CSV output. Optional."/>
+    </inputs>
+    <outputs>
+        <data name="quantification" format="tsv" label="${tool.name} on ${on_string}: quantification and identifications"/>
+        <data name="sirius_annotated" format="tabular" from_work_dir="annotated/sirius.tsv" label="${tool.name} on ${on_string}: SIRIUS results with feature IDs">
+            <filter>sirius</filter>
+        </data>
+        <data name="fingerid_annotated" format="tabular" from_work_dir="annotated/fingerid.tsv" label="${tool.name} on ${on_string}: CSI:FingerID results with feature IDs">
+            <filter>fingerid</filter>
+        </data>
+        <data name="ms2query_annotated" format="tsv" from_work_dir="annotated/ms2query.tsv" label="${tool.name} on ${on_string}: MS2Query results with feature IDs">
+            <filter>ms2query</filter>
+        </data>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="consensus" value="three_maps.consensusXML" ftype="consensusxml"/>
+            <output name="quantification" file="quantification.tsv" ftype="tsv"/>
+        </test>
+        <test expect_num_outputs="4">
+            <param name="consensus" value="three_maps.consensusXML" ftype="consensusxml"/>
+            <param name="sirius" value="sirius_sample.tsv" ftype="tabular"/>
+            <param name="fingerid" value="fingerid_sample.tsv" ftype="tabular"/>
+            <param name="ms2query" value="ms2query_sample.csv" ftype="csv"/>
+            <output name="quantification">
+                <assert_contents>
+                    <has_text text="feature_ids"/>
+                </assert_contents>
+            </output>
+            <output name="sirius_annotated">
+                <assert_contents>
+                    <has_text text="molecularFormula"/>
+                </assert_contents>
+            </output>
+            <output name="fingerid_annotated">
+                <assert_contents>
+                    <has_text text="inchi"/>
+                </assert_contents>
+            </output>
+            <output name="ms2query_annotated">
+                <assert_contents>
+                    <has_text text="ms2query_model_prediction"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Exports the final consensus map to a tab-separated table and translates the
+feature identifiers used by SIRIUS/CSI:FingerID/MS2Query (``e_<unique id>``)
+into a leading ``id`` column, so that the identification tables can be joined to
+the quantification table.
+
+This tool wraps ``bin/cleanup.py`` from nf-core/metaboigniter (MIT licence) and
+is called by the ``PYOPENMS_EXPORT`` step of the pipeline.
+
+Inputs
+------
+
+``Consensus map``
+    The final consensus map. Every sub-feature contributes one column group
+    (intensity, retention time, m/z, charge); the ``adduct`` column is added if
+    the consensus features carry a ``best ion`` meta value.
+
+``Identification tables``
+    The optional ``SIRIUS molecular formula results``, ``CSI:FingerID structure
+    results`` and ``MS2Query results`` tables. For each table that is given, the
+    identifier column (``Feature_ID`` for SIRIUS and CSI:FingerID,
+    ``feature_id`` for MS2Query) is renamed to ``id``, the ``e_`` prefix is
+    stripped and the column is moved to the first position.
+
+Outputs
+-------
+
+``quantification and identifications``
+    One row per consensus feature with the OpenMS consensus map columns and a
+    ``feature_ids`` column listing the unique IDs of the sub-features.
+
+``identification tables with feature IDs``
+    The given identification tables with the normalised ``id`` column. They are
+    only produced for the inputs that were provided.
+
+Notes
+-----
+
+The upstream script drops the ``sequence`` column of the consensus map data
+frame unconditionally; with pyOpenMS 2.9.1 that column does not exist, so the
+vendored copy is patched to drop it only if it is present.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

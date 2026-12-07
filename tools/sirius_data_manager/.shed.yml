@@ -1,0 +1,18 @@
+categories:
+  - Metabolomics
+description: '[W4M][LC-MS] SIRIUS structure database data manager'
+long_description: |
+  Installs custom SIRIUS structure databases (directories created with
+  'sirius custom-db') and registers them in the sirius_databases tool data table
+  used by the metaboigniter SIRIUS search tool.
+
+  SIRIUS identifies molecular formulas locally, but CSI:FingerID fingerprint and
+  structure prediction are web services. A custom structure database is the
+  offline alternative for structure search.
+
+  Part of the W4M project: http://workflow4metabolomics.org
+homepage_url: https://github.com/sirius-ms/sirius
+remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/sirius_data_manager
+name: data_manager_sirius_structure_db
+owner: workflow4metabolomics
+type: unrestricted

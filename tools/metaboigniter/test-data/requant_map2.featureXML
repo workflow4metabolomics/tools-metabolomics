@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<featureMap version="1.9" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/FeatureXML_1_9.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<featureList count="2">
+		<feature id="f_101">
+			<position dim="0">200.0</position>
+			<position dim="1">150.0</position>
+			<intensity>4100.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+		</feature>
+		<feature id="f_102">
+			<position dim="0">100.0</position>
+			<position dim="1">181.070699999999988</position>
+			<intensity>7100.0</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>1.0</overallquality>
+			<charge>1</charge>
+		</feature>
+	</featureList>
+</featureMap>

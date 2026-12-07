@@ -1,0 +1,93 @@
+<tool id="data_manager_sirius_structure_db" name="SIRIUS structure database" tool_type="manage_data" version="5.8.6+galaxy0" profile="23.0">
+    <description>installer</description>
+    <requirements>
+        <requirement type="package" version="3.12">python</requirement>
+    </requirements>
+    <command detect_errors="exit_code"><![CDATA[
+python '$__tool_directory__/data_manager/install_sirius_structure_db.py'
+    --archive '$archive'
+    --name '$name'
+    --version '$version'
+    --description '$description'
+    --out '$out_file'
+    ]]></command>
+    <inputs>
+        <param name="archive" type="data" format="zip" label="SIRIUS structure database archive"
+               help="Zip archive of a custom structure database created with 'sirius custom-db --input structures.tsv --name NAME --location NAME.siriusdb'. The database may be at the root of the archive or inside a single top-level directory."/>
+        <param name="name" type="text" label="Database name"
+               help="Shown to users in the SIRIUS tool. Must be unique; the data table identifier is derived from it.">
+            <validator type="empty_field"/>
+            <validator type="regex" message="Only letters, digits, spaces and _.- are allowed">[A-Za-z0-9 _.\-]+</validator>
+        </param>
+        <param name="version" type="text" value="" optional="true" label="Database version or release date"
+               help="Free text, e.g. the SIRIUS release the database was built for (5.8.6) or a date.">
+            <validator type="regex" message="Only letters, digits, spaces and _.:- are allowed">^[A-Za-z0-9 _.:\-]*$</validator>
+        </param>
+        <param name="description" type="text" value="" optional="true" label="Description"
+               help="Free text, e.g. the compound classes or the number of structures in the database."/>
+    </inputs>
+    <outputs>
+        <data name="out_file" format="data_manager_json"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="archive" value="sirius_structure_db.zip" ftype="zip"/>
+            <param name="name" value="My in-house database"/>
+            <param name="version" value="5.8.6"/>
+            <param name="description" value="Built from in-house structures"/>
+            <output name="out_file">
+                <assert_contents>
+                    <has_text text="sirius_databases"/>
+                    <has_text text="my_in_house_database"/>
+                    <has_text text="&quot;version&quot;: &quot;5.8.6&quot;"/>
+                    <has_text text="Built from in-house structures"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="archive" value="sirius_structure_db.zip" ftype="zip"/>
+            <param name="name" value="minimal"/>
+            <output name="out_file">
+                <assert_contents>
+                    <has_text text="&quot;value&quot;: &quot;minimal&quot;"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Installs a custom SIRIUS structure database into the ``sirius_databases`` tool
+data table and makes it selectable in the *metaboigniter SIRIUS search* tool.
+
+SIRIUS identifies molecular formulas locally, but CSI:FingerID fingerprint and
+structure prediction are web services. A *custom structure database* is the
+offline alternative for structure search: it is searched locally by
+``sirius structure --db <location>``.
+
+Creating a database
+-------------------
+
+On any machine with SIRIUS installed, import your structures (tab separated
+SMILES/InChI list, see the SIRIUS documentation of ``custom-db``)::
+
+    sirius custom-db --input structures.tsv --name my_db --location my_db.siriusdb
+    zip -r my_db.zip my_db.siriusdb
+
+Then upload ``my_db.zip`` as the ``SIRIUS structure database archive``.
+
+Installation
+------------
+
+The archive is validated (no absolute paths, no ``..`` entries, no symbolic
+links), unpacked and stored below
+``$GALAXY_DATA_MANAGER_DATA_PATH/sirius_databases/<name>/``. The data table row
+records the name, the absolute path of the database and the optional version and
+description. Nothing is copied into user histories; the database is shared by all
+users.
+
+If Galaxy runs tools in containers, make sure that the data manager data path is
+mounted into the job containers (standard for tool data tables).
+    ]]></help>
+    <citations>
+        <citation type="doi">10.1038/s41592-019-0344-8</citation>
+    </citations>
+</tool>

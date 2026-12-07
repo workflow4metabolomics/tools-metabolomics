@@ -1,0 +1,81 @@
+<tool id="metaboigniter_pyopenms_libbuilder" name="metaboigniter build search library" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>from a consensus map with missing values</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/lib_generator.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+python '$__tool_directory__/bin/lib_generator.py'
+    --input '$consensus_missing'
+    --output '$library'
+    --polarity '$polarity'
+    ]]></command>
+    <inputs>
+        <param name="consensus_missing" type="data" format="consensusxml"
+               label="Consensus map with missing values"
+               help="The 'missing' output of the metaboigniter split consensus map tool: the features that will be requantified."/>
+        <param argument="--polarity" type="select" label="Polarity">
+            <option value="positive" selected="true">positive</option>
+            <option value="negative">negative</option>
+        </param>
+    </inputs>
+    <outputs>
+        <data name="library" format="tabular" label="${tool.name} on ${on_string}: search library"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="consensus_missing" value="three_maps.missing.consensusXML" ftype="consensusxml"/>
+            <param name="polarity" value="positive"/>
+            <output name="library" file="library_positive.tsv" ftype="tabular"/>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="consensus_missing" value="three_maps.missing.consensusXML" ftype="consensusxml"/>
+            <param name="polarity" value="negative"/>
+            <output name="library">
+                <assert_contents>
+                    <has_text text="CompoundName"/>
+                    <has_text text="-1"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Converts a consensus map into the tab-separated "search library" that
+*FeatureFinderMetaboIdent* needs for requantification: one row per consensus
+feature with a neutral mass derived from the feature m/z, charge and polarity.
+
+This tool wraps ``bin/lib_generator.py`` from nf-core/metaboigniter (MIT
+licence) and is called by the ``PYOPENMS_LIBBUILDER`` step of the pipeline.
+
+Inputs
+------
+
+``Consensus map with missing values``
+    ConsensusXML with the features to requantify, i.e. the *missing* output of
+    *metaboigniter split consensus map*.
+
+``Polarity``
+    Ionization mode of the data. Positive mode gives charge states such as
+    ``+1``, negative mode ``-1``.
+
+Outputs
+-------
+
+A tabular file with the columns ``CompoundName``, ``SumFormula``, ``Mass``,
+``Charge``, ``RetentionTime``, ``RetentionTimeRange`` and ``IsoDistribution``.
+Compound names are ``feature_<n>`` in the order of the consensus map after
+sorting by number of sub-features (largest features first). ``SumFormula`` is
+empty and ``RetentionTimeRange``/``IsoDistribution`` are ``0``, i.e. only the
+mass is used for the identification.
+
+Notes
+-----
+
+The charge is taken from the consensus feature; a charge of 0 is treated as 1.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="https://www.openms.de/xml-stylesheet/ConsensusXML.xsl" ?>
+<consensusXML version="1.7" id="cm_9000643929090885635" experiment_type="label-free" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/ConsensusXML_1_7.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<mapList count="3">
+		<map id="0" name="map_1.mzML" unique_id="1000" label="" size="1">
+		</map>
+		<map id="1" name="map_2.mzML" unique_id="1001" label="" size="1">
+		</map>
+		<map id="2" name="map_3.mzML" unique_id="1002" label="" size="1">
+		</map>
+	</mapList>
+	<consensusElementList>
+		<consensusElement id="e_18086645908361217712" quality="0.0" charge="1">
+			<centroid rt="100.0" mz="100.0" it="6000.0"/>
+			<groupedElementList>
+				<element map="0" id="100" rt="100.0" mz="100.0" it="1000.0" charge="1"/>
+				<element map="1" id="101" rt="100.0" mz="100.0" it="2000.0" charge="1"/>
+				<element map="2" id="102" rt="100.0" mz="100.0" it="3000.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_10961664622929667244" quality="0.0" charge="1">
+			<centroid rt="200.0" mz="150.0" it="1.5e04"/>
+			<groupedElementList>
+				<element map="0" id="200" rt="200.0" mz="150.0" it="4000.0" charge="1"/>
+				<element map="1" id="201" rt="200.0" mz="150.0" it="5000.0" charge="1"/>
+				<element map="2" id="202" rt="200.0" mz="150.0" it="6000.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+	</consensusElementList>
+</consensusXML>

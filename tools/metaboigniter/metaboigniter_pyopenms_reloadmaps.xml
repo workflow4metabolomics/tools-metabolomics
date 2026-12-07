@@ -10,9 +10,9 @@
     <expand macro="version_command_pyopenms"/>
     <command detect_errors="aggressive"><![CDATA[
 #import re
-#silent $names = []
+#set $names = []
 #for $fm in $feature_maps
-    #silent $names.append(re.sub(r'[^\w.-]', '_', str($fm.element_identifier)))
+    #set $names = $names + [re.sub(r'[^\w.-]', '_', str($fm.element_identifier))]
 #end for
 #if len(set($names)) != len($names)
     echo 'ERROR: the feature map collection contains duplicate element identifiers.' >&2 &&

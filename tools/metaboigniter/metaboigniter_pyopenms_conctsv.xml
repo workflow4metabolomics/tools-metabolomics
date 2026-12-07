@@ -10,9 +10,9 @@
     <version_command><![CDATA[python -c "import pandas; print(pandas.__version__)"]]></version_command>
     <command detect_errors="aggressive"><![CDATA[
 #import re
-#silent $names = []
+#set $names = []
 #for $table in $infiles
-    #silent $names.append(re.sub(r'[^\w.-]', '_', str($table.element_identifier)))
+    #set $names = $names + [re.sub(r'[^\w.-]', '_', str($table.element_identifier))]
 #end for
 #if len(set($names)) != len($names)
     echo 'ERROR: the input collection contains duplicate element identifiers.' >&2 &&

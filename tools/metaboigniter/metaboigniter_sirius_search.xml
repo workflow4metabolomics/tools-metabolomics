@@ -75,10 +75,10 @@ bash '$__tool_directory__/bin/siriussearch.sh'
                help="The .ms file written by metaboigniter generate search parameters (a plain text file with one &gt;compound block per feature)."/>
         <section name="project" title="Project" expanded="true">
             <param name="log_level" type="select" label="Log level">
-                <option value="ERROR">ERROR</option>
+                <option value="SEVERE">SEVERE</option>
                 <option value="WARNING" selected="true">WARNING</option>
                 <option value="INFO">INFO</option>
-                <option value="DEBUG">DEBUG</option>
+                <option value="FINER">FINER</option>
             </param>
             <param name="project_maxmz" type="float" value="" optional="true" min="0"
                    label="Maximum precursor mass (Da)"

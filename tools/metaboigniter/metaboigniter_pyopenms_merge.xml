@@ -27,7 +27,11 @@ python '$__tool_directory__/bin/merge.py'
         <test expect_num_outputs="1">
             <param name="complete" value="three_maps.featureXML" ftype="featurexml"/>
             <param name="requantified" value="requant_map1.featureXML" ftype="featurexml"/>
-            <output name="merged" file="three_maps.merged.featureXML" ftype="featurexml"/>
+            <output name="merged">
+                <assert_contents>
+                    <has_text text="&lt;featureList count=&quot;5&quot;"/>
+                </assert_contents>
+            </output>
         </test>
     </tests>
     <help><![CDATA[

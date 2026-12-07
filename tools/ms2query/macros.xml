@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<macros>
+    <token name="@TOOL_VERSION@">1.2.3</token>
+    <token name="@VERSION_SUFFIX@">0</token>
+    <token name="@PROFILE@">23.0</token>
+
+    <xml name="requirements">
+        <requirements>
+            <requirement type="package" version="@TOOL_VERSION@">ms2query</requirement>
+            <container type="docker">quay.io/biocontainers/ms2query:@TOOL_VERSION@--pyhdfd78af_0</container>
+        </requirements>
+    </xml>
+
+    <xml name="version_command">
+        <version_command><![CDATA[
+python -c "import ms2query; print(ms2query.__version__)"
+        ]]></version_command>
+    </xml>
+
+    <xml name="citations">
+        <citations>
+            <citation type="doi">10.1038/s41467-023-37446-4</citation>
+            <citation type="doi">10.5281/zenodo.7947603</citation>
+            <citation type="doi">10.5281/zenodo.7944658</citation>
+        </citations>
+    </xml>
+
+    <!-- A library installed by the MS2Query library data manager.
+         Data table columns: value, name, path, polarity, ms2query_version, doi, description -->
+    <xml name="library_select">
+        <param name="library" type="select" label="MS2Query library"
+               help="A pre-trained MS2Query library installed by the Galaxy administrator. A library is a set of model, embedding and SQLite files that must match the MS2Query version of this tool.">
+            <options from_data_table="ms2query_libraries">
+                <filter type="sort_by" column="1"/>
+            </options>
+            <validator type="no_options" message="No MS2Query library is installed on this Galaxy instance. Ask your administrator to install one with the &quot;MS2Query library&quot; data manager."/>
+        </param>
+    </xml>
+</macros>

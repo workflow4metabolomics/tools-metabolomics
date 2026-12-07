@@ -1,0 +1,153 @@
+<tool id="ms2query_build_library" name="MS2Query build library" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>create or retrain an MS2Query library from an annotated spectral library</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements"/>
+    <expand macro="version_command"/>
+    <command detect_errors="exit_code"><![CDATA[
+        export OMP_NUM_THREADS="\${GALAXY_SLOTS:-1}"
+        python '$__tool_directory__/build_ms2query_library.py'
+            --mode '$mode.mode'
+            --spectra '$spectra'
+            --ionmode '$mode.ionmode'
+            --bundle-dir ./bundle
+            --output-zip '$bundle'
+            --summary '$summary'
+            #if str($mode.mode) == "create"
+                --library '${library.fields.path}'
+                #if $mode.add_classes
+                    --add-classes
+                #end if
+                #if $mode.pubchem
+                    --pubchem
+                #end if
+            #else
+                --ms2ds-epochs $mode.ms2ds_epochs
+                --ms2ds-validation $mode.ms2ds_validation
+                --spec2vec-iterations $mode.spec2vec_iterations
+                --ms2query-pairs $mode.ms2query_pairs
+            #end if
+    ]]></command>
+    <inputs>
+        <param name="spectra" type="data" format="mgf,msp,mzml,mzxml,json" label="Annotated library spectra"
+               help="Mass spectral library used to build the MS2Query library. Every spectrum needs a precursor m/z and an InChIKey (or SMILES/InChI that can be converted); spectra without structure annotation are dropped."/>
+        <conditional name="mode">
+            <param name="mode" type="select" label="Operation"
+                   help="Creating the library files from an existing pair of models is fast (minutes to hours). Training new models can take hours to days and needs network access.">
+                <option value="create" selected="true">Create library files from existing MS2Deepscore/Spec2Vec models</option>
+                <option value="train">Train new MS2Deepscore, Spec2Vec and MS2Query models and create library files</option>
+            </param>
+            <when value="create">
+                <param name="ionmode" type="select" label="Ionization mode of the library">
+                    <option value="positive" selected="true">positive</option>
+                    <option value="negative">negative</option>
+                </param>
+                <param name="library" type="select" label="Model source (installed MS2Query library)"
+                       help="The Spec2Vec and MS2Deepscore models of this installed library are reused; they end up in the produced bundle unchanged.">
+                    <options from_data_table="ms2query_libraries">
+                        <filter type="sort_by" column="1"/>
+                    </options>
+                    <validator type="no_options" message="No MS2Query library is installed on this Galaxy instance. Ask your administrator to install one with the MS2Query library data manager."/>
+                </param>
+                <param name="add_classes" type="boolean" checked="false"
+                       label="Look up ClassyFire and NPClassifier compound classes"
+                       help="Adds cf_* and npc_* columns to the library. Requires that the job can access classyfire.wishartlab.com and npclassifier.ucsd.edu."/>
+                <param name="pubchem" type="boolean" checked="false"
+                       label="Harmonise InChIKey/SMILES/InChI annotations via PubChem"
+                       help="Requires internet access. Without it, only spectra that already carry a valid InChIKey are used."/>
+            </when>
+            <when value="train">
+                <param name="ionmode" type="select" label="Ionization mode of the library">
+                    <option value="positive" selected="true">positive</option>
+                    <option value="negative">negative</option>
+                </param>
+                <param name="ms2ds_epochs" type="integer" value="500" min="1" label="MS2Deepscore training epochs"/>
+                <param name="ms2ds_validation" type="integer" value="30" min="5" max="50"
+                       label="Percentage of spectra held out for MS2Deepscore validation"/>
+                <param name="spec2vec_iterations" type="integer" value="30" min="1" label="Spec2Vec (word2vec) iterations"/>
+                <param name="ms2query_pairs" type="integer" value="40" min="1" max="100"
+                       label="Percentage of spectra pairs used to train the MS2Query random forest"/>
+            </when>
+        </conditional>
+    </inputs>
+    <outputs>
+        <data name="bundle" format="zip" label="${tool.name} on ${on_string}: library bundle"/>
+        <data name="summary" format="txt" label="${tool.name} on ${on_string}: summary"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="2">
+            <param name="spectra" value="100_test_spectra.mgf" ftype="mgf"/>
+            <conditional name="mode">
+                <param name="mode" value="create"/>
+                <param name="ionmode" value="positive"/>
+                <param name="library" value="gnps_15_12_2021_test_positive"/>
+                <param name="add_classes" value="false"/>
+                <param name="pubchem" value="false"/>
+            </conditional>
+            <output name="bundle">
+                <assert_contents>
+                    <has_archive_member path="ms2query_library.sqlite"/>
+                    <has_archive_member path="s2v_embeddings.pickle"/>
+                    <has_archive_member path="ms2ds_embeddings.pickle"/>
+                    <has_archive_member path="spec2vec_model.model"/>
+                    <has_archive_member path="ms2deepscore_model.hdf5"/>
+                    <has_archive_member path="ms2query_model.onnx"/>
+                </assert_contents>
+            </output>
+            <output name="summary">
+                <assert_contents>
+                    <has_text text="mode: create"/>
+                    <has_text text="ion mode: positive"/>
+                    <has_text text="library spectra:"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Builds an **MS2Query library bundle** from an annotated mass spectral library. The
+bundle is a single zip archive with the files MS2Query needs at query time:
+
+- ``ms2query_library.sqlite`` -- library spectrum metadata, precursor m/z and
+  pre-computed structure relations / compound classes
+- ``s2v_embeddings.pickle``, ``ms2ds_embeddings.pickle`` -- pre-computed
+  Spec2Vec and MS2Deepscore embeddings of all library spectra
+- ``spec2vec_model.model`` (+ ``.npy`` companion arrays), ``ms2deepscore_model.hdf5``,
+  ``ms2query_model.onnx`` -- the trained models
+
+Operations
+----------
+
+**Create library files from existing models** -- use this to run MS2Query on your
+own spectral library while keeping the published MS2Deepscore/Spec2Vec models.
+Only the library files (SQLite + embeddings) are computed, which takes minutes to
+a few hours depending on library size. The models of the selected installed
+library are copied into the bundle so it is self-contained.
+
+**Train new models** -- trains MS2Deepscore, Spec2Vec and the MS2Query random
+forest on the library you provide, then computes all library files. This can take
+hours to days on a CPU node, needs several GB of RAM, and requires **internet
+access** (PubChem annotation harmonisation via ``harmonize_annotation`` and
+ClassyFire/NPClassifier compound class lookups are hard-wired in MS2Query 1.2.3).
+Use it only when the published models do not fit your spectral library.
+
+Input requirements
+------------------
+
+Spectra need a precursor m/z and structure annotations (InChIKey, or
+SMILES/InChI that can be harmonised to an InChIKey). Spectra that are not in the
+selected ion mode or lack annotations are dropped and counted in the summary.
+
+Installing the result
+---------------------
+
+The output zip is meant for the **MS2Query library data manager** (operation
+"Install a local MS2Query library archive"). After installation the library shows
+up in the library selection of the MS2Query tools and can be used by all users of
+the instance.
+
+**Citation:** de Jonge NF et al. *MS2Query: reliable and scalable MS2 mass
+spectra-based analogue search*. Nat Commun 14, 1752 (2023).
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

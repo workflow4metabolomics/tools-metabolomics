@@ -1,0 +1,126 @@
+<tool id="data_manager_ms2query_library" name="MS2Query library" tool_type="manage_data" version="1.2.3+galaxy0" profile="23.0">
+    <description>installer</description>
+    <requirements>
+        <requirement type="package" version="3.11">python</requirement>
+    </requirements>
+    <command detect_errors="exit_code"><![CDATA[
+        #if $source.source_select == "download"
+            python '$__tool_directory__/data_manager/install_ms2query_library.py'
+                --mode download
+                --bundle '$source.bundle'
+                --ms2query-version '1.2.3'
+                #if str($run_test) == "true"
+                    --run-test
+                #end if
+        #else
+            python '$__tool_directory__/data_manager/install_ms2query_library.py'
+                --mode archive
+                --archive '$source.archive'
+                --name '$source.name'
+                --polarity '$source.polarity'
+                --description '$source.description'
+                --ms2query-version '1.2.3'
+        #end if
+            --out '$out_file'
+    ]]></command>
+    <inputs>
+        <conditional name="source">
+            <param name="source_select" type="select" label="Library source">
+                <option value="download" selected="true">Download a pre-trained GNPS library from Zenodo</option>
+                <option value="archive">Install a library archive (zip) built with the MS2Query build library tool</option>
+            </param>
+            <when value="download">
+                <param name="bundle" type="select" label="Pre-trained library">
+                    <option value="positive" selected="true">GNPS 15-12-2021, positive mode (~2 GB download)</option>
+                    <option value="negative">GNPS 15-12-2021, negative mode (~0.9 GB download)</option>
+                </param>
+            </when>
+            <when value="archive">
+                <param name="archive" type="data" format="zip" label="MS2Query library archive"
+                       help="Zip archive with the six file types MS2Query needs (.sqlite, Spec2Vec .model + .npy arrays, MS2Deepscore .hdf5, .onnx, and the two *_embeddings.pickle files)."/>
+                <param name="name" type="text" label="Library name"
+                       help="Shown to users in the MS2Query tools. Must be unique; used to derive the data table identifier.">
+                    <validator type="empty_field"/>
+                    <validator type="regex" message="Only letters, digits, spaces and _.- are allowed">[A-Za-z0-9 _.\-]+</validator>
+                </param>
+                <param name="polarity" type="select" label="Ionization mode">
+                    <option value="auto" selected="true">Detect from the library SQLite file</option>
+                    <option value="positive">positive</option>
+                    <option value="negative">negative</option>
+                </param>
+                <param name="description" type="text" optional="true" label="Description"/>
+            </when>
+        </conditional>
+        <param name="run_test" type="hidden" value="false"/>
+    </inputs>
+    <outputs>
+        <data name="out_file" format="data_manager_json"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <conditional name="source">
+                <param name="source_select" value="download"/>
+                <param name="bundle" value="positive"/>
+            </conditional>
+            <param name="run_test" value="true"/>
+            <output name="out_file">
+                <assert_contents>
+                    <has_text text="ms2query_libraries"/>
+                    <has_text text="gnps_15_12_2021_positive"/>
+                    <has_text text="&quot;polarity&quot;: &quot;positive&quot;"/>
+                    <has_text text="10.5281/zenodo.7947603"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_num_outputs="1">
+            <conditional name="source">
+                <param name="source_select" value="archive"/>
+                <param name="archive" value="ms2query_library_bundle.zip" ftype="zip"/>
+                <param name="name" value="In-house test library"/>
+                <param name="polarity" value="positive"/>
+                <param name="description" value="Built in CI"/>
+            </conditional>
+            <output name="out_file">
+                <assert_contents>
+                    <has_text text="ms2query_libraries"/>
+                    <has_text text="in_house_test_library"/>
+                    <has_text text="&quot;polarity&quot;: &quot;positive&quot;"/>
+                    <has_text text="Built in CI"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Installs MS2Query libraries into the ``ms2query_libraries`` tool data table and makes
+them available to the *MS2Query* and *MS2Query build library* tools.
+
+Options
+-------
+
+**Download a pre-trained GNPS library** -- fetches the published MS2Query 1.2.x
+bundle for the selected ionization mode from Zenodo, verifies the MD5 checksums
+reported by the Zenodo API and stores the files under canonical names:
+
+- GNPS 15-12-2021 positive mode, https://doi.org/10.5281/zenodo.7947603 (~2 GB)
+- GNPS 15-12-2021 negative mode, https://doi.org/10.5281/zenodo.7944658 (~0.9 GB)
+
+The download runs on the Galaxy server and needs internet access and roughly twice
+the bundle size in free disk space (temporary file + installed copy).
+
+**Install a library archive** -- takes a zip produced by *MS2Query build library*
+(an in-house library built from your own spectra, with either re-used or newly
+trained models), validates that all file types required by MS2Query 1.2.x are
+present, renames them to canonical names, detects the ionization mode from the
+SQLite library and registers the library.
+
+Library files are stored below ``$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/``
+and are shared by all users; nothing is copied into user histories. If Galaxy runs
+tools in containers, make sure that this path is mounted into the job containers
+(standard for ``tool_data_path``).
+    ]]></help>
+    <citations>
+        <citation type="doi">10.1038/s41467-023-37446-4</citation>
+        <citation type="doi">10.5281/zenodo.7947603</citation>
+        <citation type="doi">10.5281/zenodo.7944658</citation>
+    </citations>
+</tool>

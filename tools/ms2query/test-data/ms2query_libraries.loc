@@ -1,0 +1,3 @@
+# Test data table for planemo tests: a 100 spectra subset of GNPS 15-12-2021 with
+# the published MS2Query 1.2.3 models.
+gnps_15_12_2021_test_positive	GNPS 15-12-2021 positive mode (100 spectra test library)	${__HERE__}/ms2query_library	positive	1.2.3	10.5281/zenodo.7947603	Test subset of the pre-trained MS2Query library for the Galaxy test suite

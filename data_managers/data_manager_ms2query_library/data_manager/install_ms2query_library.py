@@ -87,6 +87,9 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", required=True, choices=sorted(BUNDLES))
     parser.add_argument("--ms2query-version", default="1.2.3")
+    parser.add_argument("--target", required=True,
+                        help="directory to install the library files into, "
+                             "i.e. the extra files path of the output")
     parser.add_argument("--out", required=True,
                         help="data manager JSON output")
     parser.add_argument("--run-test", action="store_true",
@@ -174,7 +177,9 @@ def install(bundle, target, run_test):
     os.makedirs(target, exist_ok=True)
     if run_test:
         for name in bundle["files"]:
-            open(os.path.join(target, name), "w").close()
+            placeholder = os.path.join(target, name)
+            if not os.path.exists(placeholder):
+                open(placeholder, "w").close()
         return
     metadata = fetch_metadata(bundle["record"])
     available = {entry["key"]: entry
@@ -190,10 +195,15 @@ def install(bundle, target, run_test):
         checksum = entry.get("checksum", "")
         expected_md5 = checksum.split(":")[1] \
             if checksum.startswith("md5:") else None
+        destination = os.path.join(target, remote_name)
+        if expected_md5 and os.path.isfile(destination) \
+                and md5(destination) == expected_md5:
+            print("Reusing %s" % remote_name, file=sys.stderr)
+            continue
         url = entry.get("links", {}).get("self") \
             or ZENODO_FILE % (bundle["record"], remote_name)
         print("Downloading %s" % remote_name, file=sys.stderr)
-        download(url, os.path.join(target, remote_name), expected_md5)
+        download(url, destination, expected_md5)
 
 
 def main(argv=None):
@@ -201,14 +211,15 @@ def main(argv=None):
     bundle = BUNDLES[args.bundle]
     value = value_from_doi(bundle["doi"])
 
-    if os.path.exists(value):
-        shutil.rmtree(value)
-    install(bundle, value, args.run_test)
-    validate_bundle(value)
+    install(bundle, args.target, args.run_test)
+    validate_bundle(args.target)
 
     entry = {
         "value": value,
         "name": bundle["name"],
+        # placeholder: the data manager moves the output's extra files
+        # directory to ${GALAXY_DATA_MANAGER_DATA_PATH}/ms2query_libraries/
+        # ${value} and replaces this with the final absolute path
         "path": value,
         "polarity": args.bundle,
         "ms2query_version": args.ms2query_version,

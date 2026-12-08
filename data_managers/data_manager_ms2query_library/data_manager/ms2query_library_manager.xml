@@ -9,9 +9,11 @@
         <requirement type="package" version="3.11">python</requirement>
     </requirements>
     <command detect_errors="exit_code"><![CDATA[
+        mkdir -p '$out_file.extra_files_path' &&
         python '$__tool_directory__/install_ms2query_library.py'
             --bundle '$bundle'
             --ms2query-version '@TOOL_VERSION@'
+            --target '$out_file.extra_files_path'
             #if str($run_test) == "true"
                 --run-test
             #end if
@@ -70,6 +72,12 @@ The data table ``value`` (and hence the directory name) is the library DOI with
 ``/`` replaced by ``_``, e.g. ``10.5281_zenodo.7947603``. DOIs are unique and
 version specific, so a newer version of the same library is added as a separate
 entry instead of replacing the one workflows may still refer to.
+
+The library files are written to the ``extra_files_path`` of the data manager
+output dataset and, when the data manager finishes, moved to
+``$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/<value>`` and registered in
+the data table with that absolute path. Files are only downloaded once: if a file
+already exists with the expected checksum it is reused.
 
 The download runs on the Galaxy server: it needs internet access and about twice
 the library size in free disk space. Libraries are shared by all users and are

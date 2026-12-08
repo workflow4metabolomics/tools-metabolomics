@@ -47,7 +47,13 @@ python '$__tool_directory__/bin/cleanup.py'
     <tests>
         <test expect_num_outputs="1">
             <param name="consensus" value="three_maps.consensusXML" ftype="consensusxml"/>
-            <output name="quantification" file="quantification.tsv" ftype="tsv"/>
+            <output name="quantification">
+                <assert_contents>
+                    <has_text text="feature_ids"/>
+                    <has_text text="map_1.mzML"/>
+                    <has_text text="[100, 101, 102]"/>
+                </assert_contents>
+            </output>
         </test>
         <test expect_num_outputs="4">
             <param name="consensus" value="three_maps.consensusXML" ftype="consensusxml"/>

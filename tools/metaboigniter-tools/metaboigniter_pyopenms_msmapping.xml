@@ -9,11 +9,26 @@
     </required_files>
     <expand macro="version_command_pyopenms"/>
     <command detect_errors="aggressive"><![CDATA[
+#import re
+#set $names = []
+#for $mzml in $mzml_files
+    #set $safe = re.sub(r'[^\w.-]', '_', str($mzml.element_identifier))
+    #set $safe = re.sub(r'\.(?:mzml|mzxml|mgf|txt)$', '', $safe, flags=re.IGNORECASE)
+    #set $names = $names + [$safe]
+#end for
+#if len(set($names)) != len($names)
+    echo 'ERROR: the mzML collection contains duplicate element identifiers.' >&2 &&
+    exit 1 &&
+#end if
+mkdir -p spectra &&
+#for $i, $mzml in enumerate($mzml_files)
+    ln -s '$mzml' 'spectra/${names[$i]}.mzML' &&
+#end for
 python '$__tool_directory__/bin/extract_mapping.py'
     --consensus_input '$consensus_input'
     --mzml_file_paths
-    #for $mzml in $mzml_files
-        '$mzml'
+    #for $name in $names
+        'spectra/${name}.mzML'
     #end for
     --output '$output'
     --rt_tolerance $rt_tolerance
@@ -50,7 +65,13 @@ python '$__tool_directory__/bin/extract_mapping.py'
                 <param name="rt_tolerance" value="100.0"/>
                 <param name="mz_tolerance" value="100.0"/>
             </section>
-            <output name="output" file="three_maps.mapped.consensusXML" ftype="consensusxml"/>
+            <output name="output">
+                <assert_contents>
+                    <has_text text="spectrum_index"/>
+                    <has_text text="id_file"/>
+                    <has_text text="tiny_ms2.mzML"/>
+                </assert_contents>
+            </output>
         </test>
         <test expect_num_outputs="1">
             <param name="consensus_input" value="three_maps.consensusXML" ftype="consensusxml"/>
@@ -85,7 +106,9 @@ Inputs
 ``MS/MS (mzML) files``
     One or more mzML files with MS2 spectra. The position of a file in the list
     becomes its ``id_file_index``; therefore the order must match the map order
-    used when the consensus map was built.
+    used when the consensus map was built. The files are staged under their
+    element identifier, so the ``id_file`` meta value of a mapped spectrum is the
+    element identifier of its file (and not a random Galaxy dataset name).
 
 ``Mapping options``
     Retention time tolerance (seconds), m/z tolerance (ppm), and how

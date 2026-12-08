@@ -1,0 +1,14 @@
+#!/bin/sh
+# Galaxy passes a shell script as the container command. The MS-DIAL image
+# normally sends that argument straight to its console executable.
+if [ "$1" = run ]; then
+    for argument do
+        case "$argument" in
+            ghcr.io/systemsomicslab/msdial-console:*)
+                shift
+                exec docker run --entrypoint=/usr/bin/env "$@"
+                ;;
+        esac
+    done
+fi
+exec docker "$@"

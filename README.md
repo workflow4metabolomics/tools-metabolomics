@@ -131,6 +131,11 @@ A Tool for automated Optimization of XCMS Parameters
  We strongly encourage you to read the `documentation <https://isoplot.readthedocs.io/en/latest/>`_ before using Isoplot.
 
 
+### [MS-DIAL](tools/msdial_console)
+
+Detect and align LC-MS features across mzML runs, optionally annotate them
+with an MSP spectral library, and export mzTab-M and peak-height tables.
+
 ### [msnbase_readmsdata](tools/msnbase_readmsdata)
 Reads as set of XML-based mass-spectrometry data files and
 generates an MSnExp object. This function uses the functionality

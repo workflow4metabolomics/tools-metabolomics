@@ -1,0 +1,8 @@
+name: msdial_console
+owner: workflow4metabolomics
+categories: [Metabolomics]
+description: Detect, annotate and align LC-MS features with MS-DIAL Console
+long_description: MS-DIAL processes mzML runs, optionally matches MS/MS spectra to an MSP library, and exports aligned features in mzTab-M and peak-height tables.
+homepage_url: https://github.com/systemsomicslab/docker-MSDIAL.console
+remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/msdial_console
+type: unrestricted

@@ -329,6 +329,7 @@ jobs:
       id: test
       with:
         mode: test
+        additional-planemo-options: --docker_cmd ${{ github.workspace }}/.github/planemo-docker
         repository-list: ${{ needs.setup.outputs.repository-list }}
         galaxy-fork: ${{ env.GALAXY_FORK }}
         galaxy-branch: ${{ env.GALAXY_BRANCH }}

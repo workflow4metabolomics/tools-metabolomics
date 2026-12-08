@@ -1,0 +1,153 @@
+<tool id="msdial_console" name="MS-DIAL" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="24.2">
+    <description>detect, annotate and align LC-MS features</description>
+    <macros>
+        <token name="@TOOL_VERSION@">5.5.261105</token>
+        <token name="@VERSION_SUFFIX@">0</token>
+    </macros>
+    <xrefs>
+        <xref type="bio.tools">ms_dial</xref>
+    </xrefs>
+    <requirements>
+        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@</container>
+    </requirements>
+    <required_files>
+        <include path="prepare_method.awk"/>
+    </required_files>
+    <version_command>/opt/msdial/MSDIALCUI --version</version_command>
+    <command detect_errors="exit_code"><![CDATA[
+#import re
+mkdir input results &&
+#for $i, $run in enumerate($runs)
+    #set $stem = re.sub(r'(?i)\.mzml$', '', str($run.element_identifier))
+    #set $sample = '%04d_%s' % ($i + 1, re.sub(r'[^A-Za-z0-9._-]', '_', $stem)[:140])
+    ln -s '$run' 'input/${sample}.mzML' &&
+#end for
+#if $library
+    ln -s '$library' library.msp &&
+#end if
+/opt/msdial/MSDIALCUI template lcms --output defaults.txt
+#if $settings.source == 'defaults'
+    --ionmode '$settings.polarity'
+#end if
+&&
+awk -v slots="\${GALAXY_SLOTS:-1}"
+#if $library
+    -v library=1
+#end if
+    -f '$__tool_directory__/prepare_method.awk' defaults.txt
+#if $settings.source == 'file'
+    '$settings.method'
+#else
+    defaults.txt
+#end if
+    > method.txt &&
+## MS-DIAL 5.5.261105 uses ProcessorCount / 2 export workers. Give it one
+## worker on a single-slot job while keeping the method and CPU quota at one.
+if [ "\${GALAXY_SLOTS:-1}" -eq 1 ]; then export DOTNET_PROCESSOR_COUNT=2; fi &&
+/opt/msdial/MSDIALCUI lcms --input input --method method.txt --output results &&
+mv results/AlignResult-*.mzTab '$aligned' &&
+mv results/AlignResult-*_Height.txt '$heights'
+    ]]></command>
+    <inputs>
+        <param name="runs" argument="--input" type="data" format="mzml" multiple="true" label="LC-MS runs (mzML)"/>
+        <conditional name="settings">
+            <param name="source" type="select" label="Processing method">
+                <option value="defaults" selected="true">Use the built-in LC-MS method (centroid DDA)</option>
+                <option value="file">Use an MS-DIAL LC-MS method from history</option>
+            </param>
+            <when value="defaults">
+                <param name="polarity" type="select" label="Ion mode">
+                    <option value="Positive" selected="true">Positive</option>
+                    <option value="Negative">Negative</option>
+                </param>
+            </when>
+            <when value="file">
+                <param argument="--method" type="data" format="txt" label="LC-MS method file" help="Use MS-DIAL LC-MS template settings. Supply the MSP library below and leave other file paths blank."/>
+            </when>
+        </conditional>
+        <param name="library" type="data" format="msp" optional="true" label="MS/MS reference library (MSP)" help="Select a spectral library to annotate features by their fragment spectra."/>
+    </inputs>
+    <outputs>
+        <data name="aligned" format="mztab2" label="${tool.name} on ${on_string}: aligned features (mzTab-M)"/>
+        <data name="heights" format="tabular" label="${tool.name} on ${on_string}: peak heights"/>
+        <collection name="peaks" type="list" label="${tool.name} on ${on_string}: peaks per run">
+            <discover_datasets pattern="(?P&lt;designation&gt;.+)\.mdpeak$" directory="results" ext="tabular"/>
+        </collection>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="3">
+            <param name="runs" value="peak.mzML"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line line="MTD&#9;mzTab-version&#9;2.0.0-M"/>
+                    <has_line_matching expression="SMF\t.*\t150\.1234\t.*"/>
+                </assert_contents>
+            </output>
+            <output name="heights">
+                <assert_contents>
+                    <has_text text="Average Mz"/>
+                    <has_text text="0001_peak"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="1">
+                <element name="0001_peak">
+                    <assert_contents>
+                        <has_text text="Precursor m/z"/>
+                        <has_text text="150.12340"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="3">
+            <param name="runs" value="peak.mzML,peak.mzML"/>
+            <conditional name="settings">
+                <param name="source" value="file"/>
+                <param name="method" value="dda.txt"/>
+            </conditional>
+            <param name="library" value="example.msp"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line_matching expression="SME\t.*MspDB:Test compound\t.*ms_run\[\d+\]:ms1scanID=\d+ ms2scanID=\d+.*"/>
+                    <has_text text="abundance_assay[2]"/>
+                </assert_contents>
+            </output>
+            <output name="heights">
+                <assert_contents>
+                    <has_text text="Test compound"/>
+                    <has_text text="0002_peak"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="2"/>
+        </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML"/>
+            <conditional name="settings">
+                <param name="source" value="file"/>
+                <param name="method" value="unstaged_library.txt"/>
+            </conditional>
+            <assert_stderr>
+                <has_text text="unexpected path in MSP file path"/>
+            </assert_stderr>
+        </test>
+    </tests>
+    <help><![CDATA[
+MS-DIAL detects chromatographic peaks in LC-MS runs, deconvolves their spectra
+and aligns features across samples. Supply one or more mzML files acquired in
+the same polarity. The default method processes centroid data acquired with
+data-dependent MS/MS (DDA). For profile data or DIA acquisitions, supply a
+method file with the corresponding MS1 and MS2 data types and acquisition type.
+
+A method file contains one MS-DIAL setting per line. The wrapper enables
+alignment and uses the number of threads allocated to the Galaxy job.
+To match features to known spectra, select an MSP dataset from your history.
+
+The mzTab-M output records aligned features, assay abundances and identification
+evidence. The peak-height matrix reports one intensity column per sample. The
+peak tables collection contains detections before alignment, one table per run.
+Sample names in all outputs begin with their input position so runs with the
+same name remain distinguishable.
+    ]]></help>
+    <citations>
+        <citation type="doi">10.1038/s41467-024-54137-w</citation>
+    </citations>
+</tool>

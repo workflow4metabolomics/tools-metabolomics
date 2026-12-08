@@ -1,0 +1,5 @@
+MS1 data type: Centroid
+MS2 data type: Centroid
+Acquisition type: DDA
+Ion mode: Positive
+Minimum peak height: 1000

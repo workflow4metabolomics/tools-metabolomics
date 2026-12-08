@@ -82,46 +82,39 @@ python '$__tool_directory__/bin/cleanup.py'
             </output>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 Exports the final consensus map to a tab-separated table and translates the
-feature identifiers used by SIRIUS/CSI:FingerID/MS2Query (``e_<unique id>``)
-into a leading ``id`` column, so that the identification tables can be joined to
-the quantification table.
+feature identifiers used by SIRIUS/CSI:FingerID/MS2Query (`e_<unique id>`) into a
+leading `id` column, so that the identification tables can be joined to the
+quantification table.
 
-The ``cleanup.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`cleanup.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Consensus map``
-    The final consensus map. Every sub-feature contributes one column group
-    (intensity, retention time, m/z, charge); the ``adduct`` column is added if
-    the consensus features carry a ``best ion`` meta value.
+- **Consensus map**: the final consensus map. Every sub-feature contributes one
+  column group (intensity, retention time, m/z, charge); the `adduct` column is
+  added if the consensus features carry a `best ion` meta value.
+- **Identification tables**: the optional *SIRIUS molecular formula results*,
+  *CSI:FingerID structure results* and *MS2Query results* tables. For each table
+  that is given, the identifier column (`Feature_ID` for SIRIUS and CSI:FingerID,
+  `feature_id` for MS2Query) is renamed to `id`, the `e_` prefix is stripped and
+  the column is moved to the first position.
 
-``Identification tables``
-    The optional ``SIRIUS molecular formula results``, ``CSI:FingerID structure
-    results`` and ``MS2Query results`` tables. For each table that is given, the
-    identifier column (``Feature_ID`` for SIRIUS and CSI:FingerID,
-    ``feature_id`` for MS2Query) is renamed to ``id``, the ``e_`` prefix is
-    stripped and the column is moved to the first position.
+## Outputs
 
-Outputs
--------
+- **quantification and identifications**: one row per consensus feature with the
+  OpenMS consensus map columns and a `feature_ids` column listing the unique IDs
+  of the sub-features.
+- **identification tables with feature IDs**: the given identification tables
+  with the normalised `id` column. They are only produced for the inputs that
+  were provided.
 
-``quantification and identifications``
-    One row per consensus feature with the OpenMS consensus map columns and a
-    ``feature_ids`` column listing the unique IDs of the sub-features.
+## Notes
 
-``identification tables with feature IDs``
-    The given identification tables with the normalised ``id`` column. They are
-    only produced for the inputs that were provided.
-
-Notes
------
-
-The upstream script drops the ``sequence`` column of the consensus map data
-frame unconditionally. ``ConsensusMap.get_df()`` provides that column in pyOpenMS
-2.9.1, so the vendored script is unchanged.
+The upstream script drops the `sequence` column of the consensus map data frame
+unconditionally. `ConsensusMap.get_df()` provides that column in pyOpenMS 2.9.1,
+so the vendored script is unchanged.
     ]]></help>
     <expand macro="citations"/>
 </tool>

@@ -90,42 +90,36 @@ python '$__tool_directory__/bin/extract_mapping.py'
             </output>
         </test>
     </tests>
-    <help><![CDATA[
-Maps MS/MS spectra onto the features of a consensus map with OpenMS'
-``IDMapper`` and records, for every mapped spectrum, which input file it came
-from.
+    <help format="markdown"><![CDATA[
+Maps MS/MS spectra onto the features of a consensus map with OpenMS' `IDMapper`
+and records, for every mapped spectrum, which input file it came from.
 
-The ``extract_mapping.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`extract_mapping.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Consensus map``
-    ConsensusXML that carries the feature positions to map spectra to.
+- **Consensus map**: ConsensusXML that carries the feature positions to map
+  spectra to.
+- **MS/MS (mzML) files**: one or more mzML files with MS2 spectra. The position
+  of a file in the list becomes its `id_file_index`; therefore the order must
+  match the map order used when the consensus map was built. The files are staged
+  under their element identifier, so the `id_file` meta value of a mapped
+  spectrum is the element identifier of its file (and not a random Galaxy dataset
+  name).
+- **Mapping options**: retention time tolerance (seconds), m/z tolerance (ppm),
+  and how identifications are attached to the consensus features.
 
-``MS/MS (mzML) files``
-    One or more mzML files with MS2 spectra. The position of a file in the list
-    becomes its ``id_file_index``; therefore the order must match the map order
-    used when the consensus map was built. The files are staged under their
-    element identifier, so the ``id_file`` meta value of a mapped spectrum is the
-    element identifier of its file (and not a random Galaxy dataset name).
+## Outputs
 
-``Mapping options``
-    Retention time tolerance (seconds), m/z tolerance (ppm), and how
-    identifications are attached to the consensus features.
+ConsensusXML in which every consensus feature has peptide identifications for the
+spectra that fall within the tolerances. Each identification carries
 
-Outputs
--------
-
-ConsensusXML in which every consensus feature has peptide identifications for
-the spectra that fall within the tolerances. Each identification carries
-
-* ``spectrum_index`` -- spectrum index in its mzML file,
-* ``id_file`` -- file name of the mzML file,
-* ``id_file_index`` -- position of that file in the input list.
+- `spectrum_index`: spectrum index in its mzML file,
+- `id_file`: file name of the mzML file,
+- `id_file_index`: position of that file in the input list.
 
 These meta values are what *metaboigniter generate search parameters* needs to
-write the SIRIUS ``.ms`` and MGF files.
+write the SIRIUS `.ms` and MGF files.
     ]]></help>
     <expand macro="citations"/>
 </tool>

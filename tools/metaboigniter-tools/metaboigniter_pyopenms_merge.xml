@@ -32,24 +32,21 @@ python '$__tool_directory__/bin/merge.py'
             </output>
         </test>
     </tests>
-    <help><![CDATA[
-Concatenates two feature maps: all features of the *complete* map followed by all
-features of the *requantified* map. New unique IDs are assigned to the merged
-features.
+    <help format="markdown"><![CDATA[
+Concatenates two feature maps: all features of the *complete* map followed by
+all features of the *requantified* map. New unique IDs are assigned to the
+merged features.
 
-The ``merge.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`merge.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Complete feature map``
-    The feature map that already contains all features without missing values.
+- **Complete feature map**: the feature map that already contains all features
+  without missing values.
+- **Requantified feature map**: the feature map with the requantified
+  (previously missing) features.
 
-``Requantified feature map``
-    The feature map with the requantified (previously missing) features.
-
-Outputs
--------
+## Outputs
 
 A FeatureXML file with the union of both maps and freshly assigned unique IDs.
     ]]></help>

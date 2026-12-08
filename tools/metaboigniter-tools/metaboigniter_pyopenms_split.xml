@@ -37,35 +37,31 @@ python '$__tool_directory__/bin/split.py'
             </output>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 Splits a consensus map (ConsensusXML) into two maps:
 
-* **complete** -- features that have a sub-feature in every input map, i.e. no
+- **complete**: features that have a sub-feature in every input map, i.e. no
   missing values,
-* **missing** -- features that are missing in at least one input map.
+- **missing**: features that are missing in at least one input map.
 
-Only the features in the second map need to be requantified (see
-*metaboigniter requantify feature maps* and *metaboigniter merge feature maps*).
+Only the features in the second map need to be requantified (see *metaboigniter
+requantify feature maps* and *metaboigniter merge feature maps*).
 
-The ``split.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`split.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Consensus map``
-    ConsensusXML file, typically the output of *FeatureLinkerUnlabeledKD*.
+- **Consensus map**: ConsensusXML file, typically the output of
+  *FeatureLinkerUnlabeledKD*.
 
-Outputs
--------
+## Outputs
 
-``complete consensus map``
-    ConsensusXML with all features that are present in all maps.
+- **complete consensus map**: ConsensusXML with all features that are present in
+  all maps.
+- **consensus map with missing values**: ConsensusXML with all features that have
+  at least one missing value.
 
-``consensus map with missing values``
-    ConsensusXML with all features that have at least one missing value.
-
-Notes
------
+## Notes
 
 The number of input maps is taken from the consensus map column headers. A
 consensus map with a single input map therefore has no missing values and the

@@ -41,36 +41,30 @@ python '$__tool_directory__/bin/lib_generator.py'
             </output>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 Converts a consensus map into the tab-separated "search library" that
 *FeatureFinderMetaboIdent* needs for requantification: one row per consensus
 feature with a neutral mass derived from the feature m/z, charge and polarity.
 
-The ``lib_generator.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`lib_generator.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Consensus map with missing values``
-    ConsensusXML with the features to requantify, i.e. the *missing* output of
-    *metaboigniter split consensus map*.
+- **Consensus map with missing values**: ConsensusXML with the features to
+  requantify, i.e. the *missing* output of *metaboigniter split consensus map*.
+- **Polarity**: ionization mode of the data. Positive mode gives charge states
+  such as `+1`, negative mode `-1`.
 
-``Polarity``
-    Ionization mode of the data. Positive mode gives charge states such as
-    ``+1``, negative mode ``-1``.
+## Outputs
 
-Outputs
--------
+A tabular file with the columns `CompoundName`, `SumFormula`, `Mass`, `Charge`,
+`RetentionTime`, `RetentionTimeRange` and `IsoDistribution`. Compound names are
+`feature_<n>` in the order of the consensus map after sorting by number of
+sub-features (largest features first). `SumFormula` is empty and
+`RetentionTimeRange`/`IsoDistribution` are `0`, i.e. only the mass is used for
+the identification.
 
-A tabular file with the columns ``CompoundName``, ``SumFormula``, ``Mass``,
-``Charge``, ``RetentionTime``, ``RetentionTimeRange`` and ``IsoDistribution``.
-Compound names are ``feature_<n>`` in the order of the consensus map after
-sorting by number of sub-features (largest features first). ``SumFormula`` is
-empty and ``RetentionTimeRange``/``IsoDistribution`` are ``0``, i.e. only the
-mass is used for the identification.
-
-Notes
------
+## Notes
 
 The charge is taken from the consensus feature; a charge of 0 is treated as 1.
     ]]></help>

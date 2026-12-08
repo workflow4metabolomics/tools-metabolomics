@@ -124,46 +124,39 @@ python '$__tool_directory__/bin/generate_ms_params.py'
             </output_collection>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 Turns an annotated consensus map into the two input files the structure
 identification tools need:
 
-* a SIRIUS ``.ms`` file with one compound per consensus feature (parent mass,
+- a SIRIUS `.ms` file with one compound per consensus feature (parent mass,
   charge, retention time, merged MS1 isotope pattern and the MS/MS peaks), and
-* an MGF file with one MS/MS spectrum per consensus feature for MS2Query.
+- an MGF file with one MS/MS spectrum per consensus feature for MS2Query.
 
-The isotope pattern is taken from the metadata written by
-*metaboigniter C13 detection* (measured pattern if available, calculated pattern
-otherwise). MS1 spectra are extracted from the mzML files relative to the
-retention time of the mapped MS2 spectrum.
+The isotope pattern is taken from the metadata written by *metaboigniter C13
+detection* (measured pattern if available, calculated pattern otherwise). MS1
+spectra are extracted from the mzML files relative to the retention time of the
+mapped MS2 spectrum.
 
-The ``generate_ms_params.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`generate_ms_params.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Annotated consensus map``
-    ConsensusXML with mapped MS/MS identifications (``spectrum_index``,
-    ``id_file_index``, ``id_file``) and isotope pattern metadata.
+- **Annotated consensus map**: ConsensusXML with mapped MS/MS identifications
+  (`spectrum_index`, `id_file_index`, `id_file`) and isotope pattern metadata.
+- **MS/MS (mzML) files**: the same files, in the same order, that were used to
+  annotate the consensus map. Their MS1 and MS2 spectra are read directly from
+  disk.
 
-``MS/MS (mzML) files``
-    The same files, in the same order, that were used to annotate the consensus
-    map. Their MS1 and MS2 spectra are read directly from disk.
+## Outputs
 
-Outputs
--------
-
-``SIRIUS .ms``
-    One ``>compound`` block per consensus feature. Features with charge states
-    outside -1/0/1 are skipped, as are features without mapped MS/MS spectra.
-
-``MGF for MS2Query``
-    One ``BEGIN IONS`` block per mapped MS/MS spectrum. The feature unique ID is
-    stored as ``FEATURE_ID=e_<id>``.
-
-``per-file spectrum indices``
-    One CSV per input mzML file listing the spectrum indices that were used. The
-    pipeline only needs them for the optional "unmapped spectra" branch.
+- **SIRIUS .ms**: one `>compound` block per consensus feature. Features with
+  charge states outside -1/0/1 are skipped, as are features without mapped MS/MS
+  spectra.
+- **MGF for MS2Query**: one `BEGIN IONS` block per mapped MS/MS spectrum. The
+  feature unique ID is stored as `FEATURE_ID=e_<id>`.
+- **per-file spectrum indices**: one CSV per input mzML file listing the spectrum
+  indices that were used. The pipeline only needs them for the optional
+  "unmapped spectra" branch.
     ]]></help>
     <expand macro="citations"/>
 </tool>

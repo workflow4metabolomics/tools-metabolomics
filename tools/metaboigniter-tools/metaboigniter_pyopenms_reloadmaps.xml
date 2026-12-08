@@ -67,35 +67,30 @@ true
             </output_collection>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 Filters requantified feature maps so that only the features that are part of the
 *complete* consensus map are kept. Everything else (features that were
 requantified although they have no missing value) is discarded.
 
-The ``reloadmaps.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`reloadmaps.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Requantified feature maps``
-    One or more FeatureXML files, usually the output of *FeatureFinderMetaboIdent*
-    run on the mzML files of the complete features.
+- **Requantified feature maps**: one or more FeatureXML files, usually the output
+  of *FeatureFinderMetaboIdent* run on the mzML files of the complete features.
+- **Complete consensus map**: the *complete* output of *metaboigniter split
+  consensus map*. The unique IDs of its feature handles define which features are
+  kept.
 
-``Complete consensus map``
-    The *complete* output of *metaboigniter split consensus map*. The unique IDs
-    of its feature handles define which features are kept.
-
-Outputs
--------
+## Outputs
 
 One FeatureXML per input feature map, in the same order as the input collection
 and with the element identifiers of the inputs.
 
-Notes
------
+## Notes
 
 The wrapper calls the script once per input map, because the script accepts a
-single file glob for ``in_aligned``. Filtering per map gives identical results.
+single file glob for `in_aligned`. Filtering per map gives identical results.
     ]]></help>
     <expand macro="citations"/>
 </tool>

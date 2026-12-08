@@ -1,7 +1,7 @@
 <macros>
     <token name="@TOOL_VERSION@">2.0.1</token>
     <token name="@VERSION_SUFFIX@">0</token>
-    <token name="@PROFILE@">23.0</token>
+    <token name="@PROFILE@">24.2</token>
     <!-- The scripts under bin/ are vendored from nf-core/metaboigniter
          (bin/, commit 795cc0ead15bb893c24dd30a5eb1415711f54daf, MIT licence) -->
     <xml name="requirements_pyopenms">

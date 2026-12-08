@@ -60,29 +60,24 @@ ls out/
             </output_collection>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 Splits a consensus map into several smaller consensusXML files so that the
 expensive structure identification steps (SIRIUS, MS2Query) can run in parallel
 and each in a smaller job.
 
-The files are named ``input_part<N>.consensusXML`` and returned as one list
-collection whose element identifiers are the part numbers (``1``, ``2``, ...).
+The files are named `input_part<N>.consensusXML` and returned as one list
+collection whose element identifiers are the part numbers (`1`, `2`, ...).
 
-The ``split_consensus.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`split_consensus.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Consensus map``
-    ConsensusXML to split.
+- **Consensus map**: ConsensusXML to split.
+- **Number of parts**: requested number of parts. The upstream script computes
+  `features // parts` features per part, so the actual number of files can be
+  smaller than requested (it never exceeds the number of features).
 
-``Number of parts``
-    Requested number of parts. The upstream script computes
-    ``features // parts`` features per part, so the actual number of files can be
-    smaller than requested (it never exceeds the number of features).
-
-Outputs
--------
+## Outputs
 
 A list collection of consensusXML files, one per part.
     ]]></help>

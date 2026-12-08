@@ -53,36 +53,32 @@ python '$__tool_directory__/bin/c13detection.py'
             </output>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 Extracts the precursor isotope pattern of every feature from the raw spectra and
 stores it as peptide identification metadata on the feature, so that it can be
 used by SIRIUS later on.
 
 For each feature the tool
 
-1. searches the most intense peak within the ``m/z search window`` and the
-   ``m/z tolerance`` of the feature m/z and the ``retention time window`` of the
+1. searches the most intense peak within the *m/z search window* and the
+   *m/z tolerance* of the feature m/z and the *retention time window* of the
    feature retention time,
 2. follows the C13/C12 mass difference (1.00335 Da, divided by the charge) for
-   ``Isotope peaks to look for`` steps,
-3. stores the measured pattern (``masstrace_centroid_mz``/``masstrace_intensity``)
+   *Isotope peaks to look for* steps,
+3. stores the measured pattern (`masstrace_centroid_mz` / `masstrace_intensity`)
    together with the calculated pattern, the feature quality and the intensity
    normalized to the sum of all features as metadata of a peptide identification
    attached to the feature.
 
-The ``c13detection.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
+`c13detection.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
-Inputs
-------
+## Inputs
 
-``Feature map``
-    FeatureXML of one sample; typically the output of MetaboliteAdductDecharger.
+- **Feature map**: FeatureXML of one sample; typically the output of
+  MetaboliteAdductDecharger.
+- **Mass spectra**: the mzML file the feature map was computed from.
 
-``Mass spectra``
-    The mzML file the feature map was computed from.
-
-Outputs
--------
+## Outputs
 
 FeatureXML with one peptide identification per feature carrying the isotope
 pattern metadata. Convex hulls and subordinates are removed from the features.

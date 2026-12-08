@@ -7,9 +7,13 @@
     <expand macro="version_command"/>
     <command detect_errors="exit_code"><![CDATA[
         #set metadata_columns = str($additional_metadata).strip()
+        ## ms2query picks the spectrum reader by file extension, but Galaxy
+        ## stages datasets as <name>.dat: give the input a proper extension
+        #set spectra_name = 'query.' + str($spectra.ext)
+        ln -s '$spectra' '$spectra_name' &&
         export OMP_NUM_THREADS="\${GALAXY_SLOTS:-1}" &&
         python '$__tool_directory__/run_ms2query.py'
-            --spectra '$spectra'
+            --spectra '$spectra_name'
             --library '${library.fields.path}'
             --library-version '$library.fields.ms2query_version'
             --ionmode '$library.fields.polarity'

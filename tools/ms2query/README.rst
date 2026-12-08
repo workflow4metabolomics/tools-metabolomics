@@ -61,6 +61,10 @@ at least 4-8 GB of RAM.
 Tests
 -----
 
+Note that Galaxy stages datasets as ``<name>.dat``, while MS2Query picks the
+spectrum reader from the file extension; the wrapper therefore symlinks the input
+to ``query.<galaxy datatype extension>`` before calling MS2Query.
+
 The published MS2Query models are far larger than the 1 MB per-file limit that
 this repository's CI enforces, so the tests use a synthetic library that is a
 valid MS2Query 1.2.x bundle with toy-sized models: 30 library spectra, an

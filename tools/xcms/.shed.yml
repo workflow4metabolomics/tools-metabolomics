@@ -23,6 +23,16 @@ repositories:
     owner: lecorguille
     include:
       [*default-includes, xcms_export_samplemetadata.xml, xcms_export_samplemetadata.r]
+  xcms_export_mztabm:
+    description: '[Metabolomics][W4M][LC-MS] XCMS R Package - Export - Export an XCMS result object to mzTab-M'
+    long_description: |
+      Exports the XCMS result object (feature quantification, sample metadata and sample groups)
+      to a mzTab-M file using the SummarizedExperiment infrastructure (RmzTabM package)
+      Part of the W4M project: http://workflow4metabolomics.org
+      XCMS: http://www.bioconductor.org/packages/release/bioc/html/xcms.html
+    owner: workflow4metabolomics
+    include:
+      [*default-includes, xcms_export_mztabm.xml, xcms_export_mztabm.r]
   xcms_fillpeaks:
     description: '[Metabolomics][W4M][LC-MS] XCMS R Package - Preprocessing - Integrate areas of missing peaks'
     long_description: |

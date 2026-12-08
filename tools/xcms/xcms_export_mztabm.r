@@ -24,6 +24,10 @@
 #   title       : study title written to the MTD section
 #   email       : contact email written to the MTD section
 #   contact     : contact person written to the MTD section
+#   affiliation : contact affiliation written to the MTD section
+#   orcid       : contact ORCID (dddd-dddd-dddd-dddd) written to the MTD
+#                 section. The contact information (contact, email, orcid) is
+#                 optional but has to be provided as a whole.
 #   polarity    : scan polarity of the MS runs: positive or negative
 #                 (default: positive). The polarity is not stored inside the
 #                 XCMSnExp object and can therefore not be derived from it.
@@ -39,12 +43,16 @@
 #
 #     micromamba create -y -n xcms_mztabm_export -c conda-forge \
 #         "r-base=4.6.*" gcc_linux-64 gxx_linux-64 gfortran_linux-64 \
-#         make cmake libnetcdf hdf5 bzip2 zlib
+#         make cmake libnetcdf hdf5 libxml2 libxml2-devel bzip2 zlib pkg-config
 #     P=/home/$USER/micromamba/envs/xcms_mztabm_export
 #     CC=x86_64-conda-linux-gnu-cc CXX=x86_64-conda-linux-gnu-c++ \
 #     FC=x86_64-conda-linux-gnu-gfortran PATH=$P/bin:$PATH \
 #     $P/bin/Rscript -e 'install.packages("BiocManager", repos="https://cloud.r-project.org")
 #       BiocManager::install(c("RmzTabM", "xcms"), update=FALSE, ask=FALSE, Ncpus=8)'
+#
+#   The batch package (needed by parseCommandArgs in lib.r) can be added
+#   with install.packages("batch"). Verified with R 4.6.2, xcms 4.12.0,
+#   MSnbase 2.40.0, RmzTabM 1.0.0.
 #
 #   Note on versions: macros_xcms.xml pins bioconductor-xcms 3.12.0 (R 4.1),
 #   but RmzTabM requires R >= 4.6, so current xcms/R releases are used here.
@@ -72,25 +80,28 @@ studyId <- if (is.null(args$studyId)) "XCMS-EXPORT" else args$studyId
 title <- if (is.null(args$title)) "xcms preprocessing results exported to mzTab-M" else args$title
 email <- if (is.null(args$email)) "" else args$email
 contact <- if (is.null(args$contact)) "" else args$contact
+affiliation <- if (is.null(args$affiliation)) "" else args$affiliation
+orcid <- if (is.null(args$orcid)) "" else args$orcid
 polarity <- if (is.null(args$polarity)) "positive" else args$polarity
 validate <- if (is.null(args$validate)) TRUE else as.logical(args$validate)
 
 cat("\tLOAD INPUT\n")
 loadedObjects <- load(args$image)
 # Retrieve the XCMS result object from the loaded image
-xdata <- NULL
+xobj <- NULL
 for (name in c("xdata", "raw_data")) {
     if (exists(name) && is(get(name), "MSnExp")) {
-        xdata <- get(name)
+        xobj <- get(name)
         break
     }
 }
-if (is.null(xdata)) {
+if (is.null(xobj)) {
     candidates <- loadedObjects[sapply(loadedObjects, function(n) is(get(n), "MSnExp"))]
     if (length(candidates) == 0)
         stop("ERROR: the RData doesn't contain any MSnExp/XCMSnExp object.", call. = FALSE)
-    xdata <- get(candidates[1])
+    xobj <- get(candidates[1])
 }
+xdata <- xobj
 cat("Input object:", class(xdata), "-", length(xdata), "spectra\n")
 
 cat("\tBUILD SUMMARIZED EXPERIMENT\n")
@@ -161,12 +172,19 @@ mzt <- MzTabM(se, id = studyId,
 mzt <- setMtdField(mzt, "title", title)
 mzt <- setMtdField(mzt, "software",
                    paste0("[MS, MS:1001582, xcms, ", as.character(packageVersion("xcms")), "]"))
-if (nchar(email) > 0 || nchar(contact) > 0) {
-    mzt <- setMtdContact(mzt, name = if (nchar(contact) > 0) contact else "unknown",
-                         affiliation = "", email = if (nchar(email) > 0) email else "unknown")
+if (nchar(email) > 0 || nchar(contact) > 0 || nchar(orcid) > 0) {
+    if (!(nchar(email) > 0 && nchar(contact) > 0 && nchar(orcid) > 0))
+        stop("ERROR: the parameters contact, email and orcid have to be provided together.", call. = FALSE)
+    mzt <- setMtdContact(mzt, name = contact, affiliation = affiliation,
+                         email = email, orcid = orcid)
 }
 
 cat("\tEXPORT\n")
+# writeMzTabM() appends '.mztab' to file names not ending on '.mztab'/'.mzTab'
+# - make sure the file is eventually written as requested by outputFile.
+writtenFile <- outputFile
+if (!grepl(".mztab$|.mzTab$", outputFile)) writtenFile <- paste0(outputFile, ".mztab")
 res <- writeMzTabM(mzt, path = outputFile, validate = validate)
+if (writtenFile != outputFile) file.rename(writtenFile, outputFile)
 cat("mzTab-M file written:", outputFile, "\n")
 if (!is.null(res)) print(res)

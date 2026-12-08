@@ -1,7 +1,6 @@
 MTD	mzTab-version	2.1.0-M
 MTD	mzTab-ID	XCMS-EXPORT
 MTD	mzTab-profile	M+F
-MTD	title	xcms preprocessing results exported to mzTab-M
 MTD	software[1]	[,,RmzTabM,RmzTabM version 1.0.0]
 MTD	software[2]	[MS, MS:1001582, xcms, 4.12.0]
 MTD	quantification_method	[MS, MS:1001834, LC-MS label-free quantitation analysis, ]
@@ -63,6 +62,7 @@ MTD	database[1]-uri	null
 MTD	small_molecule-quantification_unit	[PRIDE, PRIDE:0000330, Arbitrary quantification unit, ]
 MTD	small_molecule_feature-quantification_unit	[PRIDE, PRIDE:0000330, Arbitrary quantification unit, ]
 MTD	small_molecule-identification_reliability	[MS, MS:1002896, compound identification confidence level, ]
+COM	abundance values: xcms into (integrated area of the original peak)
 
 SFH	SMF_ID	SME_ID_REFS	SME_ID_REF_ambiguity_code	adduct_ion	isotopomer	exp_mass_to_charge	charge	retention_time_in_seconds	retention_time_in_seconds_start	retention_time_in_seconds_end	abundance_assay[1]	abundance_assay[2]	abundance_assay[3]	abundance_assay[4]	opt_global_min_mass_to_charge	opt_global_max_mass_to_charge	opt_global_feature_id
 SMF	1	null	null	null	null	200.100006103516	null	2873.68391134257	2873.68391134257	2873.68391134257	81222.2440209194	506848.884266667	54341.7228406609	72996.8772876537	200.100006103516	200.100006103516	FT0001

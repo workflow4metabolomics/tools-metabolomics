@@ -16,7 +16,7 @@
          cannot be resolved by the conda dependency resolvers as long as the
          corresponding bioconda recipes are missing. -->
     <requirements>
-        <requirement type="package" version="4.12.0">bioconductor-xcms</requirement>
+        <requirement type="package" version="@TOOL_VERSION@">bioconductor-xcms</requirement>
         <requirement type="package" version="1.0.0">bioconductor-rmztabm</requirement>
         <requirement type="package" version="1.1_5">r-batch</requirement>
     </requirements>
@@ -29,51 +29,22 @@
 
         image '$image'
         outputFile 'result.mzTab-m'
-        intval $intval
         polarity $polarity
-        validate $validateOutput
-        #if str($studyId) != '':
-            studyId '$studyId'
-        #end if
-        #if str($title) != '':
-            title '$title'
-        #end if
-        #if str($contact_info.contact) != '' or str($contact_info.email) != '' or str($contact_info.orcid) != '':
-            contact '$contact_info.contact'
-            affiliation '$contact_info.affiliation'
-            email '$contact_info.email'
-            orcid '$contact_info.orcid'
-        #end if
     ]]></command>
     <inputs>
         <param name="image" type="data" format="rdata.xcms.findchrompeaks,rdata.xcms.group,rdata.xcms.retcor,rdata.xcms.fillpeaks,rdata" label="@INPUT_IMAGE_LABEL@" help="@INPUT_IMAGE_HELP@; peak lists and sample metadata are exported, gap-filled intensities are used when available"/>
-        <param name="intval" type="select" label="Reported intensity values" help="Values reported in the abundance matrix of the mzTab-M file; corresponds to the xcms 'intval' parameter">
-            <option value="into" selected="true">into</option>
-            <option value="maxo">maxo</option>
-            <option value="intb">intb</option>
-        </param>
         <param name="polarity" type="select" label="Scan polarity of the MS runs" help="The polarity is not stored inside the XCMSnExp object and can therefore not be derived from the input file">
             <option value="positive" selected="true">positive</option>
             <option value="negative">negative</option>
         </param>
-        <param name="studyId" type="text" value="XCMS-EXPORT" optional="true" label="Study identifier" help="Identifier written to the MTD section of the mzTab-M file"/>
-        <param name="title" type="text" value="xcms preprocessing results exported to mzTab-M" optional="true" label="Study title" help="Title written to the MTD section of the mzTab-M file"/>
-        <section name="contact_info" title="Contact" expanded="False">
-            <param name="contact" type="text" value="" optional="true" label="Contact person" help="The contact information (person, email and ORCID) is optional but has to be provided as a whole"/>
-            <param name="affiliation" type="text" value="" optional="true" label="Contact affiliation"/>
-            <param name="email" type="text" value="" optional="true" label="Contact email"/>
-            <param name="orcid" type="text" value="" optional="true" label="Contact ORCID" help="Format: dddd-dddd-dddd-dddd"/>
-        </section>
-        <param name="validateOutput" type="boolean" checked="true" truevalue="TRUE" falsevalue="FALSE" label="Validate the generated file with the official mzTab-M validator" help="The first validation downloads the validator - internet connectivity is required"/>
     </inputs>
     <outputs>
-        <data name="mzTabMOutput" format="tabular" label="${image.name[:-6]}.mzTab-m" from_work_dir="result.mzTab-m"/>
+        <data name="mzTabMOutput" format="mztab2" from_work_dir="result.mzTab-m"/>
     </outputs>
     <tests>
         <test>
             <param name="image" value="faahKO-single-class.xset.merged.group.retcor.group.fillpeaks.RData" ftype="rdata"/>
             <param name="polarity" value="negative"/>
-            <param name="validateOutput" value="false"/>
             <output name="mzTabMOutput" file="faahKO-single-class.xset.merged.group.retcor.group.fillpeaks.mzTab-m"/>
         </test>
     </tests>
@@ -91,6 +62,12 @@ This tool exports an XCMS result object (``XCMSnExp``) into a `mzTab-M`_ file.
 The mzTab-M file contains the feature quantification table (peak list with the
 intensities per sample), the sample/run metadata and the study variable groups
 (e.g. the sample classes) which are stored inside the input object.
+
+The intensity values reported in the abundance matrix are taken from the input
+object: the first of ``into`` (integrated peak area), ``intb`` (baseline
+corrected integrated peak area) and ``maxo`` (maximum peak intensity) for which
+the object provides values is used and reported in the tool output and as a
+comment line in the mzTab-M file.
 
 Internally the XCMS result object is converted into a `SummarizedExperiment`_
 (abundance matrix, feature metadata and sample metadata) which is converted
@@ -122,9 +99,9 @@ xcms.fillPeaks                   ``*.xset.*.RData``        rdata.xcms.fillpeaks
 Exported content
 ----------------
 
-* **MTD** (metadata): study identifier and title, contact (optional), the
-  software entries (RmzTabM_ and xcms with its version), one ``ms_run`` and one
-  ``assay`` per sample, and ``study_variable_group`` entries for the sample
+* **MTD** (metadata): study identifier (a fixed placeholder for the moment),
+  the software entries (RmzTabM_ and xcms with its version), one ``ms_run`` and
+  one ``assay`` per sample, and ``study_variable_group`` entries for the sample
   groups stored in the input object.
 * **SMF** (small molecules): one line per feature (peak group) with its m/z and
   retention time ranges, the feature identifier (``opt_global_feature_id``) and
@@ -144,8 +121,11 @@ Limitations
   provided with the *Scan polarity* parameter.
 * The instrument model cannot be derived from the XCMSnExp object and is
   therefore not reported in the mzTab-M file.
-* The contact information (person, email and ORCID) is optional but has to be
-  provided as a whole; the ORCID has the format ``dddd-dddd-dddd-dddd``.
+* The study identifier is a fixed placeholder; the study title and the contact
+  information are not written (yet). The mzTab-M specification lists a title as
+  mandatory MTD metadata, so a title has to be added to obtain fully
+  conformant files.
+* The generated file is not validated against the official mzTab-M validator.
 
 @HELP_XCMS_MANUAL@
 

@@ -7,8 +7,7 @@
 # The export uses the SummarizedExperiment infrastructure: the XCMS result
 # object is converted into a SummarizedExperiment (abundance matrix, feature
 # metadata and sample metadata) which is then converted into an mzTab-M
-# (MTD + SMF sections) object with the RmzTabM package and written to disk
-# (optionally validated with the official jmztabm validator).
+# (MTD + SMF sections) object with the RmzTabM package and written to disk.
 #
 # Usage (Galaxy passes arguments as 'name value' pairs, parsed by
 # batch::parseCommandArgs through lib.r):
@@ -18,22 +17,17 @@
 # Parameters:
 #   image       : input RData containing the XCMSnExp object (required)
 #   outputFile  : name of the generated mzTab-M file (default: result.mzTab-m)
-#   intval      : intensity value used for the abundance matrix:
-#                 into, maxo or intb (default: into)
-#   studyId     : project/study identifier written to the MTD section
-#   title       : study title written to the MTD section
-#   email       : contact email written to the MTD section
-#   contact     : contact person written to the MTD section
-#   affiliation : contact affiliation written to the MTD section
-#   orcid       : contact ORCID (dddd-dddd-dddd-dddd) written to the MTD
-#                 section. The contact information (contact, email, orcid) is
-#                 optional but has to be provided as a whole.
 #   polarity    : scan polarity of the MS runs: positive or negative
 #                 (default: positive). The polarity is not stored inside the
 #                 XCMSnExp object and can therefore not be derived from it.
-#   validate    : validate the generated file with the official mzTab-M
-#                 validator: TRUE/FALSE (default: TRUE). The first validation
-#                 downloads the validator (needs internet connectivity).
+#
+# The intensity value reported in the abundance matrix is read from the input
+# object: the first of into, intb and maxo for which the object provides
+# values is used and reported in the log and as a comment in the output file.
+#
+# The study identifier written to the MTD section is a fixed placeholder
+# (RmzTabM requires one); study title and contact information are not
+# (yet) filled in.
 #
 # Environment:
 #   The script requires xcms, SummarizedExperiment and RmzTabM. RmzTabM is
@@ -75,15 +69,15 @@ args <- parseCommandArgs(evaluate = FALSE)
 if (is.null(args$image))
     stop("ERROR: no input file provided. Usage: xcms_export_mztabm.r image <input.RData> [outputFile <file>]", call. = FALSE)
 outputFile <- if (is.null(args$outputFile)) "result.mzTab-m" else args$outputFile
-intval <- if (is.null(args$intval)) "into" else args$intval
-studyId <- if (is.null(args$studyId)) "XCMS-EXPORT" else args$studyId
-title <- if (is.null(args$title)) "xcms preprocessing results exported to mzTab-M" else args$title
-email <- if (is.null(args$email)) "" else args$email
-contact <- if (is.null(args$contact)) "" else args$contact
-affiliation <- if (is.null(args$affiliation)) "" else args$affiliation
-orcid <- if (is.null(args$orcid)) "" else args$orcid
 polarity <- if (is.null(args$polarity)) "positive" else args$polarity
-validate <- if (is.null(args$validate)) TRUE else as.logical(args$validate)
+# RmzTabM requires a study identifier; until it can be provided, a fixed
+# placeholder is used.
+studyId <- "XCMS-EXPORT"
+# Intensity values of the input object with their meaning (see the xcms
+# documentation of 'featureValues').
+ivalDescriptions <- c(into = "integrated area of the original peak",
+                      intb = "baseline corrected integrated peak area",
+                      maxo = "maximum intensity of the original peak")
 
 cat("\tLOAD INPUT\n")
 loadedObjects <- load(args$image)
@@ -106,8 +100,23 @@ cat("Input object:", class(xdata), "-", length(xdata), "spectra\n")
 
 cat("\tBUILD SUMMARIZED EXPERIMENT\n")
 # Abundance matrix: feature intensities per sample, with gap-filled values
-# when available.
-fv <- featureValues(xdata, value = intval, fill = TRUE)
+# when available. The reported intensity value is taken from the input object:
+# the first of into, intb and maxo providing values is used.
+fv <- NULL
+intval <- NULL
+for (ival in names(ivalDescriptions)) {
+    candidate <- try(featureValues(xdata, value = ival, fill = TRUE), silent = TRUE)
+    if (!inherits(candidate, "try-error") && any(!is.na(candidate))) {
+        fv <- candidate
+        intval <- ival
+        break
+    }
+}
+if (is.null(fv))
+    stop("ERROR: the input object provides none of the intensity values: ",
+         paste(names(ivalDescriptions), collapse = ", "), call. = FALSE)
+cat("Intensity value used for the abundance matrix:", intval,
+    "-", ivalDescriptions[[intval]], "\n")
 # As in the other peak list outputs of these tools, NA values (peaks not
 # found and not gap-filled in a sample) are replaced by 0.
 nNA <- sum(is.na(fv))
@@ -168,23 +177,17 @@ smf_cols <- do.call(smfCols, as.list(smf_map))
 mzt <- MzTabM(se, id = studyId,
               sampleCols = scols, msRunCols = mscols, assayCols = acols,
               groups = groupCols, smfCols. = smf_cols, assayName = "filled")
-# Metadata which cannot be derived from the XCMS result object.
-mzt <- setMtdField(mzt, "title", title)
+# The xcms software entry cannot be derived from the XCMS result object.
 mzt <- setMtdField(mzt, "software",
                    paste0("[MS, MS:1001582, xcms, ", as.character(packageVersion("xcms")), "]"))
-if (nchar(email) > 0 || nchar(contact) > 0 || nchar(orcid) > 0) {
-    if (!(nchar(email) > 0 && nchar(contact) > 0 && nchar(orcid) > 0))
-        stop("ERROR: the parameters contact, email and orcid have to be provided together.", call. = FALSE)
-    mzt <- setMtdContact(mzt, name = contact, affiliation = affiliation,
-                         email = email, orcid = orcid)
-}
 
 cat("\tEXPORT\n")
 # writeMzTabM() appends '.mztab' to file names not ending on '.mztab'/'.mzTab'
 # - make sure the file is eventually written as requested by outputFile.
 writtenFile <- outputFile
 if (!grepl(".mztab$|.mzTab$", outputFile)) writtenFile <- paste0(outputFile, ".mztab")
-res <- writeMzTabM(mzt, path = outputFile, validate = validate)
-if (writtenFile != outputFile) file.rename(writtenFile, outputFile)
+invisible(writeMzTabM(mzt, path = outputFile, validate = FALSE,
+                      comments = paste0("abundance values: xcms ", intval,
+                                        " (", ivalDescriptions[[intval]], ")")))
+if (writtenFile != outputFile) invisible(file.rename(writtenFile, outputFile))
 cat("mzTab-M file written:", outputFile, "\n")
-if (!is.null(res)) print(res)

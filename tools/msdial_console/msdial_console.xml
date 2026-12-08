@@ -8,7 +8,7 @@
         <xref type="bio.tools">ms_dial</xref>
     </xrefs>
     <requirements>
-        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@</container>
+        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@-galaxy.1</container>
     </requirements>
     <required_files>
         <include path="prepare_method.awk"/>

@@ -92,63 +92,59 @@
             </output>
         </test>
     </tests>
-    <help><![CDATA[
+    <help format="markdown"><![CDATA[
 **MS2Query** searches MS/MS spectra against a mass spectral library and reports both
 **exact matches** and chemically similar **analogues**.
 
-How it works
-------------
+### How it works
 
 1. MS2Deepscore compares the query spectrum with every library spectrum (using
-   pre-computed embeddings) and preselects the best ``2000`` candidates.
+   pre-computed embeddings) and preselects the best `2000` candidates.
 2. A random forest combines five features (Spec2Vec similarity, query precursor
    m/z, precursor m/z difference, average MS2Deepscore and average Tanimoto score
-   over the 10 most similar library structures) into ``ms2query_model_prediction``
+   over the 10 most similar library structures) into `ms2query_model_prediction`
    and the highest scoring library spectrum is reported.
 
 A **precursor m/z is required** for every query spectrum. No precursor m/z
 preselection is done, so an exact match and an analogue search are performed in
 one pass.
 
-Input
------
+### Input
 
-MS/MS spectra in ``mgf``, ``msp``, ``mzML``, ``mzXML`` or ``json`` (matchms)
-format. Either run the tool once per spectra file (and map it over a collection
-to parallelise), or concatenate spectra beforehand.
+MS/MS spectra in `mgf`, `msp`, `mzML`, `mzXML` or `json` (matchms) format. Either
+run the tool once per spectra file (and map it over a collection to parallelise),
+or concatenate spectra beforehand.
 
-The **library** is a pre-trained set of models, embeddings and a spectral
-library in SQLite format, installed on the Galaxy server by the administrator
-(MS2Query library data manager). Libraries are tied to an MS2Query version and to
-a polarity; the tool reads both from the selected library, so the ``--ionmode``
+The **library** is a pre-trained set of models, embeddings and a spectral library
+in SQLite format, installed on the Galaxy server by the administrator (MS2Query
+library data manager). Libraries are tied to an MS2Query version and to a
+polarity; the tool reads both from the selected library, so the `--ionmode`
 setting cannot get out of sync.
 
-Output
-------
+### Output
 
 A CSV with one row per reported match and one column per query spectrum / match
 attribute:
 
-- ``query_spectrum_nr`` -- 1-based index of the spectrum in the input file
-- ``ms2query_model_prediction`` -- random-forest score in [0,1]; the higher the
+- `query_spectrum_nr` -- 1-based index of the spectrum in the input file
+- `ms2query_model_prediction` -- random-forest score in \[0,1\]; the higher the
   more likely the match is correct. The authors consider > 0.7 reliable,
   0.6-0.7 as "use with caution" and < 0.6 as best discarded. Filtering on this
   score is what separates confident annotations from hypotheses.
-- ``precursor_mz_difference`` -- absolute difference between the query and the
+- `precursor_mz_difference` -- absolute difference between the query and the
   library precursor m/z. To split exact matches from analogues, use a small cutoff
   (e.g. < 1 Da).
-- ``precursor_mz_query_spectrum``, ``precursor_mz_analog``
-- ``inchikey``, ``analog_compound_name``, ``smiles`` -- structure of the library match
-- additional metadata columns requested above (e.g. ``retention_time``, ``feature_id``)
-- ``cf_*`` / ``npc_*`` -- ClassyFire and NPClassifier compound classes of the match
+- `precursor_mz_query_spectrum`, `precursor_mz_analog`
+- `inchikey`, `analog_compound_name`, `smiles` -- structure of the library match
+- additional metadata columns requested above (e.g. `retention_time`, `feature_id`)
+- `cf_*` / `npc_*` -- ClassyFire and NPClassifier compound classes of the match
 
-Resources
----------
+### Resources
 
 The library is loaded into memory completely (about 2 GB for the GNPS positive
-mode library), so give the job several GB of RAM. Runtime is roughly one
-spectrum per second on a single core for the GNPS library (about 1000 spectra in
-15 minutes); lower the preselection cutoff to trade sensitivity for speed.
+mode library), so give the job several GB of RAM. Runtime is roughly one spectrum
+per second on a single core for the GNPS library (about 1000 spectra in 15
+minutes); lower the preselection cutoff to trade sensitivity for speed.
 
 **Citation:** de Jonge NF et al. *MS2Query: reliable and scalable MS2 mass
 spectra-based analogue search*. Nat Commun 14, 1752 (2023).

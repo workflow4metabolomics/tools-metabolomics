@@ -57,33 +57,36 @@
             </output>
         </test>
     </tests>
-    <help><![CDATA[
-Installs pre-trained MS2Query libraries into the ``ms2query_libraries`` tool data
-table, where they are available to the *MS2Query* tool.
+    <help format="markdown"><![CDATA[
+Installs pre-trained MS2Query libraries into the `ms2query_libraries` tool data
+table, where they are available to the **MS2Query** tool.
 
 Each library is downloaded from Zenodo, verified against the MD5 checksums
 reported by the Zenodo API, and stored below
-``$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/``:
+`$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/`:
 
-- GNPS 15-12-2021 positive mode, https://doi.org/10.5281/zenodo.7947603 (~2 GB)
-- GNPS 15-12-2021 negative mode, https://doi.org/10.5281/zenodo.7944658 (~0.9 GB)
+- GNPS 15-12-2021 positive mode, [10.5281/zenodo.7947603](https://doi.org/10.5281/zenodo.7947603) (~2 GB)
+- GNPS 15-12-2021 negative mode, [10.5281/zenodo.7944658](https://doi.org/10.5281/zenodo.7944658) (~0.9 GB)
 
-The data table ``value`` (and hence the directory name) is the library DOI with
-``/`` replaced by ``_``, e.g. ``10.5281_zenodo.7947603``. DOIs are unique and
-version specific, so a newer version of the same library is added as a separate
-entry instead of replacing the one workflows may still refer to.
+The data table `value` (and hence the directory name) is the library DOI with
+`/` replaced by `_`, e.g. `10.5281_zenodo.7947603`. DOIs are unique and version
+specific, so a newer version of the same library is added as a separate entry
+instead of replacing the one workflows may still refer to. A library can be
+registered only once: the table does not allow duplicate entries, so installing
+the same bundle again is refused (remove the row from
+`tool-data/ms2query_libraries.loc` and the data directory to re-install it).
 
-The library files are written to the ``extra_files_path`` of the data manager
+The library files are written to the `extra_files_path` of the data manager
 output dataset and, when the data manager finishes, moved to
-``$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/<value>`` and registered in
-the data table with that absolute path. Files are only downloaded once: if a file
+`$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/<value>` and registered in the
+data table with that absolute path. Files are only downloaded once: if a file
 already exists with the expected checksum it is reused.
 
 The download runs on the Galaxy server: it needs internet access and about twice
 the library size in free disk space. Libraries are shared by all users and are
 never copied into histories. If Galaxy runs tools in containers, make sure the
-``ms2query_libraries`` directory is mounted into job containers (part of the
-standard ``tool_data_path`` handling).
+`ms2query_libraries` directory is mounted into job containers (part of the
+standard `tool_data_path` handling).
     ]]></help>
     <citations>
         <citation type="doi">10.1038/s41467-023-37446-4</citation>

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <tables>
     <!-- MS2Query libraries: value, name, path, polarity, ms2query_version, doi, description -->
-    <table name="ms2query_libraries" comment_char="#">
+    <table name="ms2query_libraries" comment_char="#" allow_duplicate_entries="False">
         <columns>value, name, path, polarity, ms2query_version, doi, description</columns>
         <file path="tool-data/ms2query_libraries.loc" />
     </table>

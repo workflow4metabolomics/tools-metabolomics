@@ -72,3 +72,15 @@ consumer tool in one instance and run the data manager from *Local data*::
     planemo serve data_managers/data_manager_ms2query_library \
         --extra_tools tools/ms2query --galaxy_root /path/to/galaxy \
         --biocontainers
+
+The table is declared with ``allow_duplicate_entries="False"``, so a library can be
+registered only once: installing it again makes Galaxy refuse the duplicate row and
+the data manager job ends in an ``exec_after_process`` error. To re-install, delete
+the row from ``tool-data/ms2query_libraries.loc`` and the
+``ms2query_libraries/<value>`` directory first (file-level MD5 reuse still helps when
+a partially failed installation is repeated). Because of this, the test loc file
+must be committed empty: a stale row from an earlier test run would make the next
+run fail.
+
+A newer version of a library has a different DOI, hence a different ``value``, and
+can be installed next to the old one.

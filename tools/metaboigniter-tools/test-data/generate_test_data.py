@@ -8,13 +8,14 @@ environment that has pyopenms 2.9.1:
     python generate_test_data.py <output dir>
 
 Only the files that are *inputs* of the tests are written here; the expected
-output files are created by running the tools (see README.rst).
+output files were created by running the tools on them.
 """
 
 import os
 import sys
 
 import numpy as np
+
 import pyopenms as py
 
 TAB = "\t"
@@ -24,7 +25,9 @@ def make_spectrum(level, rt, mz, intensity, precursor_mz=None, charge=None):
     spectrum = py.MSSpectrum()
     spectrum.setMSLevel(level)
     spectrum.setRT(rt)
-    spectrum.set_peaks((np.array(mz, dtype=np.float64), np.array(intensity, dtype=np.float32)))
+    spectrum.set_peaks(
+        (np.array(mz, dtype=np.float64), np.array(intensity, dtype=np.float32))
+    )
     if precursor_mz is not None:
         precursor = py.Precursor()
         precursor.setMZ(precursor_mz)
@@ -44,7 +47,8 @@ def write_mzml(path, spectra):
     source_file.setNativeIDTypeAccession("MS:1000768")
     experiment.setSourceFiles([source_file])
     for index, spectrum in enumerate(spectra, start=1):
-        spectrum.setNativeID("controllerType=0 controllerNumber=1 scan=%d" % index)
+        native_id = "controllerType=0 controllerNumber=1 scan=%d" % index
+        spectrum.setNativeID(native_id)
         experiment.addSpectrum(spectrum)
     py.MzMLFile().store(path, experiment)
 
@@ -81,7 +85,10 @@ def add_isotope_annotation(consensus_feature, intensity):
     peptide = py.PeptideIdentification()
     peptide.setRT(consensus_feature.getRT())
     peptide.setMZ(consensus_feature.getMZ())
-    mz_values = [consensus_feature.getMZ(), consensus_feature.getMZ() + 1.00335]
+    mz_values = [
+        consensus_feature.getMZ(),
+        consensus_feature.getMZ() + 1.00335,
+    ]
     intensities = [intensity, intensity / 10.0]
     peptide.setIdentifier("UNKNOWN_SEARCH_RUN_IDENTIFIER")
     peptide.setMetaValue("masstrace_centroid_mz", mz_values)
@@ -95,7 +102,7 @@ def add_isotope_annotation(consensus_feature, intensity):
 
 
 def make_consensus(path, n_maps, features, annotate_isotopes=False):
-    """features: list of (mz, rt, [intensity, ...]) with one intensity per map."""
+    """Write a consensus map from (mz, rt, [intensity, ...]) tuples."""
     consensus_map = py.ConsensusMap()
     headers = {}
     for index in range(n_maps):
@@ -153,52 +160,6 @@ def write_text(path, text):
         handle.write(text)
 
 
-SIRIUS_INPUT = """>compound 1-1--1--UNKOWN
->parentmass 181.07066
->charge 1
->rt 100.0
->ms1peaks
-181.07066 10000
-182.074 500
-163.0601 900
-
->collision 35
-163.0601 500
-145.0495 400
-127.039 300
-85.0284 200
-61.0284 150
-43.018 100
-
->compound 2-2--2--UNKOWN
->parentmass 221.09262
->charge 1
->rt 200.0
->ms1peaks
-221.09262 8000
-179.0582 1200
-
->collision 35
-179.0582 600
-161.0477 200
-135.0441 150
-72.0089 100
-
->compound 3-3--3--UNKOWN
->parentmass 268.10403
->charge 1
->rt 300.0
->ms1peaks
-268.10403 5000
-136.0618 2500
-
->collision 35
-136.0618 900
-119.0354 300
-94.0405 100
-"""
-
-
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
@@ -221,12 +182,18 @@ def main():
         ],
         annotate_isotopes=True,
     )
-    make_consensus(path("single_map.consensusXML"), 1, [(181.0707, 100.0, [9000.0])])
+    make_consensus(
+        path("single_map.consensusXML"), 1, [(181.0707, 100.0, [9000.0])]
+    )
 
     # feature maps with unique ids that match the consensus feature handles
     make_featuremap(
         path("three_maps.featureXML"),
-        [(100, 100.0, 100.0, 1000.0), (101, 150.0, 200.0, 4000.0), (102, 181.0707, 100.0, 7000.0)],
+        [
+            (100, 100.0, 100.0, 1000.0),
+            (101, 150.0, 200.0, 4000.0),
+            (102, 181.0707, 100.0, 7000.0),
+        ],
     )
     make_featuremap(
         path("requant_map1.featureXML"),
@@ -236,9 +203,9 @@ def main():
         path("requant_map2.featureXML"),
         [(101, 150.0, 200.0, 4100.0), (102, 181.0707, 100.0, 7100.0)],
     )
-    make_featuremap(path("single_map.featureXML"), [(200, 181.0707, 100.0, 9000.0)])
-
-    write_text(path("sirius_input.ms"), SIRIUS_INPUT)
+    make_featuremap(
+        path("single_map.featureXML"), [(200, 181.0707, 100.0, 9000.0)]
+    )
 
     write_text(
         path("sirius_sample.tsv"),
@@ -249,21 +216,15 @@ def main():
     write_text(
         path("fingerid_sample.tsv"),
         TAB.join(["Feature_ID", "inchi", "smiles", "rank"]) + "\n"
-        + TAB.join(["e_100", "InChI=1S/C6H12O6", "OCC1OC(O)C(O)C(O)C1O", "1"]) + "\n"
-        + TAB.join(["e_101", "InChI=1S/C9H12N2O4", "NC(=O)c1ccccc1", "1"]) + "\n",
+        + TAB.join(["e_100", "InChI=1S/C6H12O6", "OCC1OC(O)C(O)C(O)C1O", "1"])
+        + "\n"
+        + TAB.join(["e_101", "InChI=1S/C9H12N2O4", "NC(=O)c1ccccc1", "1"])
+        + "\n",
     )
     write_text(
         path("ms2query_sample.tsv"),
         TAB.join(["feature_id", "ms2query_model_prediction", "smiles"]) + "\n"
         + TAB.join(["e_300", "0.85", "OCC1OC(O)C(O)C(O)C1O"]) + "\n",
-    )
-    write_text(
-        path("sirius_sample_part1.tsv"),
-        TAB.join(["Feature_ID", "molecularFormula"]) + "\n" + TAB.join(["e_100", "C6H12O6"]) + "\n",
-    )
-    write_text(
-        path("sirius_sample_part2.tsv"),
-        TAB.join(["Feature_ID", "molecularFormula"]) + "\n" + TAB.join(["e_101", "C9H12N2O4"]) + "\n",
     )
 
 

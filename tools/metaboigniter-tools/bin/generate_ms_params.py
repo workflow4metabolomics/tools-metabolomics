@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# flake8: noqa  (vendored verbatim from nf-core/metaboigniter bin/; kept unmodified, style issues are upstream)
 
 # Written by Payam Emami and Axel Walter and released under the MIT license.
 

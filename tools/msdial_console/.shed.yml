@@ -6,3 +6,10 @@ long_description: MS-DIAL processes mzML runs, optionally matches MS/MS spectra 
 homepage_url: https://github.com/systemsomicslab/docker-MSDIAL.console
 remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/msdial_console
 type: unrestricted
+auto_tool_repositories:
+  name_template: "{{ tool_id }}"
+  description_template: "Use {{ tool_name }} to {{ description }}"
+suite:
+  name: suite_msdial
+  description: Galaxy tools for processing mass spectrometry data with MS-DIAL Console
+  type: repository_suite_definition

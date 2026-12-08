@@ -1,22 +1,17 @@
-<?xml version="1.0"?>
 <macros>
     <token name="@TOOL_VERSION@">2.0.1</token>
     <token name="@VERSION_SUFFIX@">0</token>
     <token name="@PROFILE@">23.0</token>
-
     <!-- The scripts under bin/ are vendored from nf-core/metaboigniter
          (bin/, commit 795cc0ead15bb893c24dd30a5eb1415711f54daf, MIT licence) -->
-
     <xml name="requirements_pyopenms">
         <requirements>
             <requirement type="package" version="2.9.1">pyopenms</requirement>
         </requirements>
     </xml>
-
     <xml name="version_command_pyopenms">
         <version_command><![CDATA[python -c "import pyopenms; print(pyopenms.__version__)"]]></version_command>
     </xml>
-
     <xml name="citations">
         <citations>
             <citation type="doi">10.5281/zenodo.4743790</citation>

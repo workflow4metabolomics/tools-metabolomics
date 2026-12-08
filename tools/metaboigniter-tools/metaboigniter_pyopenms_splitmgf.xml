@@ -18,8 +18,7 @@ python '$__tool_directory__/bin/split_mgf.py'
 ls out/
     ]]></command>
     <inputs>
-        <param name="input" type="data" format="mgf,txt" label="File to split"
-               help="An MGF file with BEGIN IONS blocks or a SIRIUS .ms file with &gt;compound blocks (upload the latter as a text file)."/>
+        <param name="input" type="data" format="mgf,txt" label="File to split" help="An MGF file with BEGIN IONS blocks or a SIRIUS .ms file with &gt;compound blocks (upload the latter as a text file)."/>
         <param argument="--file_type" type="select" label="File type">
             <option value="mgf" selected="true">MGF (BEGIN IONS blocks)</option>
             <option value="ms">SIRIUS .ms (&gt;compound blocks)</option>

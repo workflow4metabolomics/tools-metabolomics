@@ -15,10 +15,8 @@ python '$__tool_directory__/bin/merge.py'
     --output '$merged'
     ]]></command>
     <inputs>
-        <param name="complete" type="data" format="featurexml" label="Complete feature map"
-               help="FeatureXML with the complete (non-missing) features, e.g. the output of FeatureFinderMetabo plus alignment."/>
-        <param name="requantified" type="data" format="featurexml" label="Requantified feature map"
-               help="FeatureXML produced by the requantification branch (FeatureFinderMetaboIdent on the search library)."/>
+        <param name="complete" type="data" format="featurexml" label="Complete feature map" help="FeatureXML with the complete (non-missing) features, e.g. the output of FeatureFinderMetabo plus alignment."/>
+        <param name="requantified" type="data" format="featurexml" label="Requantified feature map" help="FeatureXML produced by the requantification branch (FeatureFinderMetaboIdent on the search library)."/>
     </inputs>
     <outputs>
         <data name="merged" format="featurexml" label="${tool.name} on ${on_string}: merged feature map"/>

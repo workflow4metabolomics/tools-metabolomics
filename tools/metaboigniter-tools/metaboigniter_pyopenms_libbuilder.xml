@@ -15,9 +15,7 @@ python '$__tool_directory__/bin/lib_generator.py'
     --polarity '$polarity'
     ]]></command>
     <inputs>
-        <param name="consensus_missing" type="data" format="consensusxml"
-               label="Consensus map with missing values"
-               help="The 'missing' output of the metaboigniter split consensus map tool: the features that will be requantified."/>
+        <param name="consensus_missing" type="data" format="consensusxml" label="Consensus map with missing values" help="The 'missing' output of the metaboigniter split consensus map tool: the features that will be requantified."/>
         <param argument="--polarity" type="select" label="Polarity">
             <option value="positive" selected="true">positive</option>
             <option value="negative">negative</option>

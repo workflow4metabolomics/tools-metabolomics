@@ -16,6 +16,6 @@ long_description: |
   Part of the W4M project: http://workflow4metabolomics.org
 homepage_url: https://github.com/nf-core/metaboigniter
 remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/metaboigniter-tools
-name: metaboigniter-tools
+name: metaboigniter_tools
 owner: workflow4metabolomics
 type: unrestricted

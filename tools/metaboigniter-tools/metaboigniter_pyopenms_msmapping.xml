@@ -29,22 +29,14 @@ python '$__tool_directory__/bin/extract_mapping.py'
     #end if
     ]]></command>
     <inputs>
-        <param name="consensus_input" type="data" format="consensusxml" label="Consensus map"
-               help="ConsensusXML to annotate, e.g. the output of MetaboliteAdductDecharger plus C13 detection."/>
-        <param name="mzml_files" type="data" format="mzml" multiple="true" min="1" label="MS/MS (mzML) files"
-               help="The MS2 mzML files. The position of a file in this list is stored as map index on the mapped identifications, so the order must match the order of the maps in the consensus map."/>
+        <param name="consensus_input" type="data" format="consensusxml" label="Consensus map" help="ConsensusXML to annotate, e.g. the output of MetaboliteAdductDecharger plus C13 detection."/>
+        <param name="mzml_files" type="data" format="mzml" multiple="true" min="1" label="MS/MS (mzML) files" help="The MS2 mzML files. The position of a file in this list is stored as map index on the mapped identifications, so the order must match the order of the maps in the consensus map."/>
         <section name="mapping" title="Mapping options" expanded="false">
             <param argument="--rt_tolerance" type="float" value="5.0" min="0" label="Retention time tolerance (s)"/>
             <param argument="--mz_tolerance" type="float" value="20.0" min="0" label="m/z tolerance (ppm)"/>
-            <param argument="--annotate_ids_with_subelements" type="boolean" checked="false"
-                   label="Move identifications to the sub-elements of a consensus feature"
-                   help="If set, peptide identifications are attached to the feature handles instead of the consensus feature."/>
-            <param argument="--measure_from_subelements" type="boolean" checked="false"
-                   label="Measure the m/z and retention time from the sub-elements"
-                   help="If set, the sub-element (meta) data are used for the matching instead of the consensus feature position."/>
-            <param argument="--ignore_charge" type="boolean" checked="false"
-                   label="Ignore the charge state when matching"
-                   help="Assign identifications regardless of whether the charge of the spectrum matches the charge of the consensus feature."/>
+            <param argument="--annotate_ids_with_subelements" type="boolean" checked="false" label="Move identifications to the sub-elements of a consensus feature" help="If set, peptide identifications are attached to the feature handles instead of the consensus feature."/>
+            <param argument="--measure_from_subelements" type="boolean" checked="false" label="Measure the m/z and retention time from the sub-elements" help="If set, the sub-element (meta) data are used for the matching instead of the consensus feature position."/>
+            <param argument="--ignore_charge" type="boolean" checked="false" label="Ignore the charge state when matching" help="Assign identifications regardless of whether the charge of the spectrum matches the charge of the consensus feature."/>
         </section>
     </inputs>
     <outputs>

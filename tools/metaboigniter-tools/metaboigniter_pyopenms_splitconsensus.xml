@@ -17,11 +17,8 @@ python '$__tool_directory__/bin/split_consensus.py'
 ls out/
     ]]></command>
     <inputs>
-        <param name="consensus" type="data" format="consensusxml" label="Consensus map"
-               help="The annotated consensus map (MS/MS mapped, adducts and isotope patterns assigned)."/>
-        <param argument="--split_parts" type="integer" value="20" min="1" max="1000"
-               label="Number of parts"
-               help="The consensus map is split into this many consensusXML files of roughly equal size. If the map has fewer features than parts, fewer files are written."/>
+        <param name="consensus" type="data" format="consensusxml" label="Consensus map" help="The annotated consensus map (MS/MS mapped, adducts and isotope patterns assigned)."/>
+        <param argument="--split_parts" type="integer" value="20" min="1" max="1000" label="Number of parts" help="The consensus map is split into this many consensusXML files of roughly equal size. If the map has fewer features than parts, fewer files are written."/>
     </inputs>
     <outputs>
         <collection name="parts" type="list" label="${tool.name} on ${on_string}: consensus map parts">

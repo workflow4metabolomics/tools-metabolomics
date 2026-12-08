@@ -15,8 +15,7 @@ python '$__tool_directory__/bin/split.py'
     '$missing'
     ]]></command>
     <inputs>
-        <param name="consensus" type="data" format="consensusxml" label="Consensus map"
-               help="ConsensusXML file, e.g. the output of FeatureLinkerUnlabeledKD."/>
+        <param name="consensus" type="data" format="consensusxml" label="Consensus map" help="ConsensusXML file, e.g. the output of FeatureLinkerUnlabeledKD."/>
     </inputs>
     <outputs>
         <data name="complete" format="consensusxml" label="${tool.name} on ${on_string}: complete consensus map"/>

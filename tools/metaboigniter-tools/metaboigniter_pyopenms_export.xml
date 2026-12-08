@@ -27,14 +27,10 @@ python '$__tool_directory__/bin/cleanup.py'
     #end if
     ]]></command>
     <inputs>
-        <param name="consensus" type="data" format="consensusxml" label="Consensus map"
-               help="The final annotated consensus map, e.g. after identity linking."/>
-        <param name="sirius" type="data" format="tabular" optional="true" label="SIRIUS molecular formula results"
-               help="sirius_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
-        <param name="fingerid" type="data" format="tabular" optional="true" label="CSI:FingerID structure results"
-               help="fingerid_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
-        <param name="ms2query" type="data" format="tsv,tabular" optional="true" label="MS2Query results"
-               help="MS2Query result table. The script reads and writes the identification tables tab separated."/>
+        <param name="consensus" type="data" format="consensusxml" label="Consensus map" help="The final annotated consensus map, e.g. after identity linking."/>
+        <param name="sirius" type="data" format="tabular" optional="true" label="SIRIUS molecular formula results" help="sirius_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
+        <param name="fingerid" type="data" format="tabular" optional="true" label="CSI:FingerID structure results" help="fingerid_*.tsv from the metaboigniter SIRIUS search tool. Optional."/>
+        <param name="ms2query" type="data" format="tsv,tabular" optional="true" label="MS2Query results" help="MS2Query result table. The script reads and writes the identification tables tab separated."/>
     </inputs>
     <outputs>
         <data name="quantification" format="tsv" label="${tool.name} on ${on_string}: quantification and identifications"/>

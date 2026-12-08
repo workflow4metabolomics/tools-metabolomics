@@ -20,18 +20,12 @@ python '$__tool_directory__/bin/c13detection.py'
     --polarity '$polarity'
     ]]></command>
     <inputs>
-        <param name="feature_map" type="data" format="featurexml" label="Feature map"
-               help="FeatureXML file of one sample, e.g. after MetaboliteAdductDecharger."/>
-        <param name="spectra" type="data" format="mzml" label="Mass spectra"
-               help="mzML file of the same sample. Used to extract the isotope pattern around each feature."/>
-        <param argument="--ppm" type="float" value="10.0" min="0" label="m/z tolerance (ppm)"
-               help="Mass tolerance for finding the monoisotopic and the subsequent isotope peaks."/>
-        <param argument="--mz" type="float" value="6.5" min="0" label="m/z search window (Da)"
-               help="Window around the feature m/z in which the monoisotopic peak is searched."/>
-        <param argument="--rt" type="float" value="3.0" min="0" label="Retention time window (s)"
-               help="Window around the feature retention time in which isotope peaks are searched."/>
-        <param argument="--iterations" type="integer" value="3" min="0" max="20" label="Isotope peaks to look for"
-               help="Number of additional isotope peaks searched after the monoisotopic peak."/>
+        <param name="feature_map" type="data" format="featurexml" label="Feature map" help="FeatureXML file of one sample, e.g. after MetaboliteAdductDecharger."/>
+        <param name="spectra" type="data" format="mzml" label="Mass spectra" help="mzML file of the same sample. Used to extract the isotope pattern around each feature."/>
+        <param argument="--ppm" type="float" value="10.0" min="0" label="m/z tolerance (ppm)" help="Mass tolerance for finding the monoisotopic and the subsequent isotope peaks."/>
+        <param argument="--mz" type="float" value="6.5" min="0" label="m/z search window (Da)" help="Window around the feature m/z in which the monoisotopic peak is searched."/>
+        <param argument="--rt" type="float" value="3.0" min="0" label="Retention time window (s)" help="Window around the feature retention time in which isotope peaks are searched."/>
+        <param argument="--iterations" type="integer" value="3" min="0" max="20" label="Isotope peaks to look for" help="Number of additional isotope peaks searched after the monoisotopic peak."/>
         <param argument="--polarity" type="select" label="Polarity">
             <option value="positive" selected="true">positive</option>
             <option value="negative">negative</option>

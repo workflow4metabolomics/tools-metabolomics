@@ -45,10 +45,8 @@ python '$__tool_directory__/bin/generate_ms_params.py'
     #end if
     ]]></command>
     <inputs>
-        <param name="consensus" type="data" format="consensusxml" label="Annotated consensus map"
-               help="ConsensusXML that was annotated with MS/MS spectra by the metaboigniter map MS/MS tool. MS/MS identifications and isotope pattern metadata are required."/>
-        <param name="mzml_files" type="data" format="mzml" multiple="true" min="1" label="MS/MS (mzML) files"
-               help="The same files (in the same order) that were mapped onto the consensus map. MS1 spectra are read from these files as well."/>
+        <param name="consensus" type="data" format="consensusxml" label="Annotated consensus map" help="ConsensusXML that was annotated with MS/MS spectra by the metaboigniter map MS/MS tool. MS/MS identifications and isotope pattern metadata are required."/>
+        <param name="mzml_files" type="data" format="mzml" multiple="true" min="1" label="MS/MS (mzML) files" help="The same files (in the same order) that were mapped onto the consensus map. MS1 spectra are read from these files as well."/>
         <section name="search_params" title="Search parameters" expanded="true">
             <param argument="--polarity" type="select" label="Polarity">
                 <option value="positive" selected="true">positive</option>
@@ -64,19 +62,14 @@ python '$__tool_directory__/bin/generate_ms_params.py'
                 <option value="best_MS1">best_MS1</option>
                 <option value="MS2" selected="true">MS2</option>
             </param>
-            <param argument="--feature_selection" type="select" label="Feature selection method"
-                   help="Which sub-feature of a consensus feature contributes the isotope pattern: the one with the highest quality or the most intense one.">
+            <param argument="--feature_selection" type="select" label="Feature selection method" help="Which sub-feature of a consensus feature contributes the isotope pattern: the one with the highest quality or the most intense one.">
                 <option value="quality" selected="true">quality</option>
                 <option value="intensity">intensity</option>
             </param>
             <param argument="--iterations" type="float" value="3" min="0" label="Isotope peaks to look for"/>
             <param argument="--ppm_map" type="float" value="10.0" min="0" label="m/z tolerance for isotope matching (ppm)"/>
-            <param argument="--use_feature_ionization" type="boolean" checked="false"
-                   label="Write the adduct annotation (best ion) into the .ms file"
-                   help="Adds an ionization entry per compound. Only useful if MetaboliteAdductDecharger was run before."/>
-            <param argument="--normalized_intensity" type="boolean" checked="false"
-                   label="Use the normalized intensity when selecting the best sub-feature"
-                   help="Only effective together with the 'intensity' feature selection method."/>
+            <param argument="--use_feature_ionization" type="boolean" checked="false" label="Write the adduct annotation (best ion) into the .ms file" help="Adds an ionization entry per compound. Only useful if MetaboliteAdductDecharger was run before."/>
+            <param argument="--normalized_intensity" type="boolean" checked="false" label="Use the normalized intensity when selecting the best sub-feature" help="Only effective together with the 'intensity' feature selection method."/>
         </section>
     </inputs>
     <outputs>

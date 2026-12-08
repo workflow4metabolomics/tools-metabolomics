@@ -39,8 +39,7 @@ Concatenates two feature maps: all features of the *complete* map followed by al
 features of the *requantified* map. New unique IDs are assigned to the merged
 features.
 
-This tool wraps ``bin/merge.py`` from nf-core/metaboigniter (MIT licence) and is
-called by the ``PYOPENMS_MERGE`` step of the pipeline.
+The ``merge.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

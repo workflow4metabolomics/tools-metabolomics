@@ -74,9 +74,7 @@ structure identification can run in parallel.
 The parts are named ``<input name>_part1.<ext>``, ``<input name>_part2.<ext>``,
 and so on, and are returned as one list collection.
 
-This tool wraps ``bin/split_mgf.py`` from nf-core/metaboigniter (MIT licence) and
-is called by the ``PYOPENMS_SPLITMGF`` step of the pipeline, which is only
-executed when ``--mgf_splitmgf_pyopenms`` is greater than 1.
+The ``split_mgf.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

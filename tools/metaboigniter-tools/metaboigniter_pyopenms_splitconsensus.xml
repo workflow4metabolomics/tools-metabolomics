@@ -70,8 +70,7 @@ and each in a smaller job.
 The files are named ``<input name>_part<N>.consensusXML`` and written to one
 output collection in the order of the parts.
 
-This tool wraps ``bin/split_consensus.py`` from nf-core/metaboigniter (MIT
-licence) and is called by the ``PYOPENMS_SPLITCONSENSUS`` step of the pipeline.
+The ``split_consensus.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

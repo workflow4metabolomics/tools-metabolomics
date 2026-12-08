@@ -48,8 +48,7 @@ Splits a consensus map (ConsensusXML) into two maps:
 Only the features in the second map need to be requantified (see
 *metaboigniter requantify feature maps* and *metaboigniter merge feature maps*).
 
-This tool wraps ``bin/split.py`` from nf-core/metaboigniter (MIT licence) and is
-called by the ``PYOPENMS_SPLIT`` step of the pipeline.
+The ``split.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

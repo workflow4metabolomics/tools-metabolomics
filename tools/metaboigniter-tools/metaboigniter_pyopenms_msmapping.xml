@@ -82,8 +82,7 @@ Maps MS/MS spectra onto the features of a consensus map with OpenMS'
 ``IDMapper`` and records, for every mapped spectrum, which input file it came
 from.
 
-This tool wraps ``bin/extract_mapping.py`` from nf-core/metaboigniter (MIT
-licence) and is called by the ``PYOPENMS_MSMAPPING`` step of the pipeline.
+The ``extract_mapping.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

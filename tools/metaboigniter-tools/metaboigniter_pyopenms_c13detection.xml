@@ -76,8 +76,7 @@ For each feature the tool
    normalized to the sum of all features as metadata of a peptide identification
    attached to the feature.
 
-This tool wraps ``bin/c13detection.py`` from nf-core/metaboigniter (MIT licence)
-and is called by the ``PYOPENMS_C13DETECTION`` step of the pipeline.
+The ``c13detection.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

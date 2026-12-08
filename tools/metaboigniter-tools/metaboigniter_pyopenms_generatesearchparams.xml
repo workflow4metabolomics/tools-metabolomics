@@ -148,9 +148,7 @@ The isotope pattern is taken from the metadata written by
 otherwise). MS1 spectra are extracted from the mzML files relative to the
 retention time of the mapped MS2 spectrum.
 
-This tool wraps ``bin/generate_ms_params.py`` from nf-core/metaboigniter (MIT
-licence) and is called by the ``PYOPENMS_GENERATESEARCHPARAMS`` step of the
-pipeline.
+The ``generate_ms_params.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

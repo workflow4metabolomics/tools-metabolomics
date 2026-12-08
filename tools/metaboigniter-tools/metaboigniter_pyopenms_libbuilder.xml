@@ -48,8 +48,7 @@ Converts a consensus map into the tab-separated "search library" that
 *FeatureFinderMetaboIdent* needs for requantification: one row per consensus
 feature with a neutral mass derived from the feature m/z, charge and polarity.
 
-This tool wraps ``bin/lib_generator.py`` from nf-core/metaboigniter (MIT
-licence) and is called by the ``PYOPENMS_LIBBUILDER`` step of the pipeline.
+The ``lib_generator.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------

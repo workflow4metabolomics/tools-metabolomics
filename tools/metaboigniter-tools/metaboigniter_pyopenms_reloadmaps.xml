@@ -74,8 +74,7 @@ Filters requantified feature maps so that only the features that are part of the
 *complete* consensus map are kept. Everything else (features that were
 requantified although they have no missing value) is discarded.
 
-This tool wraps ``bin/reloadmaps.py`` from nf-core/metaboigniter (MIT licence)
-and is called by the ``PYOPENMS_RELOADMAPS`` step of the pipeline.
+The ``reloadmaps.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 
 Inputs
 ------
@@ -97,9 +96,8 @@ and with the element identifiers of the inputs.
 Notes
 -----
 
-The Galaxy wrapper calls the upstream script once per input map: the upstream
-script only accepts a single file glob for ``in_aligned``, whereas the Nextflow
-pipeline passes the whole list. Filtering per map gives identical results.
+The wrapper calls the script once per input map, because the script accepts a
+single file glob for ``in_aligned``. Filtering per map gives identical results.
     ]]></help>
     <expand macro="citations"/>
 </tool>

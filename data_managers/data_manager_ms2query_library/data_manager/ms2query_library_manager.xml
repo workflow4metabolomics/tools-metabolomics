@@ -65,8 +65,10 @@ Each library is downloaded from Zenodo, verified against the MD5 checksums
 reported by the Zenodo API, and stored below
 `$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/`:
 
-- GNPS 15-12-2021 positive mode, [10.5281/zenodo.7947603](https://doi.org/10.5281/zenodo.7947603) (~2 GB)
-- GNPS 15-12-2021 negative mode, [10.5281/zenodo.7944658](https://doi.org/10.5281/zenodo.7944658) (~0.9 GB)
+- GNPS 15-12-2021 positive mode, [zenodo record 7947603](https://zenodo.org/records/7947603)
+  (DOI `10.5281/zenodo.7947603`, ~2 GB)
+- GNPS 15-12-2021 negative mode, [zenodo record 7944658](https://zenodo.org/records/7944658)
+  (DOI `10.5281/zenodo.7944658`, ~0.9 GB)
 
 The data table `value` (and hence the directory name) is the library DOI with
 `/` replaced by `_`, e.g. `10.5281_zenodo.7947603`. DOIs are unique and version

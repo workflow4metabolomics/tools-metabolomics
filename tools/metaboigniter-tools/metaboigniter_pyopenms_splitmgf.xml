@@ -16,9 +16,6 @@ python '$__tool_directory__/bin/split_mgf.py'
     --file_type '$file_type'
     --num_parts $num_parts
     --output out/ &&
-#if str($file_type) == "ms"
-    for f in out/*.ms; do [ -e "$f" ] && mv "$f" "${f%.ms}.txt"; done &&
-#end if
 ls out/
     ]]></command>
     <inputs>
@@ -32,11 +29,11 @@ ls out/
     <outputs>
         <collection name="mgf_parts" type="list" label="${tool.name} on ${on_string}: MGF parts">
             <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.mgf" format="mgf" directory="out" visible="false"/>
-            <filter>file_type == "mgf"</filter>
+            <filter>str(file_type) == "mgf"</filter>
         </collection>
         <collection name="ms_parts" type="list" label="${tool.name} on ${on_string}: SIRIUS parts">
-            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.txt" format="txt" directory="out" visible="false"/>
-            <filter>file_type == "ms"</filter>
+            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.ms" format="txt" directory="out" visible="false"/>
+            <filter>str(file_type) == "ms"</filter>
         </collection>
     </outputs>
     <tests>
@@ -82,8 +79,8 @@ structure identification can run in parallel.
 The parts are named ``input_part1.<ext>``, ``input_part2.<ext>``, and so on, and
 are returned as a list collection whose element identifiers are the part numbers
 (``1``, ``2``, ...). MGF parts are returned in the ``MGF parts`` collection,
-SIRIUS ``.ms`` parts in the ``SIRIUS parts`` collection (renamed to ``.txt``
-because Galaxy has no datatype for the ``.ms`` format).
+SIRIUS ``.ms`` parts in the ``SIRIUS parts`` collection, typed as ``txt`` because
+Galaxy has no datatype for the ``.ms`` format.
 
 The ``split_mgf.py`` script is vendored from `nf-core/metaboigniter <https://github.com/nf-core/metaboigniter>`_ (MIT licence).
 

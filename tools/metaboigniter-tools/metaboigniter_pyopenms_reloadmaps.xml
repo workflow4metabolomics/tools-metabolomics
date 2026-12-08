@@ -12,7 +12,9 @@
 #import re
 #set $names = []
 #for $fm in $feature_maps
-    #set $names = $names + [re.sub(r'[^\w.-]', '_', str($fm.element_identifier))]
+    #set $safe = re.sub(r'[^\w.-]', '_', str($fm.element_identifier))
+    #set $safe = re.sub(r'\.(?:featurexml|consensusxml)$', '', $safe, flags=re.IGNORECASE)
+    #set $names = $names + [$safe]
 #end for
 #if len(set($names)) != len($names)
     echo 'ERROR: the feature map collection contains duplicate element identifiers.' >&2 &&

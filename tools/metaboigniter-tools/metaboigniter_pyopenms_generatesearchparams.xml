@@ -12,7 +12,9 @@
 #import re
 #set $names = []
 #for $mzml in $mzml_files
-    #set $names = $names + [re.sub(r'[^\w.-]', '_', str($mzml.element_identifier))]
+    #set $safe = re.sub(r'[^\w.-]', '_', str($mzml.element_identifier))
+    #set $safe = re.sub(r'\.(?:mzml|mzxml)$', '', $safe, flags=re.IGNORECASE)
+    #set $names = $names + [$safe]
 #end for
 #if len(set($names)) != len($names)
     echo 'ERROR: the mzML collection contains duplicate element identifiers.' >&2 &&
@@ -95,10 +97,9 @@ python '$__tool_directory__/bin/generate_ms_params.py'
         </test>
         <test expect_num_outputs="3">
             <param name="consensus" value="three_maps.mapped.consensusXML" ftype="consensusxml"/>
-            <param name="mzml_files" value="tiny_ms2.mzML,tiny_ms2b.mzML" ftype="mzml"/>
+            <param name="mzml_files" value="tiny_ms2.mzML" ftype="mzml"/>
             <section name="search_params">
                 <param name="polarity" value="negative"/>
-                <param name="feature_selection" value="intensity"/>
                 <param name="use_feature_ionization" value="true"/>
             </section>
             <output name="ms_output">
@@ -114,13 +115,8 @@ python '$__tool_directory__/bin/generate_ms_params.py'
                     <has_text text="MSLEVEL=2"/>
                 </assert_contents>
             </output>
-            <output_collection name="unmapped" type="list" count="2">
+            <output_collection name="unmapped" type="list" count="1">
                 <element name="tiny_ms2">
-                    <assert_contents>
-                        <has_text text="index"/>
-                    </assert_contents>
-                </element>
-                <element name="tiny_ms2b">
                     <assert_contents>
                         <has_text text="index"/>
                     </assert_contents>

@@ -1,8 +1,0 @@
-<?xml version="1.0"?>
-<tables>
-    <!-- SIRIUS structure databases: value, name, path, version, description -->
-    <table name="sirius_databases" comment_char="#">
-        <columns>value, name, path, version, description</columns>
-        <file path="tool-data/sirius_databases.loc" />
-    </table>
-</tables>

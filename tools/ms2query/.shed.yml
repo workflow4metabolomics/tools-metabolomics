@@ -7,9 +7,8 @@ long_description: |
   Spec2Vec and a random forest model (MS2Query) to rank library candidates and
   additionally returns predicted compound classes.
 
-  This repository contains the MS2Query search tool and a tool that builds (and
-  optionally retrains) MS2Query library bundles. Library bundles are installed
-  once per Galaxy instance with the companion data manager
+  This repository contains the MS2Query search tool. Libraries are installed once
+  per Galaxy instance with the companion data manager
   (data_manager_ms2query_library), so the search tool never needs network access
   and libraries are not copied into user histories.
 

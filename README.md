@@ -135,18 +135,16 @@ A Tool for automated Optimization of XCMS Parameters
 MS2Query - analogue and exact-match MS/MS library search
 Searches MS/MS spectra against a mass spectral library and reports both exact
 matches and chemically similar analogues, combining MS2Deepscore, Spec2Vec and a
-random forest model. The companion tool `ms2query_build_library` builds (and
-optionally retrains) MS2Query library bundles from an annotated spectral library.
-Libraries are installed once per Galaxy instance with the
-[ms2query_data_manager](data_managers/ms2query_data_manager), so query jobs run offline
-and libraries are not copied into user histories.
+random forest model. Libraries are installed once per Galaxy instance with the
+[ms2query_data_manager](data_managers/data_manager_ms2query_library), so query
+jobs run offline and libraries are not copied into user histories.
 
 
-### [ms2query_data_manager](data_managers/ms2query_data_manager)
+### [ms2query_data_manager](data_managers/data_manager_ms2query_library)
 MS2Query library data manager
 Installs pre-trained MS2Query libraries (GNPS 15-12-2021, positive and negative
-mode) from Zenodo, or library bundles built with `ms2query_build_library`, into
-the `ms2query_libraries` tool data table used by the MS2Query wrappers.
+mode) from Zenodo into the `ms2query_libraries` tool data table used by the
+MS2Query tool.
 
 
 ### [msnbase_readmsdata](tools/msnbase_readmsdata)

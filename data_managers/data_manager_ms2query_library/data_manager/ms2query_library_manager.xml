@@ -1,0 +1,83 @@
+<tool id="data_manager_ms2query_library" name="MS2Query library" tool_type="manage_data" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>installer</description>
+    <macros>
+        <token name="@TOOL_VERSION@">1.2.3</token>
+        <token name="@VERSION_SUFFIX@">0</token>
+        <token name="@PROFILE@">23.0</token>
+    </macros>
+    <requirements>
+        <requirement type="package" version="3.11">python</requirement>
+    </requirements>
+    <command detect_errors="exit_code"><![CDATA[
+        python '$__tool_directory__/install_ms2query_library.py'
+            --bundle '$bundle'
+            --ms2query-version '@TOOL_VERSION@'
+            #if str($run_test) == "true"
+                --run-test
+            #end if
+            --out '$out_file'
+    ]]></command>
+    <inputs>
+        <param name="bundle" type="select" label="Pre-trained library">
+            <option value="positive" selected="true">GNPS 15-12-2021, positive mode (~2 GB download)</option>
+            <option value="negative">GNPS 15-12-2021, negative mode (~0.9 GB download)</option>
+        </param>
+        <param name="run_test" type="hidden" value="false"/>
+    </inputs>
+    <outputs>
+        <data name="out_file" format="data_manager_json"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="bundle" value="positive"/>
+            <param name="run_test" value="true"/>
+            <output name="out_file">
+                <assert_contents>
+                    <has_text text="&quot;value&quot;: &quot;10.5281_zenodo.7947603&quot;"/>
+                    <has_text text="&quot;name&quot;: &quot;GNPS 15-12-2021 (positive mode)&quot;"/>
+                    <has_text text="&quot;path&quot;: &quot;10.5281_zenodo.7947603&quot;"/>
+                    <has_text text="&quot;polarity&quot;: &quot;positive&quot;"/>
+                    <has_text text="&quot;ms2query_version&quot;: &quot;1.2.3&quot;"/>
+                    <has_text text="&quot;doi&quot;: &quot;10.5281/zenodo.7947603&quot;"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="bundle" value="negative"/>
+            <param name="run_test" value="true"/>
+            <output name="out_file">
+                <assert_contents>
+                    <has_text text="&quot;value&quot;: &quot;10.5281_zenodo.7944658&quot;"/>
+                    <has_text text="&quot;name&quot;: &quot;GNPS 15-12-2021 (negative mode)&quot;"/>
+                    <has_text text="&quot;polarity&quot;: &quot;negative&quot;"/>
+                    <has_text text="&quot;doi&quot;: &quot;10.5281/zenodo.7944658&quot;"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+Installs pre-trained MS2Query libraries into the ``ms2query_libraries`` tool data
+table, where they are available to the *MS2Query* tool.
+
+Each library is downloaded from Zenodo, verified against the MD5 checksums
+reported by the Zenodo API, and stored below
+``$GALAXY_DATA_MANAGER_DATA_PATH/ms2query_libraries/``:
+
+- GNPS 15-12-2021 positive mode, https://doi.org/10.5281/zenodo.7947603 (~2 GB)
+- GNPS 15-12-2021 negative mode, https://doi.org/10.5281/zenodo.7944658 (~0.9 GB)
+
+The data table ``value`` (and hence the directory name) is the library DOI with
+``/`` replaced by ``_``, e.g. ``10.5281_zenodo.7947603``. DOIs are unique and
+version specific, so a newer version of the same library is added as a separate
+entry instead of replacing the one workflows may still refer to.
+
+The download runs on the Galaxy server: it needs internet access and about twice
+the library size in free disk space. Libraries are shared by all users and are
+never copied into histories. If Galaxy runs tools in containers, make sure the
+``ms2query_libraries`` directory is mounted into job containers (part of the
+standard ``tool_data_path`` handling).
+    ]]></help>
+    <citations>
+        <citation type="doi">10.1038/s41467-023-37446-4</citation>
+    </citations>
+</tool>

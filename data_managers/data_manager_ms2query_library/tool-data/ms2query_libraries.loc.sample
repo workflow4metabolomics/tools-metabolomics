@@ -4,15 +4,16 @@
 #
 #   <value> <name> <path> <polarity> <ms2query_version> <doi> <description>
 #
-# <value>              unique identifier (no whitespace)
+# <value>              unique identifier; the library DOI with "/" replaced by
+#                      "_", e.g. 10.5281_zenodo.7947603
 # <name>               name shown in the tool form
 # <path>               path of the directory holding the library files
 # <polarity>           positive or negative
 # <ms2query_version>   MS2Query version the library files belong to
-# <doi>                DOI of the library (e.g. 10.5281/zenodo.7947603), may be empty
+# <doi>                DOI of the library, e.g. 10.5281/zenodo.7947603
 # <description>        free text, must not contain tabs
 #
 # In practice this file is written by the MS2Query library data manager
-# (tools/ms2query_data_manager). Example:
+# (data_managers/data_manager_ms2query_library). Example:
 #
-#gnps_15_12_2021_positive	GNPS 15-12-2021 (positive mode)	/data/galaxy/tool-data/ms2query_libraries/gnps_15_12_2021_positive	positive	1.2.3	10.5281/zenodo.7947603	Pre-trained GNPS library, 302514 positive mode spectra
+#10.5281_zenodo.7947603	GNPS 15-12-2021 (positive mode)	/data/galaxy/tool-data/ms2query_libraries/10.5281_zenodo.7947603	positive	1.2.3	10.5281/zenodo.7947603	MS2Query pre-trained GNPS library 15-12-2021, positive ionization mode

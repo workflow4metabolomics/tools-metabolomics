@@ -28,11 +28,27 @@ python -c "import ms2query; print(ms2query.__version__)"
         ]]></version_command>
     </xml>
 
+    <!-- Zenodo is DataCite, so the library DOIs are bibtex citations: the
+         planemo URL linter validates type="doi" entries against Crossref -->
     <xml name="citations">
         <citations>
             <citation type="doi">10.1038/s41467-023-37446-4</citation>
-            <citation type="doi">10.5281/zenodo.7947603</citation>
-            <citation type="doi">10.5281/zenodo.7944658</citation>
+            <citation type="bibtex">@misc{ms2query_library_positive,
+  title = {MS2Query pre-trained embeddings and models 15-12-2021},
+  author = {{Netherlands eScience Center}},
+  year = {2021},
+  doi = {10.5281/zenodo.7947603},
+  publisher = {Zenodo},
+  url = {https://doi.org/10.5281/zenodo.7947603}
+}</citation>
+            <citation type="bibtex">@misc{ms2query_library_negative,
+  title = {MS2Query negative mode model and library 15-12-2021},
+  author = {{Netherlands eScience Center}},
+  year = {2021},
+  doi = {10.5281/zenodo.7944658},
+  publisher = {Zenodo},
+  url = {https://doi.org/10.5281/zenodo.7944658}
+}</citation>
         </citations>
     </xml>
 

@@ -6,12 +6,11 @@
     <expand macro="requirements"/>
     <expand macro="version_command"/>
     <command detect_errors="exit_code"><![CDATA[
-        #set library_dir = str($library.fields.path)
         #set metadata_columns = str($additional_metadata).strip()
-        export OMP_NUM_THREADS="\${GALAXY_SLOTS:-1}"
+        export OMP_NUM_THREADS="\${GALAXY_SLOTS:-1}" &&
         python '$__tool_directory__/run_ms2query.py'
             --spectra '$spectra'
-            --library '$library_dir'
+            --library '${library.fields.path}'
             --library-version '$library.fields.ms2query_version'
             --ionmode '$library.fields.polarity'
             --results ./results
@@ -57,8 +56,8 @@
     </outputs>
     <tests>
         <test expect_num_outputs="1">
-            <param name="spectra" value="100_test_spectra.mgf" ftype="mgf"/>
-            <param name="library" value="gnps_15_12_2021_test_positive"/>
+            <param name="spectra" value="query.mgf" ftype="mgf"/>
+            <param name="library" value="10.5281_zenodo.7947603"/>
             <section name="advanced">
                 <param name="additional_metadata" value="retention_time feature_id"/>
             </section>
@@ -67,25 +66,24 @@
                     <has_text text="ms2query_model_prediction"/>
                     <has_text text="precursor_mz_difference"/>
                     <has_text text="inchikey"/>
-                    <has_text text="cf_kingdom"/>
                     <has_text text="retention_time"/>
-                    <has_n_lines n="101"/>
+                    <has_text text="feature_id"/>
+                    <has_n_lines n="4"/>
                 </assert_contents>
             </output>
         </test>
         <test expect_num_outputs="1">
-            <param name="spectra" value="dummy_spectra.mgf" ftype="mgf"/>
-            <param name="library" value="gnps_15_12_2021_test_positive"/>
+            <param name="spectra" value="query.mgf" ftype="mgf"/>
+            <param name="library" value="10.5281_zenodo.7947603"/>
             <section name="advanced">
                 <param name="nr_analogs" value="3"/>
-                <param name="min_metascore" value="0.0"/>
                 <param name="score_columns" value="s2v_score,ms2ds_score"/>
             </section>
             <output name="output">
                 <assert_contents>
                     <has_text text="s2v_score"/>
                     <has_text text="ms2ds_score"/>
-                    <has_n_lines n="19"/>
+                    <has_n_lines n="10"/>
                 </assert_contents>
             </output>
         </test>

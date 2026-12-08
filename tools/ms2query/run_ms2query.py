@@ -16,25 +16,35 @@ import sys
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spectra", required=True, help="query spectra file")
-    parser.add_argument("--library", required=True, help="directory with the MS2Query library files")
+    parser.add_argument("--library", required=True,
+                        help="directory with the MS2Query library files")
     parser.add_argument("--library-version", default=None,
-                        help="ms2query version the library is registered for (data manager metadata)")
-    parser.add_argument("--ionmode", default=None, choices=["positive", "negative"],
+                        help="ms2query version the library is registered for "
+                             "(data manager metadata)")
+    parser.add_argument("--ionmode", default=None,
+                        choices=["positive", "negative"],
                         help="ionization mode of the library")
-    parser.add_argument("--results", default="results", help="results directory")
-    parser.add_argument("--output", required=True, help="path of the output CSV")
+    parser.add_argument("--results", default="results",
+                        help="results directory")
+    parser.add_argument("--output", required=True,
+                        help="path of the output CSV")
     parser.add_argument("--nr-analogs", type=int, default=1,
                         help="number of analogues to store per query spectrum")
     parser.add_argument("--min-metascore", type=float, default=0.0,
-                        help="minimal MS2Query random forest score to report a match")
+                        help="minimal MS2Query random forest score to report "
+                             "a match")
     parser.add_argument("--preselection", type=int, default=2000,
-                        help="number of library spectra preselected by MS2Deepscore")
+                        help="number of library spectra preselected by "
+                             "MS2Deepscore")
     parser.add_argument("--additional-metadata", default="",
-                        help="space/comma separated spectrum metadata keys to add as columns")
+                        help="space/comma separated spectrum metadata keys "
+                             "to add as columns")
     parser.add_argument("--score-columns", default="",
-                        help="comma separated list of additional score columns")
+                        help="comma separated list of additional score "
+                             "columns")
     parser.add_argument("--filter-ionmode", action="store_true",
-                        help="skip query spectra whose IONMODE differs from the library polarity")
+                        help="skip query spectra whose IONMODE differs from "
+                             "the library polarity")
     return parser.parse_args(argv)
 
 
@@ -55,16 +65,17 @@ def main(argv=None):
 
     version = read_version()
     # library files are tied to a model-format generation (1.2.x: .hdf5/pickle,
-    # 1.3+: .pt/parquet); compare major.minor only, since e.g. the 1.2.3 release
-    # still reports __version__ == 1.2.2
+    # 1.3+: .pt/parquet); compare major.minor only, since e.g. the 1.2.3
+    # release still reports __version__ == 1.2.2
     if args.library_version and version:
         library_generation = ".".join(args.library_version.split(".")[:2])
         tool_generation = ".".join(version.split(".")[:2])
         if library_generation != tool_generation:
             sys.exit(
-                "MS2Query library generation mismatch: the selected library was installed "
-                "for MS2Query %s but this tool runs MS2Query %s. Please select a compatible "
-                "library or ask your administrator to install one."
+                "MS2Query library generation mismatch: the selected library "
+                "was installed for MS2Query %s but this tool runs MS2Query "
+                "%s. Please select a compatible library or ask your "
+                "administrator to install one."
                 % (args.library_version, version)
             )
 
@@ -75,9 +86,9 @@ def main(argv=None):
     except ImportError as error:
         sys.exit(
             "MS2Query could not be imported (%s). This usually means the tool "
-            "environment is inconsistent (for example a conda installation where "
-            "ms2deepscore/matchms versions do not match). Run the tool in the "
-            "container the wrapper declares." % error
+            "environment is inconsistent (for example a conda installation "
+            "where ms2deepscore/matchms versions do not match). Run the tool "
+            "in the container the wrapper declares." % error
         )
 
     if not os.path.isdir(args.library):
@@ -90,13 +101,15 @@ def main(argv=None):
         library_polarity = None
     if library_polarity and args.ionmode and library_polarity != args.ionmode:
         sys.exit(
-            "The library is in %s ionization mode but the tool was configured for %s. "
-            "The library registration in the data table is inconsistent; please "
-            "report this to your Galaxy administrator." % (library_polarity, args.ionmode)
+            "The library is in %s ionization mode but the tool was "
+            "configured for %s. The library registration in the data table is "
+            "inconsistent; please report this to your Galaxy administrator."
+            % (library_polarity, args.ionmode)
         )
 
     ionmode = library_polarity or args.ionmode
-    number_of_library_spectra = len(getattr(ms2library, "precursors_library", []))
+    number_of_library_spectra = len(
+        getattr(ms2library, "precursors_library", []))
     print("MS2Query version: %s" % version)
     print("Library: %s" % args.library)
     print("Library ionization mode: %s" % (library_polarity or "unknown"))
@@ -127,7 +140,8 @@ def main(argv=None):
 
     produced = sorted(glob.glob(os.path.join(results_folder, "*.csv")))
     if not produced:
-        sys.exit("MS2Query did not produce any result file for %s" % spectra_path)
+        sys.exit("MS2Query did not produce any result file for %s"
+                 % spectra_path)
 
     shutil.copyfile(produced[0], args.output)
     with open(args.output) as handle:

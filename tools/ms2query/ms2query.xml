@@ -60,7 +60,7 @@
         </section>
     </inputs>
     <outputs>
-        <data name="output" format="csv" label="${tool.name} on ${on_string}: identifications"/>
+        <data name="output" format="tabular" label="${tool.name} on ${on_string}: identifications"/>
     </outputs>
     <tests>
         <test expect_num_outputs="1">
@@ -127,8 +127,8 @@ setting cannot get out of sync.
 
 ### Output
 
-A CSV with one row per reported match and one column per query spectrum / match
-attribute:
+A tab separated table with one row per reported match and one column per query
+spectrum / match attribute:
 
 - `query_spectrum_nr` -- 1-based index of the spectrum in the input file
 - `ms2query_model_prediction` -- random-forest score in \[0,1\]; the higher the

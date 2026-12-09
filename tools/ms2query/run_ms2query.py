@@ -7,6 +7,7 @@ analogues, minimal metascore, preselection cutoff, additional score columns).
 """
 
 import argparse
+import csv
 import glob
 import os
 import shutil
@@ -143,7 +144,13 @@ def main(argv=None):
         sys.exit("MS2Query did not produce any result file for %s"
                  % spectra_path)
 
-    shutil.copyfile(produced[0], args.output)
+    # MS2Query always writes comma separated results; convert to a tab
+    # separated table for Galaxy without re-formatting the values
+    with open(produced[0], newline="", encoding="utf-8") as infile, \
+            open(args.output, "w", newline="", encoding="utf-8") as outfile:
+        writer = csv.writer(outfile, delimiter="\t", lineterminator="\n")
+        for row in csv.reader(infile):
+            writer.writerow(row)
     with open(args.output) as handle:
         number_of_rows = sum(1 for _ in handle) - 1
     print("Written %s (%d matches)" % (args.output, max(number_of_rows, 0)))

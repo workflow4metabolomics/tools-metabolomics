@@ -12,7 +12,9 @@ Tools
 ``ms2query``
     Search MS/MS spectra (mgf, msp, mzML, mzXML, json) against an installed
     MS2Query library and report the best exact/analogue matches with scores,
-    precursor m/z differences, structures and compound classes.
+    precursor m/z differences, structures and compound classes. The result is a
+    tab separated table (MS2Query itself only writes comma separated files; the
+    wrapper converts its output without changing the values).
 
 Dependencies
 ------------

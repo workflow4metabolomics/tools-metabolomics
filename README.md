@@ -134,7 +134,8 @@ A Tool for automated Optimization of XCMS Parameters
 ### [MS-DIAL](tools/msdial_console)
 
 Detect and align LC-MS features across mzML runs, optionally annotate them
-with an MSP spectral library, and export mzTab-M and peak-height tables.
+with an MSP spectral library, and export mzTab-M and peak-height tables
+along with aligned and per-run spectra in MSP format.
 
 ### [msnbase_readmsdata](tools/msnbase_readmsdata)
 Reads as set of XML-based mass-spectrometry data files and

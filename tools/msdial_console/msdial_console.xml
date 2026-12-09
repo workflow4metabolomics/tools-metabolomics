@@ -2,7 +2,7 @@
     <description>detect, annotate and align LC-MS features</description>
     <macros>
         <token name="@TOOL_VERSION@">5.5.261105</token>
-        <token name="@VERSION_SUFFIX@">0</token>
+        <token name="@VERSION_SUFFIX@">1</token>
     </macros>
     <xrefs>
         <xref type="bio.tools">ms_dial</xref>
@@ -46,7 +46,8 @@ awk -v slots="\${GALAXY_SLOTS:-1}"
 if [ "\${GALAXY_SLOTS:-1}" -eq 1 ]; then export DOTNET_PROCESSOR_COUNT=2; fi &&
 /opt/msdial/MSDIALCUI lcms --input input --method method.txt --output results &&
 mv results/AlignResult-*.mzTab '$aligned' &&
-mv results/AlignResult-*_Height.txt '$heights'
+mv results/AlignResult-*_Height.txt '$heights' &&
+mv results/AlignResult-*.mdmsp '$aligned_spectra'
     ]]></command>
     <inputs>
         <param name="runs" argument="--input" type="data" format="mzml" multiple="true" label="LC-MS runs (mzML)"/>
@@ -70,12 +71,16 @@ mv results/AlignResult-*_Height.txt '$heights'
     <outputs>
         <data name="aligned" format="mztab2" label="${tool.name} on ${on_string}: aligned features (mzTab-M)"/>
         <data name="heights" format="tabular" label="${tool.name} on ${on_string}: peak heights"/>
+        <data name="aligned_spectra" format="msp" label="${tool.name} on ${on_string}: aligned spectra (MSP)"/>
         <collection name="peaks" type="list" label="${tool.name} on ${on_string}: peaks per run">
             <discover_datasets pattern="(?P&lt;designation&gt;.+)\.mdpeak$" directory="results" ext="tabular"/>
         </collection>
+        <collection name="spectra" type="list" label="${tool.name} on ${on_string}: spectra per run (MSP)">
+            <discover_datasets pattern="(?P&lt;designation&gt;[0-9]+_.*)\.mdmsp$" directory="results" ext="msp"/>
+        </collection>
     </outputs>
     <tests>
-        <test expect_num_outputs="3">
+        <test expect_num_outputs="5">
             <param name="runs" value="peak.mzML"/>
             <output name="aligned">
                 <assert_contents>
@@ -89,6 +94,12 @@ mv results/AlignResult-*_Height.txt '$heights'
                     <has_text text="0001_peak"/>
                 </assert_contents>
             </output>
+            <output name="aligned_spectra" ftype="msp">
+                <assert_contents>
+                    <has_line line="PRECURSORMZ: 150.1234"/>
+                    <has_line line="Num Peaks: 4"/>
+                </assert_contents>
+            </output>
             <output_collection name="peaks" type="list" count="1">
                 <element name="0001_peak">
                     <assert_contents>
@@ -97,8 +108,15 @@ mv results/AlignResult-*_Height.txt '$heights'
                     </assert_contents>
                 </element>
             </output_collection>
+            <output_collection name="spectra" type="list" count="1">
+                <element name="0001_peak" ftype="msp">
+                    <assert_contents>
+                        <has_text text="|MS1SCAN=12|MS2SCAN=13|"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
         </test>
-        <test expect_num_outputs="3">
+        <test expect_num_outputs="5">
             <param name="runs" value="peak.mzML,peak.mzML"/>
             <conditional name="settings">
                 <param name="source" value="file"/>
@@ -117,7 +135,25 @@ mv results/AlignResult-*_Height.txt '$heights'
                     <has_text text="0002_peak"/>
                 </assert_contents>
             </output>
+            <output name="aligned_spectra" ftype="msp">
+                <assert_contents>
+                    <has_line line="NAME: Test compound"/>
+                    <has_line line="Num Peaks: 4"/>
+                </assert_contents>
+            </output>
             <output_collection name="peaks" type="list" count="2"/>
+            <output_collection name="spectra" type="list" count="2">
+                <element name="0001_peak" ftype="msp">
+                    <assert_contents>
+                        <has_line line="NAME: Test compound"/>
+                    </assert_contents>
+                </element>
+                <element name="0002_peak" ftype="msp">
+                    <assert_contents>
+                        <has_line line="NAME: Test compound"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
         </test>
         <test expect_failure="true">
             <param name="runs" value="peak.mzML"/>
@@ -144,6 +180,9 @@ To match features to known spectra, select an MSP dataset from your history.
 The mzTab-M output records aligned features, assay abundances and identification
 evidence. The peak-height matrix reports one intensity column per sample. The
 peak tables collection contains detections before alignment, one table per run.
+MS-DIAL's ``.mdmsp`` files appear in Galaxy as an MSP dataset of representative
+spectra for the aligned features and an MSP collection with one file of peak
+spectra per run.
 Sample names in all outputs begin with their input position so runs with the
 same name remain distinguishable.
     ]]></help>

@@ -49,8 +49,8 @@ python '$__tool_directory__/bin/extract_mapping.py'
         <section name="mapping" title="Mapping options" expanded="false">
             <param argument="--rt_tolerance" type="float" value="5.0" min="0" label="Retention time tolerance (s)"/>
             <param argument="--mz_tolerance" type="float" value="20.0" min="0" label="m/z tolerance (ppm)"/>
-            <param argument="--annotate_ids_with_subelements" type="boolean" checked="false" label="Move identifications to the sub-elements of a consensus feature" help="If set, peptide identifications are attached to the feature handles instead of the consensus feature."/>
-            <param argument="--measure_from_subelements" type="boolean" checked="false" label="Measure the m/z and retention time from the sub-elements" help="If set, the sub-element (meta) data are used for the matching instead of the consensus feature position."/>
+            <param argument="--annotate_ids_with_subelements" type="boolean" checked="true" label="Move identifications to the sub-elements of a consensus feature" help="If set, peptide identifications are attached to the feature handles instead of the consensus feature."/>
+            <param argument="--measure_from_subelements" type="boolean" checked="true" label="Measure the m/z and retention time from the sub-elements" help="If set, the sub-element (meta) data are used for the matching instead of the consensus feature position."/>
             <param argument="--ignore_charge" type="boolean" checked="false" label="Ignore the charge state when matching" help="Assign identifications regardless of whether the charge of the spectrum matches the charge of the consensus feature."/>
         </section>
     </inputs>
@@ -79,7 +79,8 @@ python '$__tool_directory__/bin/extract_mapping.py'
             <section name="mapping">
                 <param name="rt_tolerance" value="100.0"/>
                 <param name="mz_tolerance" value="100.0"/>
-                <param name="annotate_ids_with_subelements" value="true"/>
+                <param name="annotate_ids_with_subelements" value="false"/>
+                <param name="measure_from_subelements" value="false"/>
                 <param name="ignore_charge" value="true"/>
             </section>
             <output name="output">
@@ -108,6 +109,11 @@ and records, for every mapped spectrum, which input file it came from.
   name).
 - **Mapping options**: retention time tolerance (seconds), m/z tolerance (ppm),
   and how identifications are attached to the consensus features.
+
+Defaults follow the parameters of the nf-core/metaboigniter pipeline
+(`rt_tolerance` 5 s, `mz_tolerance` 20 ppm, identifications attached to the
+sub-elements and measured from them). The script itself has no defaults for the
+tolerances and would fail without them.
 
 ## Outputs
 

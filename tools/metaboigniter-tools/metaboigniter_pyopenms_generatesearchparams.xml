@@ -71,7 +71,7 @@ python '$__tool_directory__/bin/generate_ms_params.py'
             <param argument="--iterations" type="float" value="3" min="0" label="Isotope peaks to look for"/>
             <param argument="--ppm_map" type="float" value="10.0" min="0" label="m/z tolerance for isotope matching (ppm)"/>
             <param argument="--use_feature_ionization" type="boolean" checked="false" label="Write the adduct annotation (best ion) into the .ms file" help="Adds an ionization entry per compound. Only useful if MetaboliteAdductDecharger was run before."/>
-            <param argument="--normalized_intensity" type="boolean" checked="false" label="Use the normalized intensity when selecting the best sub-feature" help="Only effective together with the 'intensity' feature selection method."/>
+            <param argument="--normalized_intensity" type="boolean" checked="true" label="Use the normalized intensity when selecting the best sub-feature" help="Only effective together with the 'intensity' feature selection method."/>
         </section>
     </inputs>
     <outputs>
@@ -157,6 +157,13 @@ mapped MS2 spectrum.
 - **per-file spectrum indices**: one CSV per input mzML file listing the spectrum
   indices that were used. The pipeline only needs them for the optional
   "unmapped spectra" branch.
+
+## Notes
+
+Defaults follow the nf-core/metaboigniter pipeline parameters, not the script
+defaults: `ion_select` all, `ms1_data_from` MS2, `feature_selection` quality,
+`iterations` 3, `ppm_map` 10 (the script default is 20) and normalized intensity
+on (the script default is off).
     ]]></help>
     <expand macro="citations"/>
     <expand macro="creator"/>

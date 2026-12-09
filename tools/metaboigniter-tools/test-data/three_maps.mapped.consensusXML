@@ -50,6 +50,19 @@
 				<UserParam type="float" name="normalized_intensity" value="1.0"/>
 			</PeptideIdentification>
 			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="150" RT="200" spectrum_reference="controllerType=0 controllerNumber=1 scan=3" >
+				<UserParam type="int" name="map_index" value="0"/>
+				<UserParam type="int" name="spectrum_index" value="2"/>
+				<UserParam type="string" name="id_file" value="tiny_ms2.mzML"/>
+				<UserParam type="int" name="id_file_index" value="0"/>
+			</PeptideIdentification>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="150" RT="200" spectrum_reference="controllerType=0 controllerNumber=1 scan=3" >
+				<UserParam type="int" name="map_index" value="1"/>
+				<UserParam type="int" name="spectrum_index" value="2"/>
+				<UserParam type="string" name="id_file" value="tiny_ms2.mzML"/>
+				<UserParam type="int" name="id_file_index" value="0"/>
+			</PeptideIdentification>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="150" RT="200" spectrum_reference="controllerType=0 controllerNumber=1 scan=3" >
+				<UserParam type="int" name="map_index" value="2"/>
 				<UserParam type="int" name="spectrum_index" value="2"/>
 				<UserParam type="string" name="id_file" value="tiny_ms2.mzML"/>
 				<UserParam type="int" name="id_file_index" value="0"/>
@@ -71,6 +84,13 @@
 				<UserParam type="float" name="normalized_intensity" value="1.0"/>
 			</PeptideIdentification>
 			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="181.0707" RT="100" spectrum_reference="controllerType=0 controllerNumber=1 scan=2" >
+				<UserParam type="int" name="map_index" value="0"/>
+				<UserParam type="int" name="spectrum_index" value="1"/>
+				<UserParam type="string" name="id_file" value="tiny_ms2.mzML"/>
+				<UserParam type="int" name="id_file_index" value="0"/>
+			</PeptideIdentification>
+			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="181.0707" RT="100" spectrum_reference="controllerType=0 controllerNumber=1 scan=2" >
+				<UserParam type="int" name="map_index" value="1"/>
 				<UserParam type="int" name="spectrum_index" value="1"/>
 				<UserParam type="string" name="id_file" value="tiny_ms2.mzML"/>
 				<UserParam type="int" name="id_file_index" value="0"/>

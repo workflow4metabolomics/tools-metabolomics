@@ -24,7 +24,7 @@ ls out/
             <option value="mgf" selected="true">MGF (BEGIN IONS blocks)</option>
             <option value="ms">SIRIUS .ms (&gt;compound blocks)</option>
         </param>
-        <param argument="--num_parts" type="integer" value="2" min="1" max="1000" label="Number of parts"/>
+        <param argument="--num_parts" type="integer" value="1" min="1" max="1000" label="Number of parts" help="1 keeps the input as a single part, which is the default of the pipeline."/>
     </inputs>
     <outputs>
         <collection name="mgf_parts" type="list" label="${tool.name} on ${on_string}: MGF parts">

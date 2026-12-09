@@ -3,3 +3,5 @@ MS2 data type: Centroid
 Acquisition type: DDA
 Ion mode: Positive
 Minimum peak height: 1000
+Together with alignment: False
+Number of threads: 8

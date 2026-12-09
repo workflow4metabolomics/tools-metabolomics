@@ -1,5 +1,5 @@
-# The console template lists the LC-MS settings for this release. Only history
-# datasets may supply external files, and Galaxy allocates the worker threads.
+# Validate uploaded settings against the console template. Galaxy supplies
+# alignment, threads and staged library paths in the method file.
 function trim(text) {
     sub(/^[[:space:]]+/, "", text)
     sub(/[[:space:]]+$/, "", text)
@@ -8,7 +8,6 @@ function trim(text) {
 
 function reject(message) {
     print "MS-DIAL method, line " FNR ": " message > "/dev/stderr"
-    failed = 1
     exit 1
 }
 
@@ -35,10 +34,3 @@ key ~ /file path/ {
     next
 }
 { print keys[key] ": " value }
-
-END {
-    if (failed) exit 1
-    print "Together with alignment: True"
-    print "Number of threads: " slots
-    if (library) print "MSP file path: library.msp"
-}

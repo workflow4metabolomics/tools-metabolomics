@@ -48,3 +48,48 @@ for i in "${!stems[@]}"; do
     fi
     ln -s -- "${paths[i]}" "input/$sample.mzML"
 done
+
+# Only a method from history needs checking; Galaxy generates the built-in one.
+if (( $# < 2 )); then
+    exit 0
+fi
+
+/opt/msdial/MSDIALCUI template lcms > defaults.txt
+declare -A template_keys=()
+while IFS=: read -r key _; do
+    if [[ -n $key && $key != \#* ]]; then
+        template_keys[${key,,}]=$key
+    fi
+done < defaults.txt
+
+shopt -s extglob
+trim() {
+    local text=${1##+([[:space:]])}
+    printf '%s' "${text%%+([[:space:]])}"
+}
+
+method_error() {
+    printf 'MS-DIAL method, line %d: %s\n' "$line_number" "$1" >&2
+    exit 1
+}
+
+line_number=0
+while IFS= read -r line || [[ -n $line ]]; do
+    ((line_number += 1))
+    line=${line%$'\r'}
+    [[ $line =~ ^[[:space:]]*(\#|$) ]] && continue
+    [[ $line != *$'\r'* ]] || method_error 'unexpected carriage return'
+    [[ $line == *:* ]] || method_error 'expected a setting followed by a colon'
+    key=$(trim "${line%%:*}")
+    key=${key,,}
+    [[ $key == 'together with alignment' || $key == 'number of threads' ]] && continue
+    [[ -n $key && -n ${template_keys[$key]-} ]] || method_error "unknown LC-MS setting: $key"
+    value=$(trim "${line#*:}")
+    if [[ $key == *'file path'* ]]; then
+        if [[ -n $value && ! ( $key == 'msp file path' && -f library.msp ) ]]; then
+            method_error "unexpected path in ${template_keys[$key]}. Select reference files from Galaxy history."
+        fi
+    else
+        printf '%s: %s\n' "${template_keys[$key]}" "$value"
+    fi
+done < "$2"

@@ -2,7 +2,7 @@
     <description>detect, annotate and align LC-MS features</description>
     <macros>
         <token name="@TOOL_VERSION@">5.5.261105</token>
-        <token name="@VERSION_SUFFIX@">2</token>
+        <token name="@VERSION_SUFFIX@">3</token>
     </macros>
     <xrefs>
         <xref type="bio.tools">ms_dial</xref>
@@ -11,24 +11,22 @@
         <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@-r1</container>
     </requirements>
     <required_files>
-        <include path="stage_runs.sh"/>
-        <include path="filter_method.awk"/>
+        <include path="prepare_inputs.sh"/>
     </required_files>
     <version_command>/opt/msdial/MSDIALCUI --version</version_command>
     <command detect_errors="exit_code"><![CDATA[
 mkdir results &&
-bash '$__tool_directory__/stage_runs.sh' '$run_files' &&
 #if $library
     ln -s '$library' library.msp &&
 #end if
 slots=\${GALAXY_SLOTS:-1} &&
 cp '$method_settings' method.txt &&
 printf '\nNumber of threads: %s\n' "\$slots" >> method.txt &&
+bash '$__tool_directory__/prepare_inputs.sh' '$run_files'
 #if $settings.source == 'file'
-    /opt/msdial/MSDIALCUI template lcms --output defaults.txt &&
-    awk -v library=${1 if $library else 0}
-        -f '$__tool_directory__/filter_method.awk' defaults.txt '$settings.method' >> method.txt &&
+    '$settings.method'
 #end if
+    >> method.txt &&
 ## MS-DIAL uses ProcessorCount / 2 export workers and needs at least one.
 export DOTNET_PROCESSOR_COUNT=\$(( slots < 2 ? 2 : slots )) &&
 /opt/msdial/MSDIALCUI lcms --input input --method method.txt --output results &&
@@ -193,6 +191,16 @@ MSP file path: library.msp
             </conditional>
             <assert_stderr>
                 <has_text text="unexpected path in MSP file path"/>
+            </assert_stderr>
+        </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML"/>
+            <conditional name="settings">
+                <param name="source" value="file"/>
+                <param name="method" value="unknown_setting.txt"/>
+            </conditional>
+            <assert_stderr>
+                <has_text text="line 2: unknown LC-MS setting: minimum peak heigth"/>
             </assert_stderr>
         </test>
     </tests>

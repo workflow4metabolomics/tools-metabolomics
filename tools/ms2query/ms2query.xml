@@ -1,5 +1,9 @@
 <tool id="ms2query" name="MS2Query" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
     <description>analogue and exact-match search of MS/MS spectra against a mass spectral library</description>
+    <creator>
+        <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
+        <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
+    </creator>
     <macros>
         <import>macros.xml</import>
     </macros>

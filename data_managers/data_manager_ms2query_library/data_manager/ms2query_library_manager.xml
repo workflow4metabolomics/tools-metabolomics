@@ -1,5 +1,9 @@
 <tool id="data_manager_ms2query_library" name="MS2Query library" tool_type="manage_data" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
     <description>installer</description>
+    <creator>
+        <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
+        <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
+    </creator>
     <macros>
         <token name="@TOOL_VERSION@">1.2.3</token>
         <token name="@VERSION_SUFFIX@">0</token>

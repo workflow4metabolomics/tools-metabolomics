@@ -1,2 +1,0 @@
-Ion mode: Positive
-Minimum peak heigth: 1000

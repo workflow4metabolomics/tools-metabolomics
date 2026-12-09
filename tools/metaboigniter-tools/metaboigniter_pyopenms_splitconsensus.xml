@@ -82,4 +82,5 @@ collection whose element identifiers are the part numbers (`1`, `2`, ...).
 A list collection of consensusXML files, one per part.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

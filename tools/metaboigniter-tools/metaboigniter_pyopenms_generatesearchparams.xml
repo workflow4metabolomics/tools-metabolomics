@@ -159,4 +159,5 @@ mapped MS2 spectrum.
   "unmapped spectra" branch.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

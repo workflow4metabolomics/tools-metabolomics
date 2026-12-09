@@ -93,4 +93,5 @@ The wrapper calls the script once per input map, because the script accepts a
 single file glob for `in_aligned`. Filtering per map gives identical results.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

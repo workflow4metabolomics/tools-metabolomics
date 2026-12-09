@@ -122,4 +122,5 @@ These meta values are what *metaboigniter generate search parameters* needs to
 write the SIRIUS `.ms` and MGF files.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

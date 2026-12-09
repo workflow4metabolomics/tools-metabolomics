@@ -68,4 +68,5 @@ consensus map with a single input map therefore has no missing values and the
 second output is an empty consensus map.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

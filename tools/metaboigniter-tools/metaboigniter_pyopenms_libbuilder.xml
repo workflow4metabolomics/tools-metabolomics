@@ -69,4 +69,5 @@ the identification.
 The charge is taken from the consensus feature; a charge of 0 is treated as 1.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

@@ -51,4 +51,5 @@ merged features.
 A FeatureXML file with the union of both maps and freshly assigned unique IDs.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

@@ -117,4 +117,5 @@ unconditionally. `ConsensusMap.get_df()` provides that column in pyOpenMS 2.9.1,
 so the vendored script is unchanged.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

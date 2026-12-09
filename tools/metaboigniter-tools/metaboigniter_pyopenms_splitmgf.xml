@@ -99,4 +99,5 @@ A list collection with one file per part. The first block (the MGF header) is
 repeated in every part.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

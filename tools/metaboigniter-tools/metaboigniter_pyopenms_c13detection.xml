@@ -84,4 +84,5 @@ FeatureXML with one peptide identification per feature carrying the isotope
 pattern metadata. Convex hulls and subordinates are removed from the features.
     ]]></help>
     <expand macro="citations"/>
+    <expand macro="creator"/>
 </tool>

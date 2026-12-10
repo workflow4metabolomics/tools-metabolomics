@@ -2,7 +2,7 @@
     <description>detect, annotate and align LC-MS features</description>
     <macros>
         <token name="@TOOL_VERSION@">5.5.261105</token>
-        <token name="@VERSION_SUFFIX@">7</token>
+        <token name="@VERSION_SUFFIX@">8</token>
         <token name="@NEGATIVE_RUN@">AlignResult-synthetic_batch_01_plate_02_well_A01_sample_03_replicate_04_timepoint_05_injection_06_centroid_dda_negative_ion_acquisition_series_07_quality_control_reference</token>
         <token name="@LONG_RUN_PREFIX@">plasma_cohort_07_plate_12_well_C08_pooled_quality_control_positive_ion_DDA_batch_03_sample_019_technical_replicate_02_injection_05_chromatography_method_01_instrument_QTOF_column_HILIC_extraction_protocol_04_processing_series_06</token>
         <xml name="ms_data_type" tokens="level">
@@ -23,7 +23,7 @@
         <xref type="bio.tools">ms_dial</xref>
     </xrefs>
     <requirements>
-        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@-r1</container>
+        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@-r2</container>
     </requirements>
     <version_command>/opt/msdial/MSDIALCUI --version</version_command>
     <command detect_errors="exit_code"><![CDATA[

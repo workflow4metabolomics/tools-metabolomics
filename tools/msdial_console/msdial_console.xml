@@ -2,7 +2,22 @@
     <description>detect, annotate and align LC-MS features</description>
     <macros>
         <token name="@TOOL_VERSION@">5.5.261105</token>
-        <token name="@VERSION_SUFFIX@">5</token>
+        <token name="@VERSION_SUFFIX@">6</token>
+        <token name="@NEGATIVE_RUN@">AlignResult-synthetic_batch_01_plate_02_well_A01_sample_03_replicate_04_timepoint_05_injection_06_centroid_dda_negative_ion_acquisition_series_07_quality_control_reference</token>
+        <token name="@LONG_RUN_PREFIX@">plasma_cohort_07_plate_12_well_C08_pooled_quality_control_positive_ion_DDA_batch_03_sample_019_technical_replicate_02_injection_05_chromatography_method_01_instrument_QTOF_column_HILIC_extraction_protocol_04_processing_series_06</token>
+        <xml name="ms_data_type" tokens="level">
+            <param name="ms@LEVEL@_data_type" type="select" label="MS@LEVEL@ data type">
+                <option value="Centroid" selected="true">Centroid</option>
+                <option value="Profile">Profile</option>
+            </param>
+        </xml>
+        <xml name="run_spectrum" tokens="sample">
+            <element name="@SAMPLE@" ftype="msp">
+                <assert_contents>
+                    <yield/>
+                </assert_contents>
+            </element>
+        </xml>
     </macros>
     <xrefs>
         <xref type="bio.tools">ms_dial</xref>
@@ -14,40 +29,39 @@
     <command detect_errors="exit_code"><![CDATA[
 #import hashlib
 #import re
-## Reserve the natural names before assigning suffixes, so a duplicate cannot take a later run's name.
-#set $sidecar_length = len('_YYYYMMDDHHMM_2147483647.dcl')
-#set $stem_limit = 255 - $sidecar_length
-#set $stems = []
-#for $run in $runs
-    #set $stem = re.sub(r'(?i)\.mzml\Z', '', str($run.element_identifier))
-    #set $stem = re.sub(r'[^A-Za-z0-9._-]', '_', $stem).lstrip('.') or 'sample'
-    #if len($stem) > $stem_limit
-        #set $stem = $stem[:$stem_limit - 13] + '_' + hashlib.sha256($stem.encode('ascii')).hexdigest()[:12]
-    #end if
-    #silent $stems.append($stem)
-#end for
-#set $reserved = set(s.lower() for s in $stems)
-#set $next_suffix = {}
 mkdir input results &&
-worker_limit=\$((\$(getconf NAME_MAX input) - $sidecar_length)) &&
-#for $index, ($run, $stem) in enumerate(zip($runs, $stems), 1)
-    #set $key = $stem.lower()
+name_max=\$(getconf NAME_MAX input) &&
+case "\$name_max" in undefined|-1) name_max=255 ;; esac &&
+## Leave room for MS-DIAL's timestamp and collision energy, and Galaxy's collection output name.
+worker_limit=\$((name_max - ${len('_YYYYMMDDHHMM_2147483647.dcl')})) &&
+#set $galaxy_limit = 255 - len('__new_primary_file_spectra|__')
+stem_limit=\$((worker_limit < $galaxy_limit ? worker_limit : $galaxy_limit)) &&
+if [ "\$stem_limit" -lt 2 ]; then echo "Filename limit of \$name_max bytes is too small for MS-DIAL" >&2; exit 1; fi &&
+hash_width=\$((stem_limit > 16 ? 16 : stem_limit - 1)) &&
+prefix_width=\$((stem_limit - hash_width - 1)) &&
+## Assign duplicate suffixes by full identifier and Galaxy dataset ID, then stage in input order.
+#set $keys = [(str(run.element_identifier), run.id) for run in $runs]
+#set $stems = [re.sub(r'(?i)\.mzml\Z', '', name) for name, _ in $keys]
+#set $stems = [re.sub(r'[^A-Za-z0-9._-]', '_', stem).lstrip('.') or 'sample' for stem in $stems]
+#set $reserved = set(s.lower() for s in $stems)
+#set $taken = set()
+#for $i in sorted(range(len($stems)), key=keys.__getitem__)
+    #set $stem = $stems[$i]
     #set $sample = $stem
-    #set $number = $next_suffix.get($key, 2)
-    #if $key in $next_suffix or re.fullmatch(r'alignresult-[0-9]+', $key)
-        #while $sample.lower() in $reserved
-            #set $suffix = '_%d' % $number
-            #set $sample = $stem[:$stem_limit - len($suffix)] + $suffix
-            #set $number += 1
-        #end while
-        #silent $reserved.add($sample.lower())
-    #end if
-    #set $next_suffix[$key] = $number
-    ## A narrower worker filesystem needs a shorter stem. Only these names contain '~'.
-    #set $short_suffix = '~%d' % $index
+    #set $n = 1
+    #while $sample.lower() in $taken or ($n > 1 and $sample.lower() in $reserved) or re.fullmatch(r'(?i)alignresult-[0-9]+', $sample)
+        #set $n += 1
+        #set $sample = '%s_%d' % ($stem, $n)
+    #end while
+    #silent $taken.add($sample.lower())
+    #set $stems[$i] = $sample
+#end for
+#for $run, $sample in zip($runs, $stems)
+    ## Only shortened names contain '~', so they cannot collide with natural names.
+    #set $digest = hashlib.sha256($sample.encode('ascii')).hexdigest()
     sample='$sample' &&
-    if [ ${len($sample)} -gt "\$worker_limit" ]; then
-        sample=\$(printf '%.*s%s' "\$((worker_limit - ${len($short_suffix)}))" "\$sample" '$short_suffix');
+    if [ ${len($sample)} -gt "\$stem_limit" ]; then
+        sample=\$(printf '%.*s~%.*s' "\$prefix_width" "\$sample" "\$hash_width" '$digest');
     fi &&
     ln -s -- '$run' "input/\${sample}.mzML" &&
 #end for
@@ -55,14 +69,13 @@ worker_limit=\$((\$(getconf NAME_MAX input) - $sidecar_length)) &&
     ln -s -- '$library' library.msp &&
 #end if
 slots=\${GALAXY_SLOTS:-1} &&
-cp '$method_settings' method.txt &&
-printf '\nNumber of threads: %s\n' "\$slots" >> method.txt &&
+{ cat '$method_settings' && printf '\nNumber of threads: %s\n' "\$slots"; } > method.txt &&
 ## MS-DIAL uses ProcessorCount / 2 export workers and needs at least one.
 DOTNET_PROCESSOR_COUNT=\$((slots < 2 ? 2 : slots)) /opt/msdial/MSDIALCUI lcms --input input --method method.txt --output results &&
-set -- results/AlignResult-*.mzTab &&
-mv "\${1%.mzTab}.mdmsp" '$aligned_spectra' &&
-mv "\${1%.mzTab}_Height.txt" '$heights' &&
-mv "\$1" '$aligned'
+alignment=results/\$(basename results/AlignResult-*.mzTab .mzTab) &&
+mv "\$alignment.mzTab" '$aligned' &&
+mv "\${alignment}_Height.txt" '$heights' &&
+mv "\$alignment.mdmsp" '$aligned_spectra'
     ]]></command>
     <configfiles>
         <configfile name="method_settings"><![CDATA[MS1 data type: $ms1_data_type
@@ -98,14 +111,8 @@ Minimum spectrum match for MSP-based annotation: $annotation.min_matched_peaks
             <option value="SWATH">Windowed data-independent acquisition (SWATH)</option>
             <option value="AIF">All-ion fragmentation (AIF)</option>
         </param>
-        <param name="ms1_data_type" type="select" label="MS1 data type">
-            <option value="Centroid" selected="true">Centroid</option>
-            <option value="Profile">Profile</option>
-        </param>
-        <param name="ms2_data_type" type="select" label="MS2 data type">
-            <option value="Centroid" selected="true">Centroid</option>
-            <option value="Profile">Profile</option>
-        </param>
+        <expand macro="ms_data_type" level="1"/>
+        <expand macro="ms_data_type" level="2"/>
         <param name="library" type="data" format="msp" optional="true" label="MS/MS reference library (MSP)" help="Select a spectral library to annotate features by their fragment spectra."/>
         <section name="detection" title="Peak detection" expanded="false">
             <param name="min_peak_height" type="integer" value="1000" min="0" max="2147483647" label="Minimum peak height (intensity)"/>
@@ -169,11 +176,9 @@ Minimum spectrum match for MSP-based annotation: $annotation.min_matched_peaks
                 </element>
             </output_collection>
             <output_collection name="spectra" type="list" count="1">
-                <element name="peak" ftype="msp">
-                    <assert_contents>
-                        <has_text text="|MS1SCAN=12|MS2SCAN=13|"/>
-                    </assert_contents>
-                </element>
+                <expand macro="run_spectrum" sample="peak">
+                    <has_text text="|MS1SCAN=12|MS2SCAN=13|"/>
+                </expand>
             </output_collection>
         </test>
         <test expect_num_outputs="5">
@@ -203,33 +208,32 @@ Minimum spectrum match for MSP-based annotation: $annotation.min_matched_peaks
             </output>
             <output_collection name="peaks" type="list" count="2"/>
             <output_collection name="spectra" type="list" count="2">
-                <element name="peak" ftype="msp">
-                    <assert_contents>
-                        <has_line line="NAME: Test compound"/>
-                    </assert_contents>
-                </element>
-                <element name="peak_2" ftype="msp">
-                    <assert_contents>
-                        <has_line line="NAME: Test compound"/>
-                    </assert_contents>
-                </element>
+                <expand macro="run_spectrum" sample="peak">
+                    <has_line line="NAME: Test compound"/>
+                </expand>
+                <expand macro="run_spectrum" sample="peak_2">
+                    <has_line line="NAME: Test compound"/>
+                </expand>
             </output_collection>
         </test>
         <test expect_num_outputs="5">
-            <param name="runs" value="AlignResult-synthetic_batch_01_plate_02_well_A01_sample_03_replicate_04_timepoint_05_injection_06_centroid_dda_negative_ion_acquisition_series_07_quality_control_reference.mzML"/>
+            <param name="runs" value="@NEGATIVE_RUN@.mzML,AlignResult-negative.mzML"/>
             <param name="polarity" value="Negative"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t(?:@NEGATIVE_RUN@|.*~0a6a16b9e4d434ef)$"/>
+                </assert_contents>
+            </output>
             <output name="aligned_spectra" ftype="msp">
                 <assert_contents>
                     <has_line line="IONMODE: Negative"/>
                     <has_line line="PRECURSORTYPE: [M-H]-"/>
                 </assert_contents>
             </output>
-            <output_collection name="spectra" type="list" count="1">
-                <element name="AlignResult-synthetic_batch_01_plate_02_well_A01_sample_03_replicate_04_timepoint_05_injection_06_centroid_dda_negative_ion_acquisition_series_07_quality_control_reference" ftype="msp">
-                    <assert_contents>
-                        <has_line line="IONMODE: Negative"/>
-                    </assert_contents>
-                </element>
+            <output_collection name="spectra" type="list" count="2">
+                <expand macro="run_spectrum" sample="AlignResult-negative">
+                    <has_line line="IONMODE: Negative"/>
+                </expand>
             </output_collection>
         </test>
         <test expect_num_outputs="5">
@@ -245,12 +249,10 @@ Minimum spectrum match for MSP-based annotation: $annotation.min_matched_peaks
                 </assert_contents>
             </output>
             <output_collection name="spectra" type="list" count="1">
-                <element name="peak" ftype="msp">
-                    <assert_contents>
-                        <has_line line="Num Peaks: 4"/>
-                        <has_text text="|EVIDENCE=UnmatchedSpectrum|"/>
-                    </assert_contents>
-                </element>
+                <expand macro="run_spectrum" sample="peak">
+                    <has_line line="Num Peaks: 4"/>
+                    <has_text text="|EVIDENCE=UnmatchedSpectrum|"/>
+                </expand>
             </output_collection>
         </test>
         <test expect_num_outputs="5">
@@ -267,6 +269,18 @@ Minimum spectrum match for MSP-based annotation: $annotation.min_matched_peaks
                 <element name="peak_2" ftype="msp"/>
                 <element name="peak_3" ftype="msp"/>
             </output_collection>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="@LONG_RUN_PREFIX@_B.mzML,@LONG_RUN_PREFIX@_A.mzML,@LONG_RUN_PREFIX@_A.mzML"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t.*~2baea92a[0-9a-f]*$"/>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t.*~6d266db4[0-9a-f]*$"/>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t.*~1b56935e[0-9a-f]*$"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="3"/>
+            <output_collection name="spectra" type="list" count="3"/>
         </test>
     </tests>
     <help><![CDATA[
@@ -292,8 +306,10 @@ spectra for the aligned features and an MSP collection with one file of peak
 spectra per run.
 Sample identifiers come from the Galaxy input names with the mzML extension
 removed. For example, two runs named ``plasma.mzML`` appear as ``plasma`` and
-``plasma_2``. Unsupported filename characters become underscores. Names too
-long for MS-DIAL's intermediate files receive a shortened identifier.
+``plasma_2``. Unsupported filename characters become underscores. Names that
+are too long for MS-DIAL's intermediate files or Galaxy's output collections
+are shortened and given a hash of the full sample label. Reordering the inputs
+preserves the sample labels.
     ]]></help>
     <citations>
         <citation type="doi">10.1038/s41467-024-54137-w</citation>

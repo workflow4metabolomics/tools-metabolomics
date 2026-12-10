@@ -1,0 +1,2 @@
+sample	map_index	n_features	n_targets	header_filename	header_filename_matches_sample
+S3	2	2	2	S3.mzML	true

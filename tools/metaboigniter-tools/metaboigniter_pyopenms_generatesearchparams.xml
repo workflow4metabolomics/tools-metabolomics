@@ -1,0 +1,175 @@
+<tool id="metaboigniter_pyopenms_generatesearchparams" name="metaboigniter generate search parameters" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>write SIRIUS .ms and MS2Query .mgf files for an annotated consensus map</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/generate_ms_params.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+#import re
+#set $names = []
+#for $mzml in $mzml_files
+    #set $safe = re.sub(r'[^\w.-]', '_', str($mzml.element_identifier))
+    #set $safe = re.sub(r'\.(?:mzml|mzxml)$', '', $safe, flags=re.IGNORECASE)
+    #set $names = $names + [$safe]
+#end for
+#if len(set($names)) != len($names)
+    echo 'ERROR: the mzML collection contains duplicate element identifiers.' >&2 &&
+    exit 1 &&
+#end if
+mkdir -p out &&
+python '$__tool_directory__/bin/generate_ms_params.py'
+    --consensus_file_path '$consensus'
+    --mzml_file_paths
+    #for $mzml in $mzml_files
+        '$mzml'
+    #end for
+    --csv_output
+    #for $name in $names
+        'out/${name}.csv'
+    #end for
+    --ms_output '$ms_output'
+    --mgf_output '$mgf_output'
+    --ion_select '$ion_select'
+    --ms1_data_from '$ms1_data_from'
+    --feature_selection '$feature_selection'
+    --iterations $iterations
+    --ppm_map $ppm_map
+    --polarity '$polarity'
+    #if $use_feature_ionization
+        --use_feature_ionization
+    #end if
+    #if $normalized_intensity
+        --normalized_intensity
+    #end if
+    ]]></command>
+    <inputs>
+        <param name="consensus" type="data" format="consensusxml" label="Annotated consensus map" help="ConsensusXML that was annotated with MS/MS spectra by the metaboigniter map MS/MS tool. MS/MS identifications and isotope pattern metadata are required."/>
+        <param name="mzml_files" type="data" format="mzml" multiple="true" min="1" label="MS/MS (mzML) files" help="The same files (in the same order) that were mapped onto the consensus map. MS1 spectra are read from these files as well."/>
+        <section name="search_params" title="Search parameters" expanded="true">
+            <param argument="--polarity" type="select" label="Polarity">
+                <option value="positive" selected="true">positive</option>
+                <option value="negative">negative</option>
+            </param>
+            <param argument="--ion_select" type="select" label="Ion selection method">
+                <option value="all" selected="true">all</option>
+                <option value="merge">merge</option>
+                <option value="most_intense">most_intense</option>
+            </param>
+            <param argument="--ms1_data_from" type="select" label="Source of the MS1 data">
+                <option value="MS1">MS1</option>
+                <option value="best_MS1">best_MS1</option>
+                <option value="MS2" selected="true">MS2</option>
+            </param>
+            <param argument="--feature_selection" type="select" label="Feature selection method" help="Which sub-feature of a consensus feature contributes the isotope pattern: the one with the highest quality or the most intense one.">
+                <option value="quality" selected="true">quality</option>
+                <option value="intensity">intensity</option>
+            </param>
+            <param argument="--iterations" type="integer" value="3" min="0" label="Isotope peaks to look for"/>
+            <param argument="--ppm_map" type="float" value="10.0" min="0" label="m/z tolerance for isotope matching (ppm)"/>
+            <param argument="--use_feature_ionization" type="boolean" checked="false" label="Write the adduct annotation (best ion) into the .ms file" help="Adds an ionization entry per compound. Only useful if MetaboliteAdductDecharger was run before."/>
+            <param argument="--normalized_intensity" type="boolean" checked="true" label="Use the normalized intensity when selecting the best sub-feature" help="Only effective together with the 'intensity' feature selection method."/>
+        </section>
+    </inputs>
+    <outputs>
+        <data name="ms_output" format="txt" label="${tool.name} on ${on_string}: SIRIUS .ms"/>
+        <data name="mgf_output" format="mgf" label="${tool.name} on ${on_string}: MGF for MS2Query"/>
+        <collection name="unmapped" type="list" label="${tool.name} on ${on_string}: per-file spectrum indices">
+            <discover_datasets pattern="(?P&lt;designation&gt;.+)\.csv" format="csv" directory="out" visible="false"/>
+        </collection>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="3">
+            <param name="consensus" value="three_maps.mapped.consensusXML" ftype="consensusxml"/>
+            <param name="mzml_files" value="tiny_ms2.mzML" ftype="mzml"/>
+            <output name="ms_output" file="search_params.ms" ftype="txt"/>
+            <output name="mgf_output" file="search_params.mgf" ftype="mgf"/>
+            <output_collection name="unmapped" type="list" count="1">
+                <element name="tiny_ms2">
+                    <assert_contents>
+                        <has_text text="index"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="3">
+            <param name="consensus" value="three_maps.mapped.consensusXML" ftype="consensusxml"/>
+            <param name="mzml_files" value="tiny_ms2.mzML" ftype="mzml"/>
+            <section name="search_params">
+                <param name="polarity" value="negative"/>
+                <param name="use_feature_ionization" value="true"/>
+            </section>
+            <output name="ms_output">
+                <assert_contents>
+                    <has_text text="&gt;compound"/>
+                    <has_text text="&gt;parentmass"/>
+                    <has_text text="&gt;charge -1"/>
+                </assert_contents>
+            </output>
+            <output name="mgf_output">
+                <assert_contents>
+                    <has_text text="BEGIN IONS"/>
+                    <has_text text="MSLEVEL=2"/>
+                </assert_contents>
+            </output>
+            <output_collection name="unmapped" type="list" count="1">
+                <element name="tiny_ms2">
+                    <assert_contents>
+                        <has_text text="index"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+    </tests>
+    <help format="markdown"><![CDATA[
+Turns an annotated consensus map into the two input files the structure
+identification tools need:
+
+- a SIRIUS `.ms` file with one compound per consensus feature (parent mass,
+  charge, retention time, merged MS1 isotope pattern and the MS/MS peaks), and
+- an MGF file with one MS/MS spectrum per consensus feature for MS2Query.
+
+The isotope pattern is taken from the metadata written by *metaboigniter C13
+detection* (measured pattern if available, calculated pattern otherwise). MS1
+spectra are extracted from the mzML files relative to the retention time of the
+mapped MS2 spectrum.
+
+`generate_ms_params.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
+
+## Inputs
+
+- **Annotated consensus map**: ConsensusXML with mapped MS/MS identifications
+  (`spectrum_index`, `id_file_index`, `id_file`) and isotope pattern metadata.
+- **MS/MS (mzML) files**: the same files, in the same order, that were used to
+  annotate the consensus map. Their MS1 and MS2 spectra are read directly from
+  disk.
+
+## Outputs
+
+- **SIRIUS .ms**: one `>compound` block per consensus feature. Features with
+  charge states outside -1/0/1 are skipped, as are features without mapped MS/MS
+  spectra.
+- **MGF for MS2Query**: one `BEGIN IONS` block per mapped MS/MS spectrum. The
+  feature unique ID is stored as `FEATURE_ID=e_<id>`.
+- **per-file spectrum indices**: one CSV per input mzML file listing the spectrum
+  indices that were used. The pipeline only needs them for the optional
+  "unmapped spectra" branch.
+
+## Notes
+
+Defaults follow the metaboigniter pipeline parameters: `ion_select` all,
+`ms1_data_from` MS2, `feature_selection` quality, `iterations` 3, `ppm_map` 10
+and normalized intensity on.
+
+The `intensity` feature selection fails with an `IndexError` when the most
+intense sub-feature of a consensus feature carries no isotope annotation: the
+script indexes the per-feature isotope metadata with the sub-feature map index.
+This is an upstream bug (still present in metaboigniter 2.1.0), so keep the
+default `quality` selection unless every sub-feature is annotated.
+    ]]></help>
+    <expand macro="citations"/>
+    <expand macro="creator"/>
+</tool>

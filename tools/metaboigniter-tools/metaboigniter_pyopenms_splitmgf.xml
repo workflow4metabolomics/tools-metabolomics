@@ -1,0 +1,170 @@
+<tool id="metaboigniter_pyopenms_splitmgf" name="metaboigniter split MGF or .ms file" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>into parts of equal size</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/split_mgf.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+mkdir -p out &&
+ln -s '$input' 'input.$file_type' &&
+python '$__tool_directory__/bin/split_mgf.py'
+    --mgf_file 'input.$file_type'
+    --file_type '$file_type'
+    --num_parts $num_parts
+    --output out/ &&
+ls out/
+    ]]></command>
+    <inputs>
+        <param name="input" type="data" format="mgf,txt" label="File to split" help="An MGF file with BEGIN IONS blocks or a SIRIUS .ms file with &gt;compound blocks (upload the latter as a text file)."/>
+        <param argument="--file_type" type="select" label="File type">
+            <option value="mgf" selected="true">MGF (BEGIN IONS blocks)</option>
+            <option value="ms">SIRIUS .ms (&gt;compound blocks)</option>
+        </param>
+        <param argument="--num_parts" type="integer" value="1" min="1" max="1000" label="Number of parts" help="1 keeps the input as a single part, which is the default of the pipeline."/>
+    </inputs>
+    <outputs>
+        <collection name="mgf_parts" type="list" label="${tool.name} on ${on_string}: MGF parts">
+            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.mgf" format="mgf" directory="out" visible="false" sort_by="numeric_designation"/>
+            <filter>str(file_type) == "mgf"</filter>
+        </collection>
+        <collection name="ms_parts" type="list" label="${tool.name} on ${on_string}: SIRIUS parts">
+            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.ms" format="txt" directory="out" visible="false" sort_by="numeric_designation"/>
+            <filter>str(file_type) == "ms"</filter>
+        </collection>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="input" value="search_params.mgf" ftype="mgf"/>
+            <param name="file_type" value="mgf"/>
+            <param name="num_parts" value="2"/>
+            <output_collection name="mgf_parts" type="list" count="2">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="2">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="input" value="search_params.ms" ftype="txt"/>
+            <param name="file_type" value="ms"/>
+            <param name="num_parts" value="2"/>
+            <output_collection name="ms_parts" type="list" count="2">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="&gt;compound"/>
+                    </assert_contents>
+                </element>
+                <element name="2">
+                    <assert_contents>
+                        <has_text text="&gt;compound"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="input" value="many_spectra.mgf" ftype="mgf"/>
+            <param name="file_type" value="mgf"/>
+            <param name="num_parts" value="12"/>
+            <output_collection name="mgf_parts" type="list" count="12">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="2">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="3">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="4">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="5">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="6">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="7">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="8">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="9">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="10">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="11">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="12">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+    </tests>
+    <help format="markdown"><![CDATA[
+Splits an MGF file or a SIRIUS `.ms` file into roughly equal parts so that the
+structure identification can run in parallel.
+
+The parts are named `input_part1.<ext>`, `input_part2.<ext>`, and so on, and are
+returned as a list collection whose element identifiers are the part numbers
+(`1`, `2`, ...), in numeric order. MGF parts are returned in the *MGF parts* collection, SIRIUS
+`.ms` parts in the *SIRIUS parts* collection, typed as `txt` because Galaxy has
+no datatype for the `.ms` format.
+
+`split_mgf.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
+
+## Inputs
+
+- **File to split**: MGF or text file (the SIRIUS `.ms` file has no dedicated
+  Galaxy datatype and is therefore uploaded as text).
+- **File type**: which block delimiter to use, `BEGIN IONS` for MGF and
+  `>compound` for the SIRIUS `.ms` format.
+- **Number of parts**: requested number of parts; capped at the number of spectra
+  in the file.
+
+## Outputs
+
+A list collection with one file per part. The first block (the MGF header) is
+repeated in every part.
+    ]]></help>
+    <expand macro="citations"/>
+    <expand macro="creator"/>
+</tool>

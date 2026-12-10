@@ -1,0 +1,153 @@
+<tool id="metaboigniter_pyopenms_splitconsensus" name="metaboigniter split consensus map into parts" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>for parallel structure identification</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/split_consensus.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+mkdir -p out &&
+ln -s '$consensus' input.consensusXML &&
+python '$__tool_directory__/bin/split_consensus.py'
+    --consensus_file_path input.consensusXML
+    --output out/
+    --split_parts $split_parts &&
+ls out/
+    ]]></command>
+    <inputs>
+        <param name="consensus" type="data" format="consensusxml" label="Consensus map" help="The annotated consensus map (MS/MS mapped, adducts and isotope patterns assigned)."/>
+        <param argument="--split_parts" type="integer" value="20" min="1" max="1000" label="Number of parts" help="The consensus map is split into this many consensusXML files of roughly equal size. If the map has fewer features than parts, fewer files are written."/>
+    </inputs>
+    <outputs>
+        <collection name="parts" type="list" label="${tool.name} on ${on_string}: consensus map parts">
+            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.consensusXML" format="consensusxml" directory="out" visible="false" sort_by="numeric_designation"/>
+        </collection>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="consensus" value="three_maps.consensusXML" ftype="consensusxml"/>
+            <param name="split_parts" value="3"/>
+            <output_collection name="parts" type="list" count="3">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="2">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="3">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="consensus" value="three_maps.consensusXML" ftype="consensusxml"/>
+            <param name="split_parts" value="1"/>
+            <output_collection name="parts" type="list" count="1">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="consensus" value="many_features.consensusXML" ftype="consensusxml"/>
+            <param name="split_parts" value="12"/>
+            <output_collection name="parts" type="list" count="12">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="2">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="3">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="4">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="5">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="6">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="7">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="8">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="9">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="10">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="11">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="12">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
+    </tests>
+    <help format="markdown"><![CDATA[
+Splits a consensus map into several smaller consensusXML files so that the
+expensive structure identification steps (SIRIUS, MS2Query) can run in parallel
+and each in a smaller job.
+
+The files are named `input_part<N>.consensusXML` and returned as one list
+collection whose element identifiers are the part numbers (`1`, `2`, ...), in
+numeric order.
+
+`split_consensus.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
+
+## Inputs
+
+- **Consensus map**: ConsensusXML to split.
+- **Number of parts**: requested number of parts. The upstream script computes
+  `features // parts` features per part, so the actual number of files can be
+  smaller than requested (it never exceeds the number of features).
+
+## Outputs
+
+A list collection of consensusXML files, one per part.
+    ]]></help>
+    <expand macro="citations"/>
+    <expand macro="creator"/>
+</tool>

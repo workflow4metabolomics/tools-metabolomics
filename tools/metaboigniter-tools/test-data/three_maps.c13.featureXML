@@ -50,7 +50,7 @@
 			<overallquality>1.0</overallquality>
 			<charge>1</charge>
 			<PeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="181.0707" RT="100" >
-				<UserParam type="floatList" name="isotope_calcdist_mz" value="[181.070693969726563, 182.074005126953125]"/>
+				<UserParam type="floatList" name="isotope_calcdist_mz" value="[181.070699999999988, 182.074000000000012]"/>
 				<UserParam type="floatList" name="isotope_calcdist_int" value="[1.0e04, 500.0]"/>
 				<UserParam type="stringList" name="masstrace_intensity" value="[]"/>
 				<UserParam type="stringList" name="masstrace_centroid_mz" value="[]"/>

@@ -92,8 +92,11 @@ python '$__tool_directory__/bin/extract_mapping.py'
         </test>
     </tests>
     <help format="markdown"><![CDATA[
-Maps MS/MS spectra onto the features of a consensus map with OpenMS' `IDMapper`
-and records, for every mapped spectrum, which input file it came from.
+Maps MS/MS spectra onto the features of a consensus map and records, for every
+mapped spectrum, which input file it came from. The script reproduces the
+spectra branch of OpenMS' `IDMapper` for consensus maps, but indexes the
+(sub-)features by m/z and reads the spectra without peak data, so it is much
+faster on large data and gives the same result.
 
 `extract_mapping.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
@@ -110,10 +113,9 @@ and records, for every mapped spectrum, which input file it came from.
 - **Mapping options**: retention time tolerance (seconds), m/z tolerance (ppm),
   and how identifications are attached to the consensus features.
 
-Defaults follow the parameters of the nf-core/metaboigniter pipeline
-(`rt_tolerance` 5 s, `mz_tolerance` 20 ppm, identifications attached to the
-sub-elements and measured from them). The script itself has no defaults for the
-tolerances and would fail without them.
+Defaults: `rt_tolerance` 5 s and `mz_tolerance` 20 ppm (script defaults, equal to
+the pipeline parameters); identifications are attached to the sub-elements and
+measured from them (pipeline parameters).
 
 ## Outputs
 

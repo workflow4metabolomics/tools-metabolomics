@@ -1,0 +1,175 @@
+<tool id="metaboigniter_pyopenms_gapfillconsensus" name="metaboigniter gap-fill consensus map" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>insert the accepted requantification fills</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/gapfill_consensus.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+#set $map_ids = [str($e.element_identifier) for $e in $sample_maps]
+#set $candidates_by_id = dict([(str($e.element_identifier), $e) for $e in $candidates])
+#set $fills_by_id = dict([(str($e.element_identifier), $e) for $e in $fills])
+#if sorted($map_ids) != sorted($candidates_by_id.keys()) or sorted($map_ids) != sorted($fills_by_id.keys())
+    #set $map_list = ', '.join(sorted($map_ids))
+    #set $candidates_list = ', '.join(sorted($candidates_by_id.keys()))
+    #set $fills_list = ', '.join(sorted($fills_by_id.keys()))
+    echo 'ERROR: the sample map, candidates and fills collections must have the same element identifiers.' >&2 &&
+    echo 'sample maps: $map_list; candidates: $candidates_list; fills: $fills_list' >&2 &&
+    exit 1
+#else
+## the sample identifier is the one the library builder wrote into the sample map
+#for $i, $e in enumerate($sample_maps)
+    sample_$i=\$(awk -F '\t' 'NR == 2 { print \$1; exit }' '$e') &&
+#end for
+python '$__tool_directory__/bin/gapfill_consensus.py'
+    --consensus '$consensus'
+    #for $i, $e in enumerate($sample_maps)
+        #set $element_id = str($e.element_identifier)
+        --sample-tables "\$sample_$i" '$e' '${candidates_by_id[$element_id]}' '${fills_by_id[$element_id]}'
+    #end for
+    --output-consensus '$gapfilled'
+    --mask '$mask'
+    --provenance '$provenance'
+    --summary '$summary'
+#end if
+    ]]></command>
+    <inputs>
+        <param name="consensus" type="data" format="consensusxml" label="Initial consensus map" help="The same consensus map that was given to metaboigniter build requantification library."/>
+        <param name="sample_maps" type="data_collection" collection_type="list" format="tabular" label="Sample maps" help="The 'sample map' outputs of metaboigniter build requantification library, one element per sample. Every sample (consensus column) must be present exactly once."/>
+        <param name="candidates" type="data_collection" collection_type="list" format="tabular" label="Candidate tables" help="The 'candidates' outputs of metaboigniter requantification QC, with the same element identifiers as the sample maps."/>
+        <param name="fills" type="data_collection" collection_type="list" format="tabular" label="Fill tables" help="The 'fills' outputs of metaboigniter requantification QC, with the same element identifiers as the sample maps."/>
+    </inputs>
+    <outputs>
+        <data name="gapfilled" format="consensusxml" label="${tool.name} on ${on_string}: gap-filled consensus map"/>
+        <data name="mask" format="tabular" label="${tool.name} on ${on_string}: requantification mask"/>
+        <data name="provenance" format="tabular" label="${tool.name} on ${on_string}: requantification provenance"/>
+        <data name="summary" format="tabular" label="${tool.name} on ${on_string}: requantification summary"/>
+    </outputs>
+    <tests>
+        <!-- S1 and S2 have no targets (header-only candidates/fills); S3 has one accepted fill and one target without candidate -->
+        <test expect_num_outputs="4">
+            <param name="consensus" value="requant_linked.consensusXML" ftype="consensusxml"/>
+            <param name="sample_maps">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.sample_map.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.sample_map.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.sample_map.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="candidates">
+                <collection type="list">
+                    <element name="S3" value="requant_S3.candidates.tsv" ftype="tabular"/>
+                    <element name="S1" value="requant_S1.candidates.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.candidates.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="fills">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.fills.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.fills.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.fills.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <!-- only the completion time of the gap-filling step differs -->
+            <output name="gapfilled" file="requant_gapfilled.consensusXML" ftype="consensusxml" compare="diff" lines_diff="2"/>
+            <output name="mask" file="requant_mask.tsv" ftype="tabular"/>
+            <output name="provenance" file="requant_provenance.tsv" ftype="tabular"/>
+            <output name="summary" file="requant_summary.tsv" ftype="tabular"/>
+        </test>
+        <!-- the element identifiers of the three collections differ -->
+        <test expect_failure="true">
+            <param name="consensus" value="requant_linked.consensusXML" ftype="consensusxml"/>
+            <param name="sample_maps">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.sample_map.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.sample_map.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.sample_map.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="candidates">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.candidates.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.candidates.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.candidates.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="fills">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.fills.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.fills.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <assert_stderr>
+                <has_text text="must have the same element identifiers"/>
+            </assert_stderr>
+        </test>
+        <!-- a sample (consensus column) is missing -->
+        <test expect_failure="true">
+            <param name="consensus" value="requant_linked.consensusXML" ftype="consensusxml"/>
+            <param name="sample_maps">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.sample_map.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.sample_map.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="candidates">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.candidates.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.candidates.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="fills">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.fills.tsv" ftype="tabular"/>
+                    <element name="S3" value="requant_S3.fills.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <assert_stderr>
+                <has_text text="differ from the consensus columns"/>
+            </assert_stderr>
+        </test>
+    </tests>
+    <help format="markdown"><![CDATA[
+Last step of the nf-core/metaboigniter requantification: inserts the accepted
+fills of all samples into the initial consensus map. The map is never relinked:
+each accepted fill becomes one feature handle in exactly the consensus row that
+requested it, and nothing else changes (original detections, consensus IDs,
+positions, intensities and annotations stay as they are; the tool checks this).
+
+`gapfill_consensus.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
+
+## Inputs
+
+- **Initial consensus map**: the consensus map that the libraries were built from.
+- **Sample maps**: the *sample map* outputs of *metaboigniter build
+  requantification library*.
+- **Candidate tables** and **Fill tables**: the outputs of *metaboigniter
+  requantification QC*.
+
+The three collections are matched by element identifier (their order does not
+matter) and must contain every sample of the consensus map exactly once, also the
+samples without targets (their candidate and fill tables contain only the
+header). The sample identifier passed to the script is the one stored in the
+sample map. The tool fails if the identifiers of the collections differ, if a
+consensus column has no sample, or if a table does not belong to its sample.
+
+## Outputs
+
+- **gap-filled consensus map**: ConsensusXML with the fills added. Export it
+  with *metaboigniter export quantification table* to get the gap-filled matrix
+  (`output_quantification_Linked_data_gapfilled.tsv` in the pipeline).
+- **requantification mask**: one row per consensus feature and one column per
+  sample with `observed`, `requantified`, `missing_no_candidate`,
+  `missing_failed_qc` or `missing_existing_signal_overlap` (the origin of every
+  value of the gap-filled matrix).
+- **requantification provenance**: one row per requested sample and target with
+  the QC result.
+- **requantification summary**: per-sample counts of targets, accepted,
+  rejected (per reason) and missing values, plus a total row.
+    ]]></help>
+    <expand macro="citations"/>
+    <expand macro="creator_requant"/>
+</tool>

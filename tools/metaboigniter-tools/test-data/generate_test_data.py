@@ -3,14 +3,23 @@
 
 The fixtures are tiny (a handful of spectra and features) so that the whole
 suite can be tested in seconds without downloading data. Run with an
-environment that has pyopenms 2.9.1:
+environment that has pyopenms:
 
     python generate_test_data.py <output dir>
 
 Only the files that are *inputs* of the tests are written here; the expected
-output files were created by running the tools on them.
+output files were created by running the tools on them. The fixtures of the
+2.0.1 tools were written with pyopenms 2.9.1 and are still valid inputs.
+
+    python generate_test_data.py --requant <output dir>
+
+writes three synthetic centroided MS1 runs S1-S3.mzML for the requantification
+tools instead. They are not part of the test data; generate_requant_test_data.sh
+runs the nf-core/metaboigniter 2.1.0 requantification chain (OpenMS 3.6) on them
+and writes the requant_* fixtures.
 """
 
+import math
 import os
 import sys
 
@@ -160,7 +169,60 @@ def write_text(path, text):
         handle.write(text)
 
 
+ISOTOPE_SPACING = 1.003355
+# (m/z of the monoisotopic [M+H]+, apex RT in s, apex intensity per sample)
+REQUANT_COMPOUNDS = [
+    (200.1000, 50.0, {"S1": 1.0e5, "S2": 1.2e5, "S3": 0.9e5}),
+    (300.1500, 90.0, {"S1": 2.0e5, "S2": 1.8e5, "S3": 2.2e5}),
+    # below the FeatureFinderMetabo noise threshold (10) in S3: requantified
+    (400.2000, 130.0, {"S1": 3.0e5, "S2": 2.5e5, "S3": 9.0}),
+    # absent in S3: no candidate
+    (500.2500, 170.0, {"S1": 1.5e5, "S2": 1.4e5}),
+]
+
+
+def make_requant_run(sample, path, sigma_s=3.0, rt_step_s=0.5):
+    """Gaussian elution profiles (with one isotope trace) on random background."""
+    # fixed seed per sample: the fixtures are reproducible
+    rng = np.random.default_rng({"S1": 1, "S2": 2, "S3": 3}[sample])
+    experiment = py.MSExperiment()
+    for scan, rt in enumerate(np.arange(0.0, 200.0 + 1e-9, rt_step_s), start=1):
+        mz_values, intensities = [], []
+        for mono_mz, apex_rt, apex in REQUANT_COMPOUNDS:
+            height = apex.get(sample, 0.0) * math.exp(
+                -((rt - apex_rt) ** 2) / (2 * sigma_s**2)
+            )
+            if height < 0.5:
+                continue
+            for k, ratio in enumerate((1.0, 0.2)):
+                mz_values.append(mono_mz + k * ISOTOPE_SPACING)
+                intensities.append(height * ratio)
+        # without background OpenMS' noise estimation finds a single mass trace
+        mz_values.extend(rng.uniform(150.0, 600.0, 40).tolist())
+        intensities.extend(rng.uniform(20.0, 200.0, 40).tolist())
+        spectrum = py.MSSpectrum()
+        spectrum.setMSLevel(1)
+        spectrum.setRT(float(rt))
+        spectrum.setType(py.SpectrumSettings.SpectrumType.CENTROID)
+        spectrum.setNativeID(f"controllerType=0 controllerNumber=1 scan={scan}")
+        order = np.argsort(mz_values)
+        spectrum.set_peaks(
+            (
+                np.asarray(mz_values, dtype=np.float64)[order],
+                np.asarray(intensities, dtype=np.float32)[order],
+            )
+        )
+        experiment.addSpectrum(spectrum)
+    py.MzMLFile().store(path, experiment)
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--requant":
+        out = sys.argv[2] if len(sys.argv) > 2 else "."
+        os.makedirs(out, exist_ok=True)
+        for sample in ("S1", "S2", "S3"):
+            make_requant_run(sample, os.path.join(out, f"{sample}.mzML"))
+        return
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
 
@@ -182,9 +244,6 @@ def main():
         ],
         annotate_isotopes=True,
     )
-    make_consensus(
-        path("single_map.consensusXML"), 1, [(181.0707, 100.0, [9000.0])]
-    )
 
     # feature maps with unique ids that match the consensus feature handles
     make_featuremap(
@@ -194,17 +253,6 @@ def main():
             (101, 150.0, 200.0, 4000.0),
             (102, 181.0707, 100.0, 7000.0),
         ],
-    )
-    make_featuremap(
-        path("requant_map1.featureXML"),
-        [(100, 100.0, 100.0, 1100.0), (999, 300.0, 300.0, 50.0)],
-    )
-    make_featuremap(
-        path("requant_map2.featureXML"),
-        [(101, 150.0, 200.0, 4100.0), (102, 181.0707, 100.0, 7100.0)],
-    )
-    make_featuremap(
-        path("single_map.featureXML"), [(200, 181.0707, 100.0, 9000.0)]
     )
 
     write_text(

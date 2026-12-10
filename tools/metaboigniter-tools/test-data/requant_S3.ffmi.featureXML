@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<featureMap version="1.9" id="fm_12674216639647696249" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/FeatureXML_1_9.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<UserParam type="stringList" name="spectra_data" value="[S3.mzML]"/>
+	<dataProcessing completion_time="2026-12-10T12:23:18">
+		<software name="FeatureFinderMetaboIdent" version="3.6.0" />
+		<processingAction name="Quantitation" />
+		<UserParam type="string" name="parameter: in" value="S3.mzML"/>
+		<UserParam type="string" name="parameter: id" value="S3.library.tsv"/>
+		<UserParam type="string" name="parameter: out" value="S3.ffmi.featureXML"/>
+		<UserParam type="string" name="parameter: lib_out" value=""/>
+		<UserParam type="string" name="parameter: chrom_out" value=""/>
+		<UserParam type="string" name="parameter: trafo_out" value=""/>
+		<UserParam type="string" name="parameter: force" value="false"/>
+		<UserParam type="string" name="parameter: candidates_out" value=""/>
+		<UserParam type="int" name="parameter: debug" value="0"/>
+		<UserParam type="string" name="parameter: log" value=""/>
+		<UserParam type="int" name="parameter: threads" value="1"/>
+		<UserParam type="string" name="parameter: no_progress" value="true"/>
+		<UserParam type="string" name="parameter: test" value="false"/>
+		<UserParam type="float" name="parameter: extract:mz_window" value="10.0"/>
+		<UserParam type="float" name="parameter: extract:rt_window" value="0.0"/>
+		<UserParam type="float" name="parameter: extract:im_window" value="0.0"/>
+		<UserParam type="int" name="parameter: extract:n_isotopes" value="2"/>
+		<UserParam type="float" name="parameter: extract:isotope_pmin" value="0.0"/>
+		<UserParam type="float" name="parameter: detect:peak_width" value="60.0"/>
+		<UserParam type="float" name="parameter: detect:min_peak_width" value="0.2"/>
+		<UserParam type="float" name="parameter: detect:signal_to_noise" value="0.8"/>
+		<UserParam type="string" name="parameter: model:type" value="symmetric"/>
+		<UserParam type="float" name="parameter: model:add_zeros" value="0.2"/>
+		<UserParam type="string" name="parameter: model:unweighted_fit" value="false"/>
+		<UserParam type="string" name="parameter: model:no_imputation" value="true"/>
+		<UserParam type="string" name="parameter: model:each_trace" value="false"/>
+		<UserParam type="float" name="parameter: model:check:min_area" value="1.0"/>
+		<UserParam type="float" name="parameter: model:check:boundaries" value="0.5"/>
+		<UserParam type="float" name="parameter: model:check:width" value="10.0"/>
+		<UserParam type="float" name="parameter: model:check:asymmetry" value="10.0"/>
+		<UserParam type="int" name="parameter: EMGScoring:max_iteration" value="100"/>
+		<UserParam type="string" name="parameter: EMGScoring:init_mom" value="false"/>
+		<UserParam type="string" name="parameter: faims:merge_features" value="true"/>
+	</dataProcessing>
+	<IdentificationRun id="PI_0" date="0000-00-00T00:00:00" search_engine="" search_engine_version="">
+		<SearchParameters db="" db_version="" taxonomy="" mass_type="monoisotopic" charges="" enzyme="unknown_enzyme" missed_cleavages="0" precursor_peak_tolerance="0" precursor_peak_tolerance_ppm="false" peak_mass_tolerance="0" peak_mass_tolerance_ppm="false" >
+		</SearchParameters>
+		<ProteinIdentification score_type="" higher_score_better="true" significance_threshold="0">
+		</ProteinIdentification>
+	</IdentificationRun>
+	<UnassignedPeptideIdentification identification_run_ref="PI_0" score_type="" higher_score_better="true" significance_threshold="0" MZ="500.25000000015" RT="170" >
+		<UserParam type="string" name="label" value="requant_2_6599559945876552964"/>
+		<UserParam type="string" name="PeptideRef" value="requant_2_6599559945876552964_m499.242737_z1_rt170.0"/>
+	</UnassignedPeptideIdentification>
+	<featureList count="1">
+		<feature id="f_1201144686848147955">
+			<position dim="0">130.0</position>
+			<position dim="1">400.199999985374689</position>
+			<intensity>67.678436</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>2.330582</overallquality>
+			<charge>1</charge>
+			<convexhull nr="0">
+				<pt x="116.5" y="400.197998985374738" />
+				<pt x="143.5" y="400.197998985374738" />
+				<pt x="143.5" y="400.202000985374639" />
+				<pt x="116.5" y="400.202000985374639" />
+			</convexhull>
+			<subordinate>
+				<feature id="f_1201144686848147955_8882120207022181196">
+					<position dim="0">130.0</position>
+					<position dim="1">400.199999985374689</position>
+					<intensity>133.254028</intensity>
+					<quality dim="0">0.0</quality>
+					<quality dim="1">0.0</quality>
+					<overallquality>0.0</overallquality>
+					<charge>0</charge>
+					<convexhull nr="0">
+						<pt x="116.5" y="0.0" />
+						<pt x="117.0" y="0.0" />
+						<pt x="117.5" y="0.0" />
+						<pt x="118.0" y="0.0" />
+						<pt x="118.5" y="0.0" />
+						<pt x="119.0" y="0.0" />
+						<pt x="119.5" y="0.0" />
+						<pt x="120.0" y="0.0" />
+						<pt x="120.5" y="0.0" />
+						<pt x="121.0" y="0.0" />
+						<pt x="121.5" y="0.0" />
+						<pt x="122.0" y="0.0" />
+						<pt x="122.5" y="0.0" />
+						<pt x="123.0" y="0.5915567278862" />
+						<pt x="123.5" y="0.860710024833679" />
+						<pt x="124.0" y="1.218017578125" />
+						<pt x="124.5" y="1.67643415927887" />
+						<pt x="125.0" y="2.244169950485229" />
+						<pt x="125.5" y="2.921872138977051" />
+						<pt x="126.0" y="3.700010538101196" />
+						<pt x="126.5" y="4.557020664215088" />
+						<pt x="127.0" y="5.458775997161865" />
+						<pt x="127.5" y="6.359834671020508" />
+						<pt x="128.0" y="7.206636428833008" />
+						<pt x="128.5" y="7.942471981048584" />
+						<pt x="129.0" y="8.513635635375977" />
+						<pt x="129.5" y="8.875864028930664" />
+						<pt x="130.0" y="9.0" />
+						<pt x="130.5" y="8.875864028930664" />
+						<pt x="131.0" y="8.513635635375977" />
+						<pt x="131.5" y="7.942471981048584" />
+						<pt x="132.0" y="7.206636428833008" />
+						<pt x="132.5" y="6.359834671020508" />
+						<pt x="133.0" y="5.458775997161865" />
+						<pt x="133.5" y="4.557020664215088" />
+						<pt x="134.0" y="3.700010538101196" />
+						<pt x="134.5" y="2.921872138977051" />
+						<pt x="135.0" y="2.244169950485229" />
+						<pt x="135.5" y="1.67643415927887" />
+						<pt x="136.0" y="1.218017578125" />
+						<pt x="136.5" y="0.860710024833679" />
+						<pt x="137.0" y="0.5915567278862" />
+						<pt x="137.5" y="0.0" />
+						<pt x="138.0" y="0.0" />
+						<pt x="138.5" y="0.0" />
+						<pt x="139.0" y="0.0" />
+						<pt x="139.5" y="0.0" />
+						<pt x="140.0" y="0.0" />
+						<pt x="140.5" y="0.0" />
+						<pt x="141.0" y="0.0" />
+						<pt x="141.5" y="0.0" />
+						<pt x="142.0" y="0.0" />
+						<pt x="142.5" y="0.0" />
+						<pt x="143.0" y="0.0" />
+						<pt x="143.5" y="0.0" />
+					</convexhull>
+					<UserParam type="float" name="MZ" value="400.199999985374689"/>
+					<UserParam type="float" name="peak_apex_position" value="130.0"/>
+					<UserParam type="string" name="native_id" value="requant_2_6419113144523700297_m399.192719_z1_rt130.0_i0"/>
+					<UserParam type="float" name="peak_apex_int" value="9.0"/>
+					<UserParam type="float" name="total_xic" value="133.254021048545837"/>
+					<UserParam type="float" name="width_at_50" value="8.0"/>
+					<UserParam type="float" name="logSN" value="2.19722457733622"/>
+					<UserParam type="float" name="isotope_probability" value="1.0"/>
+				</feature>
+			</subordinate>
+			<UserParam type="string" name="label" value="requant_2_6419113144523700297"/>
+			<UserParam type="string" name="adduct" value="M+H;1+"/>
+			<UserParam type="float" name="expected_rt" value="130.0"/>
+			<UserParam type="float" name="total_xic" value="133.254021048545837"/>
+			<UserParam type="string" name="PeptideRef" value="requant_2_6419113144523700297_m399.192719_z1_rt130.0"/>
+			<UserParam type="float" name="leftWidth" value="116.5"/>
+			<UserParam type="float" name="rightWidth" value="143.5"/>
+			<UserParam type="float" name="peak_apices_sum" value="9.0"/>
+			<UserParam type="floatList" name="masserror_ppm" value="[3.654497771776771e-05]"/>
+			<UserParam type="float" name="var_xcorr_coelution" value="0.0"/>
+			<UserParam type="float" name="var_xcorr_coelution_weighted" value="0.0"/>
+			<UserParam type="float" name="var_xcorr_shape" value="1.0"/>
+			<UserParam type="float" name="var_xcorr_shape_weighted" value="1.0"/>
+			<UserParam type="float" name="var_library_corr" value="-1.0"/>
+			<UserParam type="float" name="var_library_rmsd" value="0.0"/>
+			<UserParam type="float" name="var_library_sangle" value="0.0"/>
+			<UserParam type="float" name="var_library_rootmeansquare" value="0.0"/>
+			<UserParam type="float" name="var_library_manhattan" value="0.0"/>
+			<UserParam type="float" name="var_library_dotprod" value="1.0"/>
+			<UserParam type="float" name="var_intensity_score" value="1.000000054570711"/>
+			<UserParam type="float" name="nr_peaks" value="1.0"/>
+			<UserParam type="float" name="sn_ratio" value="9.0"/>
+			<UserParam type="float" name="var_log_sn_score" value="2.19722457733622"/>
+			<UserParam type="float" name="xx_lda_prelim_score" value="6.975340984598973"/>
+			<UserParam type="float" name="var_massdev_score" value="3.654497771776771e-05"/>
+			<UserParam type="float" name="var_massdev_score_weighted" value="3.654497771776771e-05"/>
+			<UserParam type="float" name="main_var_xx_swath_prelim_score" value="2.330581896591567"/>
+			<UserParam type="float" name="PrecursorMZ" value="400.199999985374689"/>
+			<UserParam type="float" name="ms1_area_intensity" value="0.0"/>
+			<UserParam type="float" name="ms1_apex_intensity" value="0.0"/>
+			<UserParam type="float" name="xx_swath_prelim_score" value="0.0"/>
+			<UserParam type="string" name="sum_formula" value=" "/>
+			<UserParam type="int" name="num_of_masstraces" value="1"/>
+			<UserParam type="float" name="rt_deviation" value="0.0"/>
+			<UserParam type="float" name="model_height" value="9.000011325328384"/>
+			<UserParam type="float" name="model_FWHM" value="7.064396856074033"/>
+			<UserParam type="float" name="model_center" value="130.0"/>
+			<UserParam type="float" name="model_lower" value="122.500067036892375"/>
+			<UserParam type="float" name="model_upper" value="137.499932963107625"/>
+			<UserParam type="float" name="model_Gauss_sigma" value="2.999973185243047"/>
+			<UserParam type="float" name="model_width" value="2.999973185243047"/>
+			<UserParam type="float" name="model_error" value="1.638125265070942e-05"/>
+			<UserParam type="float" name="model_area" value="67.678436232809162"/>
+			<UserParam type="string" name="model_status" value="0 (valid)"/>
+			<UserParam type="float" name="raw_intensity" value="133.2540283203125"/>
+		</feature>
+	</featureList>
+</featureMap>

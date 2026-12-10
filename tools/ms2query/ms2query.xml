@@ -1,9 +1,5 @@
 <tool id="ms2query" name="MS2Query" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
     <description>analogue and exact-match search of MS/MS spectra against a mass spectral library</description>
-    <creator>
-        <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
-        <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
-    </creator>
     <macros>
         <import>macros.xml</import>
     </macros>
@@ -50,8 +46,10 @@
             <param name="filter_ionmode" type="boolean" checked="false" label="Discard query spectra whose ion mode differs from the library"
                    help="Compare the IONMODE metadata of each query spectrum with the polarity of the selected library and skip spectra that do not match."/>
             <param name="additional_metadata" type="text" value="retention_time feature_id" label="Additional metadata columns"
-                   help="Space- or comma-separated spectrum metadata keys that are copied into the output (e.g. 'retention_time feature_id'). Keys missing from a spectrum give empty columns."/>
-            <param name="score_columns" type="select" multiple="true" optional="true" display="checkboxes" label="Additional score columns">
+                   help="Space- or comma-separated spectrum metadata keys that are copied into the output (e.g. 'retention_time feature_id'). Keys missing from a spectrum give empty columns.">
+                <validator type="regex" message="Space- or comma-separated metadata keys, containing only letters, digits and _ . : - (e.g. 'retention_time feature_id')">^[A-Za-z0-9_.,: -]*$</validator>
+            </param>
+            <param name="score_columns" type="select" multiple="true" optional="true" label="Additional score columns">
                 <option value="s2v_score">Spec2Vec similarity</option>
                 <option value="ms2ds_score">MS2Deepscore similarity</option>
                 <option value="average_ms2deepscore_multiple_library_structures">Average MS2Deepscore over similar library structures</option>
@@ -76,6 +74,8 @@
                     <has_text text="inchikey"/>
                     <has_text text="retention_time"/>
                     <has_text text="feature_id"/>
+                    <has_text text="1234.5"/>
+                    <has_text text="MQ_1"/>
                     <has_n_lines n="4"/>
                 </assert_contents>
             </output>
@@ -92,6 +92,20 @@
                     <has_text text="s2v_score"/>
                     <has_text text="ms2ds_score"/>
                     <has_n_lines n="10"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="spectra" value="query.mgf" ftype="mgf"/>
+            <param name="library" value="10.5281_zenodo.7947603"/>
+            <section name="advanced">
+                <param name="min_metascore" value="0.99"/>
+            </section>
+            <output name="output">
+                <assert_contents>
+                    <has_text text="ms2query_model_prediction"/>
+                    <has_text text="precursor_mz_difference"/>
+                    <has_n_lines n="1"/>
                 </assert_contents>
             </output>
         </test>
@@ -154,4 +168,8 @@ minutes); lower the preselection cutoff to trade sensitivity for speed.
 spectra-based analogue search*. Nat Commun 14, 1752 (2023).
     ]]></help>
     <expand macro="citations"/>
+    <creator>
+        <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
+        <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
+    </creator>
 </tool>

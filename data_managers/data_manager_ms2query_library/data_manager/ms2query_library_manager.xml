@@ -43,7 +43,7 @@
                     <has_text text="&quot;name&quot;: &quot;GNPS 15-12-2021 (positive mode)&quot;"/>
                     <has_text text="&quot;path&quot;: &quot;10.5281_zenodo.7947603&quot;"/>
                     <has_text text="&quot;polarity&quot;: &quot;positive&quot;"/>
-                    <has_text text="&quot;ms2query_version&quot;: &quot;1.2.3&quot;"/>
+                    <has_text text="&quot;ms2query_version&quot;: &quot;@TOOL_VERSION@&quot;"/>
                     <has_text text="&quot;doi&quot;: &quot;10.5281/zenodo.7947603&quot;"/>
                 </assert_contents>
             </output>
@@ -55,7 +55,9 @@
                 <assert_contents>
                     <has_text text="&quot;value&quot;: &quot;10.5281_zenodo.7944658&quot;"/>
                     <has_text text="&quot;name&quot;: &quot;GNPS 15-12-2021 (negative mode)&quot;"/>
+                    <has_text text="&quot;path&quot;: &quot;10.5281_zenodo.7944658&quot;"/>
                     <has_text text="&quot;polarity&quot;: &quot;negative&quot;"/>
+                    <has_text text="&quot;ms2query_version&quot;: &quot;@TOOL_VERSION@&quot;"/>
                     <has_text text="&quot;doi&quot;: &quot;10.5281/zenodo.7944658&quot;"/>
                 </assert_contents>
             </output>

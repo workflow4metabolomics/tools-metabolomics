@@ -28,7 +28,7 @@ def parse_args(argv=None):
     parser.add_argument("--results", default="results",
                         help="results directory")
     parser.add_argument("--output", required=True,
-                        help="path of the output CSV")
+                        help="path of the output table (tab separated)")
     parser.add_argument("--nr-analogs", type=int, default=1,
                         help="number of analogues to store per query spectrum")
     parser.add_argument("--min-metascore", type=float, default=0.0,
@@ -118,7 +118,12 @@ def main(argv=None):
 
     settings = SettingsRunMS2Query(
         nr_of_top_analogs_to_save=args.nr_analogs,
-        minimal_ms2query_metascore=args.min_metascore,
+        # The score cutoff is applied below, on the result file. ms2query 1.2.x
+        # cannot handle the case that no candidate passes it:
+        # ResultsTable.export_to_dataframe returns None, which
+        # analog_search_store_in_csv then passes to .to_csv() (AttributeError).
+        # "No match" is a valid result, so the job must not fail on it.
+        minimal_ms2query_metascore=0.0,
         additional_metadata_columns=split_list(args.additional_metadata),
         additional_ms2query_score_columns=split_list(args.score_columns),
         preselection_cut_off=args.preselection,
@@ -141,19 +146,32 @@ def main(argv=None):
 
     produced = sorted(glob.glob(os.path.join(results_folder, "*.csv")))
     if not produced:
-        sys.exit("MS2Query did not produce any result file for %s"
-                 % spectra_path)
+        sys.exit("MS2Query did not produce any result file for %s. This "
+                 "means that MS2Query itself failed, not that no query "
+                 "spectrum had a match (that case yields a file with only "
+                 "the header)." % spectra_path)
 
     # MS2Query always writes comma separated results; convert to a tab
-    # separated table for Galaxy without re-formatting the values
+    # separated table for Galaxy without re-formatting the values, and keep
+    # only the matches that pass the score cutoff.
     with open(produced[0], newline="", encoding="utf-8") as infile, \
             open(args.output, "w", newline="", encoding="utf-8") as outfile:
+        reader = csv.reader(infile)
+        header = next(reader)
         writer = csv.writer(outfile, delimiter="\t", lineterminator="\n")
-        for row in csv.reader(infile):
-            writer.writerow(row)
-    with open(args.output) as handle:
-        number_of_rows = sum(1 for _ in handle) - 1
-    print("Written %s (%d matches)" % (args.output, max(number_of_rows, 0)))
+        writer.writerow(header)
+        score_column = header.index("ms2query_model_prediction")
+        number_of_rows = 0
+        for row in reader:
+            # the same (strict) comparison ms2query uses internally
+            if row and float(row[score_column]) > args.min_metascore:
+                writer.writerow(row)
+                number_of_rows += 1
+    if number_of_rows == 0:
+        print("No match passed the minimum MS2Query score of %s; the output "
+              "contains only the header" % args.min_metascore,
+              file=sys.stderr)
+    print("Written %s (%d matches)" % (args.output, number_of_rows))
 
 
 if __name__ == "__main__":

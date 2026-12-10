@@ -15,8 +15,8 @@
 ##     --sample_metadata   sampleMetadata.tsv \
 ##     --output            result.mztab \
 ##     [--mztab_id xcms-export] [--xcms_version 4.4.0] \
-##     [--factor_col class] [--polarity positive] \
-##     [--ms_run_col "Raw file"] [--validate FALSE]
+##     [--factor_mode auto|column|none] [--factor_col <column>] \
+##     [--polarity positive] [--ms_run_col "Raw file"] [--validate FALSE]
 
 suppressPackageStartupMessages({
     library(SummarizedExperiment)
@@ -34,7 +34,13 @@ parse_args <- function(argv, defaults = list()) {
             stop("Arguments must come as --key value pairs.")
         keys <- sub("^--", "", argv[seq(1, length(argv), by = 2)])
         vals <- argv[seq(2, length(argv), by = 2)]
-        out[keys] <- vals
+        seen <- list()
+        for (i in seq_along(keys)) {
+            seen[[keys[i]]] <-
+                if (is.null(seen[[keys[i]]])) vals[i]
+                else paste(seen[[keys[i]]], vals[i], sep = ",")
+        }
+        out[names(seen)] <- seen
     }
     out
 }
@@ -50,6 +56,35 @@ fmt_plain <- function(x) {
     }, character(1), USE.NAMES = FALSE)
 }
 
+## Vectorized resolver for the 1d plan (--factor_mode auto|column|none)
+resolve_factor_cols <- function(sm, mode, requested = character()) {
+    if (mode == "none")
+        return(character())
+    if (mode == "column") {
+        if (!length(requested))
+            stop("No factor column selected.")
+        resolved <- vapply(requested, function(r) {
+            if (grepl("^[0-9]+$", r))                 # data_column passes indices
+                r <- colnames(sm)[as.integer(r)]
+            if (!r %in% colnames(sm))
+                stop("sampleMetadata has no column '", r, "'.")
+            r
+        }, character(1), USE.NAMES = FALSE)
+        if ("sample_name" %in% resolved)
+            stop("The sample identifier column cannot be a study variable group.")
+        for (col in resolved)
+            if (length(unique(na.omit(sm[[col]]))) < 2L)
+                stop("Column '", col, "' has a single level; ",
+                     "it cannot define study variables.")
+        return(resolved)
+    }
+    if ("class" %in% colnames(sm))                      # auto
+        return("class")
+    other <- setdiff(colnames(sm), "sample_name")
+    if (length(other)) return(other[1])
+    character()
+}
+
 read_w4m_table <- function(path) {
     read.delim(path, check.names = FALSE, quote = "", stringsAsFactors = FALSE)
 }
@@ -59,13 +94,16 @@ read_w4m_table <- function(path) {
 ## ---------------------------------------------------------------------------
 
 args <- parse_args(commandArgs(trailingOnly = TRUE), defaults = list(
-    mztab_id = "xcms-export", xcms_version = "", factor_col = "class",
-    polarity = "positive", ms_run_col = "", validate = "FALSE"))
+    mztab_id = "xcms-export", xcms_version = "", factor_mode = "auto",
+    factor_col = "", polarity = "positive", ms_run_col = "",
+    validate = "FALSE"))
 
 required <- c("variable_metadata", "data_matrix", "sample_metadata", "output")
 miss <- setdiff(required, names(args))
 if (length(miss))
     stop("Missing required arguments: ", paste0("--", miss, collapse = ", "))
+if (!args$factor_mode %in% c("auto", "column", "none"))
+    stop("--factor_mode must be 'auto', 'column' or 'none'.")
 if (!args$polarity %in% c("positive", "negative"))
     stop("--polarity must be 'positive' or 'negative' ",
          "(mzTab-M expects one file per polarity).")
@@ -106,17 +144,13 @@ if (!all(num_ok))
     stop("dataMatrix: non-numeric abundance values in: ",
          paste(colnames(dm)[-1][!num_ok], collapse = ", "))
 
-## Study variable group: the requested factor column, or a fallback
-factor_col <- args$factor_col
-if (!factor_col %in% colnames(sm)) {
-    alternatives <- setdiff(colnames(sm), "sample_name")
-    factor_col <- if (length(alternatives)) alternatives[1] else ""
-    if (nzchar(args$factor_col))
-        message("sampleMetadata column '", args$factor_col,
-                "' not found; falling back to '",
-                if (nzchar(factor_col)) factor_col else "<none>", "'.")
-}
-groups_arg <- if (nzchar(factor_col)) factor_col else character()
+## Study variable groups (1d plan): --factor_mode auto|column|none;
+## --factor_col carries the data_column selection(s) in 'column' mode
+## (column index or name, several selections comma-joined by parse_args).
+factor_cols <- if (nzchar(args$factor_col)) {
+    strsplit(args$factor_col, ",", fixed = TRUE)[[1]]
+} else character()
+groups_arg <- resolve_factor_cols(sm, args$factor_mode, factor_cols)
 
 ## ---------------------------------------------------------------------------
 ## 3. Build the SummarizedExperiment
@@ -235,4 +269,6 @@ message("Wrote mzTab-M 2.1 (profile M+F): ", nrow(smf(mzt)),
 #   --data_matrix       test-data/faahKO-single-class.xset.group.retcor.group.fillPeaks.dataMatrix.NAless.tsv \
 #   --sample_metadata   test-data/sampleMetadata.tsv \
 #   --output            test-data/faahKO.mztab \
-#   --mztab_id faahKO-W4M --xcms_version 3.12.0 --factor_col class --validate TRUE
+#   --mztab_id faahKO-W4M --xcms_version 3.12.0 --factor_mode auto --validate TRUE
+# With an explicit factor column (data_column passes its index):
+#   Rscript converter.R ... --factor_mode column --factor_col 2

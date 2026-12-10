@@ -2,7 +2,7 @@
     <description>detect, annotate and align LC-MS features</description>
     <macros>
         <token name="@TOOL_VERSION@">5.5.261105</token>
-        <token name="@VERSION_SUFFIX@">8</token>
+        <token name="@VERSION_SUFFIX@">9</token>
         <token name="@NEGATIVE_RUN@">AlignResult-synthetic_batch_01_plate_02_well_A01_sample_03_replicate_04_timepoint_05_injection_06_centroid_dda_negative_ion_acquisition_series_07_quality_control_reference</token>
         <token name="@LONG_RUN_PREFIX@">plasma_cohort_07_plate_12_well_C08_pooled_quality_control_positive_ion_DDA_batch_03_sample_019_technical_replicate_02_injection_05_chromatography_method_01_instrument_QTOF_column_HILIC_extraction_protocol_04_processing_series_06</token>
         <xml name="ms_data_type" tokens="level">
@@ -23,63 +23,25 @@
         <xref type="bio.tools">ms_dial</xref>
     </xrefs>
     <requirements>
-        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@-r2</container>
+        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@-r3</container>
     </requirements>
+    <required_files>
+        <include path="stage_inputs.py"/>
+    </required_files>
     <version_command>/opt/msdial/MSDIALCUI --version</version_command>
     <command detect_errors="exit_code"><![CDATA[
-#import hashlib
-#import re
 mkdir input results &&
-name_max=\$(getconf NAME_MAX input) &&
-case "\$name_max" in undefined|-1) name_max=255 ;; esac &&
-## Leave room for MS-DIAL's timestamp and collision energy, and Galaxy's collection output name.
-worker_limit=\$((name_max - ${len('_YYYYMMDDHHMM_2147483647.dcl')})) &&
-#set $galaxy_limit = 255 - len('__new_primary_file_spectra|__')
-stem_limit=\$((worker_limit < $galaxy_limit ? worker_limit : $galaxy_limit)) &&
-if [ "\$stem_limit" -lt 2 ]; then echo "Filename limit of \$name_max bytes is too small for MS-DIAL" >&2; exit 1; fi &&
-hash_width=\$((stem_limit > 16 ? 16 : stem_limit - 1)) &&
-prefix_width=\$((stem_limit - hash_width - 1)) &&
-## Assign duplicate suffixes by full identifier and Galaxy dataset ID, then stage in input order.
-#set $keys = [(str(run.element_identifier), run.id) for run in $runs]
-#set $stems = [re.sub(r'(?i)\.mzml\Z', '', name) for name, _ in $keys]
-#set $stems = [re.sub(r'[^A-Za-z0-9._-]', '_', stem).lstrip('.') or 'sample' for stem in $stems]
-## The sample table refers to runs by these names, before duplicates get a suffix.
-#set $names = list($stems)
-#set $reserved = set(s.lower() for s in $stems)
-#set $taken = set()
-#for $i in sorted(range(len($stems)), key=keys.__getitem__)
-    #set $stem = $stems[$i]
-    #set $sample = $stem
-    #set $n = 1
-    #while $sample.lower() in $taken or ($n > 1 and $sample.lower() in $reserved) or re.fullmatch(r'(?i)alignresult-[0-9]+', $sample)
-        #set $n += 1
-        #set $sample = '%s_%d' % ($stem, $n)
-    #end while
-    #silent $taken.add($sample.lower())
-    #set $stems[$i] = $sample
-#end for
-#for $run, $name, $sample in zip($runs, $names, $stems)
-    ## Only shortened names contain '~', so they cannot collide with natural names.
-    #set $digest = hashlib.sha256($sample.encode('ascii')).hexdigest()
-    sample='$sample' &&
-    if [ ${len($sample)} -gt "\$stem_limit" ]; then
-        sample=\$(printf '%.*s~%.*s' "\$prefix_width" "\$sample" "\$hash_width" '$digest');
-    fi &&
-    ln -s -- '$run' "input/\${sample}.mzML" &&
-    #if $sample_table
-        printf '%s\t%s\n' '$name' "\$sample" >> runs.tsv &&
-    #end if
-#end for
-#if $library
-    ln -s -- '$library' library.msp &&
-#end if
-#set $msdial_input = 'input'
+## Link the runs into input/ under their sample labels and, with a sample table, write samples.csv.
+python3 '$__tool_directory__/stage_inputs.py' '$staging' &&
 #if $sample_table
-    ## MS-DIAL also ends a row at a carriage return, so turn each one into a line end before matching rows.
-    ## With a CSV, MS-DIAL takes each run's acquisition type from its row and ignores the method.
-    tr '\r' '\n' < '$sample_table' | awk -v acquisition='$acquisition_type' -f '$stage_sample_table' runs.tsv - > samples.csv &&
+    ## Show the table MS-DIAL reads in the job's standard output.
     cat samples.csv &&
     #set $msdial_input = 'samples.csv'
+#else
+    #set $msdial_input = 'input'
+#end if
+#if $library
+    ln -s -- '$library' library.msp &&
 #end if
 slots=\${GALAXY_SLOTS:-1} &&
 { cat '$method_settings' && printf '\nNumber of threads: %s\n' "\$slots"; } > method.txt &&
@@ -112,65 +74,13 @@ MS2 tolerance for MSP-based annotation: $annotation.ms2_tolerance
 Minimum spectrum match for MSP-based annotation: $annotation.min_matched_peaks
 #end if
 ]]></configfile>
-        <configfile name="stage_sample_table"><![CDATA[#raw
-## Points each row of an MS-DIAL input CSV at the run Galaxy staged for it.
-## Arguments: runs.tsv (run name, tab, sample label per selected run), then the CSV without carriage returns.
-function fail(message) {
-    print "Sample table: " message > "/dev/stderr"
-    failed = 1
-    exit 1
-}
-## Reduces a path to its file name the way the command names staged runs.
-function run_name(path) {
-    sub(/^.*[\/\\]/, "", path)
-    sub(/\.[mM][zZ][mM][lL]$/, "", path)
-    gsub(/[\300-\367][\200-\277]*|[^A-Za-z0-9._-]/, "_", path)
-    sub(/^\.+/, "", path)
-    return path == "" ? "sample" : path
-}
-NR == FNR {
-    split($0, run, "\t")
-    if (run[1] in label) fail("two selected runs are named " run[1] ". Rename one of them.")
-    label[run[1]] = run[2]
-    next
-}
-FNR == 1 && sub(/^\357\273\277/, "") { printf "\357\273\277" }
-/^#/ || /^[ \t]*$/ { next }
-!columns {
-    columns = split($0, header, ",")
-    ## MS-DIAL uses the first column of each name, so the three columns added here win.
-    for (i = columns; i; i--) {
-        name = tolower(header[i])
-        gsub(/^[ \t]+|[ \t]+$/, "", name)
-        gsub(/ /, "_", name)
-        column[name] = i
-    }
-    if (!("file_path" in column)) fail("the header has no file_path column. Separate fields with commas.")
-    print "file_path,file_name,acquisition_type," $0
-    next
-}
-{
-    row++
-    split($0, field, ",")
-    path = field[column["file_path"]]
-    gsub(/^[ \t]+|[ \t]+$/, "", path)
-    if (path == "") fail("row " row " has no file_path.")
-    name = run_name(path)
-    if (!(name in label)) fail("row " row ": " path " does not match a selected run.")
-    if (name in listed) fail("row " row ": " path " is listed more than once.")
-    listed[name] = 1
-    type = ("acquisition_type" in column) ? field[column["acquisition_type"]] : ""
-    gsub(/^[ \t]+|[ \t]+$/, "", type)
-    if (type == "") type = acquisition
-    if (toupper(type) !~ /^(DDA|SWATH|AIF|[0-2])$/) fail("row " row ": acquisition_type must be DDA, SWATH or AIF, not " type ".")
-    print "input/" label[name] ".mzML," label[name] "," type "," $0
-}
-END {
-    if (failed) exit 1
-    if (!columns) fail("no header line.")
-    for (name in label) if (!(name in listed)) fail("selected run " name " is not listed.")
-}
-#end raw
+        <configfile name="staging"><![CDATA[
+## What stage_inputs.py has to know, as JSON.
+#import json
+#set $run_list = [{'name': str(run.element_identifier), 'id': run.id, 'path': str(run)} for run in $runs]
+#set $table = str($sample_table) if $sample_table else None
+#set $config = {'runs': $run_list, 'sample_table': $table, 'acquisition_type': str($acquisition_type)}
+$json.dumps($config)
 ]]></configfile>
     </configfiles>
     <inputs>
@@ -427,6 +337,13 @@ END {
                 <has_line line="Sample table: row 1: acquisition_type must be DDA, SWATH or AIF, not DIA."/>
             </assert_stderr>
         </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML"/>
+            <param name="sample_table" value="samples_short_row.csv" ftype="csv"/>
+            <assert_stderr>
+                <has_line line="Sample table: row 1 has a different number of fields (1) than the header (2)."/>
+            </assert_stderr>
+        </test>
     </tests>
     <help><![CDATA[
 MS-DIAL detects chromatographic peaks in LC-MS runs, deconvolves their spectra
@@ -455,8 +372,10 @@ sure no two selected runs share a name. MS-DIAL reads ``file_type``
 Runs without an ``acquisition_type`` use the acquisition type selected in the
 form. ``file_name`` is not used, because sample identifiers come from the
 Galaxy input names. MS-DIAL processes the runs in row order and uses the first
-row as the alignment reference. Quoted fields are not supported. If Galaxy
-does not detect the upload as ``csv``, set its datatype to ``csv``.
+row as the alignment reference. Quoted fields are not supported. Every row
+needs as many fields as the header: a field may be left empty, but an empty
+``class_id`` is a class without a name. If Galaxy does not detect the upload
+as ``csv``, set its datatype to ``csv``.
 
 The mzTab-M output records aligned features, assay abundances and identification
 evidence. The peak-height matrix reports one intensity column per sample. The

@@ -1,5 +1,5 @@
-<tool id="metaboigniter_pyopenms_libbuilder" name="metaboigniter build search library" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
-    <description>from a consensus map with missing values</description>
+<tool id="metaboigniter_pyopenms_libbuilder" name="metaboigniter build requantification library" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>for the consensus features a sample is missing</description>
     <macros>
         <import>macros.xml</import>
     </macros>
@@ -9,64 +9,139 @@
     </required_files>
     <expand macro="version_command_pyopenms"/>
     <command detect_errors="aggressive"><![CDATA[
+#import re
+#if str($sample).strip()
+    #set $sample_id = str($sample).strip()
+#else
+    #set $sample_id = re.sub(r'\.featurexml$', '', str($features.element_identifier), flags=re.IGNORECASE)
+#end if
+## only letters, digits, '.', '_' and '-' (the requantification QC and gap-fill tools sanitize it the same way)
+#set $sample_id = re.sub(r'[^\w\-.]', '_', $sample_id, flags=re.ASCII)
 python '$__tool_directory__/bin/lib_generator.py'
-    --input '$consensus_missing'
-    --output '$library'
+    --consensus '$consensus'
+    --features '$features'
+    --sample '$sample_id'
     --polarity '$polarity'
+    --rt-margin $rt_margin
+    --library '$library'
+    --targets '$targets'
+    --originals '$originals'
+    --sample-map '$sample_map'
     ]]></command>
     <inputs>
-        <param name="consensus_missing" type="data" format="consensusxml" label="Consensus map with missing values" help="The 'missing' output of the metaboigniter split consensus map tool: the features that will be requantified."/>
+        <param name="consensus" type="data" format="consensusxml" label="Initial consensus map" help="The consensus map of all samples, as written by FeatureLinkerUnlabeledKD (after adduct annotation). It is not changed."/>
+        <param name="features" type="data" format="featurexml" label="Feature map of this sample" help="The featureXML of one sample exactly as it went into the linker (matched to the consensus handles by feature unique ID). Run the tool once per sample, e.g. over a collection."/>
+        <param name="sample" type="text" value="" optional="true" label="Sample identifier" help="Written into the output tables. Leave empty to use the element identifier of the feature map (without a .featureXML extension). It must be the same for this sample in all requantification tools.">
+            <validator type="regex" message="Only letters, digits, '.', '_' and '-' are allowed">^[\w.-]*$</validator>
+        </param>
         <param argument="--polarity" type="select" label="Polarity">
             <option value="positive" selected="true">positive</option>
             <option value="negative">negative</option>
         </param>
+        <param argument="--rt-margin" type="float" value="30.0" label="RT margin (s)" help="Seconds added on each side of the RT span of the consensus feature's handles to form the extraction window of a target.">
+            <validator type="in_range" min="0" exclude_min="true" message="Must be greater than zero"/>
+        </param>
     </inputs>
     <outputs>
-        <data name="library" format="tabular" label="${tool.name} on ${on_string}: search library"/>
+        <data name="library" format="tabular" label="${tool.name} on ${on_string}: library"/>
+        <data name="targets" format="tabular" label="${tool.name} on ${on_string}: targets"/>
+        <data name="originals" format="tabular" label="${tool.name} on ${on_string}: original features"/>
+        <data name="sample_map" format="tabular" label="${tool.name} on ${on_string}: sample map"/>
     </outputs>
     <tests>
-        <test expect_num_outputs="1">
-            <param name="consensus_missing" value="three_maps.missing.consensusXML" ftype="consensusxml"/>
+        <!-- sample S3 lacks two consensus features: two targets -->
+        <test expect_num_outputs="4">
+            <param name="consensus" value="requant_linked.consensusXML" ftype="consensusxml"/>
+            <param name="features" value="requant_S3.featureXML" ftype="featurexml"/>
+            <param name="sample" value="S3"/>
             <param name="polarity" value="positive"/>
-            <output name="library" file="library_positive.tsv" ftype="tabular"/>
+            <output name="library" file="requant_S3.library.tsv" ftype="tabular"/>
+            <output name="targets" file="requant_S3.targets.tsv" ftype="tabular"/>
+            <output name="originals" file="requant_S3.originals.tsv" ftype="tabular"/>
+            <output name="sample_map" file="requant_S3.sample_map.tsv" ftype="tabular"/>
         </test>
-        <test expect_num_outputs="1">
-            <param name="consensus_missing" value="three_maps.missing.consensusXML" ftype="consensusxml"/>
+        <!-- sample S1 has every consensus feature: no targets; sample id from the element identifier -->
+        <test expect_num_outputs="4">
+            <param name="consensus" value="requant_linked.consensusXML" ftype="consensusxml"/>
+            <param name="features" value="requant_S1.featureXML" ftype="featurexml"/>
+            <output name="library" file="requant_S1.library.tsv" ftype="tabular"/>
+            <output name="targets" file="requant_S1.targets.tsv" ftype="tabular"/>
+            <output name="originals" file="requant_S1.originals.tsv" ftype="tabular"/>
+            <output name="sample_map">
+                <assert_contents>
+                    <has_n_lines n="2"/>
+                    <has_text text="requant_S1"/>
+                    <has_text text="false"/>
+                </assert_contents>
+            </output>
+        </test>
+        <!-- negative mode and a narrower RT margin -->
+        <test expect_num_outputs="4">
+            <param name="consensus" value="requant_linked.consensusXML" ftype="consensusxml"/>
+            <param name="features" value="requant_S3.featureXML" ftype="featurexml"/>
+            <param name="sample" value="S3"/>
             <param name="polarity" value="negative"/>
+            <param name="rt_margin" value="10.0"/>
             <output name="library">
                 <assert_contents>
-                    <has_text text="CompoundName"/>
+                    <has_n_lines n="3"/>
                     <has_text text="-1"/>
+                    <has_text_matching expression="\t130.0\t20.0\t"/>
+                </assert_contents>
+            </output>
+            <output name="targets">
+                <assert_contents>
+                    <has_text_matching expression="\t120.0\t140.0\t"/>
+                    <has_text_matching expression="\t-1\n"/>
                 </assert_contents>
             </output>
         </test>
     </tests>
     <help format="markdown"><![CDATA[
-Converts a consensus map into the tab-separated "search library" that
-*FeatureFinderMetaboIdent* needs for requantification: one row per consensus
-feature with a neutral mass derived from the feature m/z, charge and polarity.
+First step of the metaboigniter requantification (gap filling) of one
+sample. Every row of the initial consensus map that has no feature of this
+sample becomes one *target*; the tool writes the *FeatureFinderMetaboIdent*
+library for these targets and the tables that the later requantification steps
+need.
+
+The consensus map is never relinked: accepted fills are later inserted into
+exactly the consensus row that requested them (*metaboigniter requantification
+QC*, then *metaboigniter gap-fill consensus map*).
 
 `lib_generator.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
 ## Inputs
 
-- **Consensus map with missing values**: ConsensusXML with the features to
-  requantify, i.e. the *missing* output of *metaboigniter split consensus map*.
-- **Polarity**: ionization mode of the data. Positive mode gives charge states
-  such as `+1`, negative mode `-1`.
+- **Initial consensus map**: ConsensusXML of all samples (output of
+  *FeatureLinkerUnlabeledKD*).
+- **Feature map of this sample**: the featureXML of one sample that was linked.
+  Its map index in the consensus map is found by feature unique ID; the tool
+  fails if the features do not correspond to exactly one consensus column. A
+  sample without features is identified by the feature map unique ID and the
+  primary MS run path recorded by the linker.
+- **Sample identifier**: name used in the output tables (default: the element
+  identifier of the feature map, in which characters other than letters,
+  digits, `.`, `_` and `-` are replaced by `_`). Use the same identifier for
+  this sample in all requantification tools.
+- **Polarity**: ionization mode.
+- **RT margin**: the extraction window of a target is centred on the midpoint of
+  the RT range of the consensus feature's handles and is `span + 2 × margin`
+  wide (pipeline parameter `--requantification_rt_margin`, default 30 s).
 
 ## Outputs
 
-A tabular file with the columns `CompoundName`, `SumFormula`, `Mass`, `Charge`,
-`RetentionTime`, `RetentionTimeRange` and `IsoDistribution`. Compound names are
-`feature_<n>` in the order of the consensus map after sorting by number of
-sub-features (largest features first). `SumFormula` is empty and
-`RetentionTimeRange`/`IsoDistribution` are `0`, i.e. only the mass is used for
-the identification.
-
-## Notes
-
-The charge is taken from the consensus feature; a charge of 0 is treated as 1.
+- **library**: *FeatureFinderMetaboIdent* assay library (`CompoundName`,
+  `SumFormula`, `Mass`, `Charge`, `RetentionTime`, `RetentionTimeRange`,
+  `IsoDistribution`). Compound names are `requant_<map index>_<consensus UID>`;
+  the neutral mass uses the proton mass. Only the header line if the sample
+  has no targets (skip *FeatureFinderMetaboIdent* for it then).
+- **targets**: one row per target with the target m/z and RT, RT window, number
+  of observed samples and charge.
+- **original features**: compact table of the sample's own features (used by the
+  QC step to reject fills that overlap an existing feature).
+- **sample map**: the sample's map index, number of features and targets, and
+  whether the consensus column file name matches the sample identifier (for
+  diagnostics only; a mismatch is reported as a warning).
     ]]></help>
     <expand macro="citations"/>
     <expand macro="creator"/>

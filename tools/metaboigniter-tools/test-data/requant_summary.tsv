@@ -1,0 +1,5 @@
+sample	consensus_rows	observed	targets_requested	candidates_recovered	accepted	rejected	no_candidate	rejected_malformed_qc_metadata	rejected_existing_signal_overlap	rejected_no_peak_at_apex	rejected_apex_outside_target_window	rejected_model_status_not_valid	rejected_low_apex_signal_fraction	rejected_shared_candidate_signal	rejected_duplicate_feature_identity	missing_after
+S1	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+S2	4	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+S3	4	2	2	1	1	0	1	0	0	0	0	0	0	0	0	1
+all	4	10	2	1	1	0	1	0	0	0	0	0	0	0	0	1

@@ -1,12 +1,12 @@
 <macros>
-    <token name="@TOOL_VERSION@">2.0.1</token>
+    <token name="@TOOL_VERSION@">2.1.0</token>
     <token name="@VERSION_SUFFIX@">0</token>
     <token name="@PROFILE@">24.2</token>
     <!-- The scripts under bin/ are vendored from nf-core/metaboigniter
-         (bin/, commit 795cc0ead15bb893c24dd30a5eb1415711f54daf, MIT licence) -->
+         (bin/, release 2.1.0, commit e0e612cb24a674bdc637df95cf4d5bfc2ec4ebc8, MIT licence) -->
     <xml name="requirements_pyopenms">
         <requirements>
-            <requirement type="package" version="2.9.1">pyopenms</requirement>
+            <requirement type="package" version="3.6.0">pyopenms</requirement>
         </requirements>
     </xml>
     <xml name="version_command_pyopenms">
@@ -16,6 +16,14 @@
         <creator>
             <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
             <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
+        </creator>
+    </xml>
+    <xml name="creator_requant">
+        <creator>
+            <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
+            <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
+            <person givenName="Franziska" familyName="Nicolaus" email="f.nicolaus@fz-juelich.de"/>
+            <organization name="Forschungszentrum Jülich" url="https://www.fz-juelich.de/"/>
         </creator>
     </xml>
     <xml name="citations">

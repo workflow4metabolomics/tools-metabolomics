@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<featureMap version="1.9" id="fm_588523869100354386" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/FeatureXML_1_9.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<UserParam type="stringList" name="spectra_data" value="[S3.mzML]"/>
+	<dataProcessing completion_time="2026-12-10T12:23:00">
+		<software name="FeatureFinderMetabo" version="3.6.0" />
+		<processingAction name="Quantitation" />
+		<UserParam type="string" name="parameter: in" value="S3.mzML"/>
+		<UserParam type="string" name="parameter: out" value="S3.featureXML"/>
+		<UserParam type="string" name="parameter: out_chrom" value=""/>
+		<UserParam type="string" name="parameter: faims_merge_features" value="true"/>
+		<UserParam type="string" name="parameter: log" value=""/>
+		<UserParam type="int" name="parameter: debug" value="0"/>
+		<UserParam type="int" name="parameter: threads" value="1"/>
+		<UserParam type="string" name="parameter: no_progress" value="true"/>
+		<UserParam type="string" name="parameter: force" value="false"/>
+		<UserParam type="string" name="parameter: test" value="false"/>
+		<UserParam type="float" name="parameter: algorithm:common:noise_threshold_int" value="10.0"/>
+		<UserParam type="float" name="parameter: algorithm:common:chrom_peak_snr" value="3.0"/>
+		<UserParam type="float" name="parameter: algorithm:common:chrom_fwhm" value="5.0"/>
+		<UserParam type="float" name="parameter: algorithm:mtd:mass_error_ppm" value="20.0"/>
+		<UserParam type="float" name="parameter: algorithm:mtd:ion_mobility_tolerance" value="0.01"/>
+		<UserParam type="string" name="parameter: algorithm:mtd:reestimate_mt_sd" value="true"/>
+		<UserParam type="string" name="parameter: algorithm:mtd:quant_method" value="area"/>
+		<UserParam type="string" name="parameter: algorithm:mtd:trace_termination_criterion" value="outlier"/>
+		<UserParam type="int" name="parameter: algorithm:mtd:trace_termination_outliers" value="5"/>
+		<UserParam type="float" name="parameter: algorithm:mtd:min_sample_rate" value="0.5"/>
+		<UserParam type="float" name="parameter: algorithm:mtd:min_trace_length" value="5.0"/>
+		<UserParam type="float" name="parameter: algorithm:mtd:max_trace_length" value="-1.0"/>
+		<UserParam type="string" name="parameter: algorithm:epd:enabled" value="true"/>
+		<UserParam type="string" name="parameter: algorithm:epd:width_filtering" value="fixed"/>
+		<UserParam type="float" name="parameter: algorithm:epd:min_fwhm" value="1.0"/>
+		<UserParam type="float" name="parameter: algorithm:epd:max_fwhm" value="60.0"/>
+		<UserParam type="string" name="parameter: algorithm:epd:masstrace_snr_filtering" value="false"/>
+		<UserParam type="float" name="parameter: algorithm:ffm:local_rt_range" value="10.0"/>
+		<UserParam type="float" name="parameter: algorithm:ffm:local_im_range" value="0.02"/>
+		<UserParam type="float" name="parameter: algorithm:ffm:local_mz_range" value="6.5"/>
+		<UserParam type="int" name="parameter: algorithm:ffm:charge_lower_bound" value="1"/>
+		<UserParam type="int" name="parameter: algorithm:ffm:charge_upper_bound" value="1"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:report_summed_ints" value="false"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:enable_RT_filtering" value="true"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:isotope_rt_overlap_reference" value="longer"/>
+		<UserParam type="float" name="parameter: algorithm:ffm:min_isotope_rt_overlap" value="0.7"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:isotope_filtering_model" value="metabolites (5% RMS)"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:mz_scoring_13C" value="false"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:use_smoothed_intensities" value="true"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:report_smoothed_intensities" value="true"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:report_convex_hulls" value="false"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:remove_single_traces" value="false"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:mz_scoring_by_elements" value="false"/>
+		<UserParam type="string" name="parameter: algorithm:ffm:elements" value="CHNOPS"/>
+	</dataProcessing>
+	<featureList count="2">
+		<feature id="f_15907096740414665343">
+			<position dim="0">50.0</position>
+			<position dim="1">200.100000000000023</position>
+			<intensity>5.518191e05</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>0.265937</overallquality>
+			<charge>1</charge>
+			<UserParam type="string" name="label" value="T2.2_T4.2"/>
+			<UserParam type="float" name="FWHM" value="7.132635593414307"/>
+			<UserParam type="float" name="max_height" value="8.9458640625e04"/>
+			<UserParam type="int" name="num_of_masstraces" value="2"/>
+			<UserParam type="floatList" name="masstrace_intensity" value="[5.518191015625e05, 1.1036382080078125e05]"/>
+			<UserParam type="floatList" name="masstrace_centroid_rt" value="[50.0, 50.0]"/>
+			<UserParam type="floatList" name="masstrace_centroid_mz" value="[200.100000000000023, 201.103355000000022]"/>
+			<UserParam type="floatList" name="isotope_distances" value="[1.003354999999999]"/>
+			<UserParam type="int" name="legal_isotope_pattern" value="1"/>
+			<UserParam type="string" name="scan_polarity" value="unknown"/>
+		</feature>
+		<feature id="f_9242253253073982091">
+			<position dim="0">90.0</position>
+			<position dim="1">300.150000000000034</position>
+			<intensity>1.3488911e06</intensity>
+			<quality dim="0">0.0</quality>
+			<quality dim="1">0.0</quality>
+			<overallquality>0.650069</overallquality>
+			<charge>1</charge>
+			<UserParam type="string" name="label" value="T1.2_T3.2"/>
+			<UserParam type="float" name="FWHM" value="7.132635593414307"/>
+			<UserParam type="float" name="max_height" value="2.18676671875e05"/>
+			<UserParam type="int" name="num_of_masstraces" value="2"/>
+			<UserParam type="floatList" name="masstrace_intensity" value="[1.3488911484375e06, 2.697782294921875e05]"/>
+			<UserParam type="floatList" name="masstrace_centroid_rt" value="[90.0, 90.0]"/>
+			<UserParam type="floatList" name="masstrace_centroid_mz" value="[300.150000000000034, 301.15335499999992]"/>
+			<UserParam type="floatList" name="isotope_distances" value="[1.003354999999885]"/>
+			<UserParam type="int" name="legal_isotope_pattern" value="1"/>
+		</feature>
+	</featureList>
+</featureMap>

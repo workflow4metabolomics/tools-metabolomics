@@ -93,10 +93,7 @@ python '$__tool_directory__/bin/extract_mapping.py'
     </tests>
     <help format="markdown"><![CDATA[
 Maps MS/MS spectra onto the features of a consensus map and records, for every
-mapped spectrum, which input file it came from. The script reproduces the
-spectra branch of OpenMS' `IDMapper` for consensus maps, but indexes the
-(sub-)features by m/z and reads the spectra without peak data, so it is much
-faster on large data and gives the same result.
+mapped spectrum, which input file it came from.
 
 `extract_mapping.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 
@@ -108,14 +105,13 @@ faster on large data and gives the same result.
   of a file in the list becomes its `id_file_index`; therefore the order must
   match the map order used when the consensus map was built. The files are staged
   under their element identifier, so the `id_file` meta value of a mapped
-  spectrum is the element identifier of its file (and not a random Galaxy dataset
-  name).
+  spectrum is the element identifier of its file.
 - **Mapping options**: retention time tolerance (seconds), m/z tolerance (ppm),
   and how identifications are attached to the consensus features.
 
-Defaults: `rt_tolerance` 5 s and `mz_tolerance` 20 ppm (script defaults, equal to
-the pipeline parameters); identifications are attached to the sub-elements and
-measured from them (pipeline parameters).
+Defaults follow the metaboigniter pipeline parameters: `rt_tolerance` 5 s,
+`mz_tolerance` 20 ppm, identifications are attached to the sub-elements and
+measured from them.
 
 ## Outputs
 

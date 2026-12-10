@@ -10,7 +10,7 @@
     <expand macro="version_command_pyopenms"/>
     <command detect_errors="aggressive"><![CDATA[
 ## the sample identifier written by the library builder; a sample without targets has none, and then it is not used
-sample=\$(awk -F '\t' 'NR == 2 { print \$1; exit }' '$targets') &&
+sample=\$(awk -F '\t' 'NR == 2 { print \$1; exit }' '$targets' | tr -c 'A-Za-z0-9._\n-' '_') &&
 sample=\${sample:-no_targets} &&
 python '$__tool_directory__/bin/requantification_qc.py'
     --sample "\$sample"
@@ -73,7 +73,7 @@ python '$__tool_directory__/bin/requantification_qc.py'
         </test>
     </tests>
     <help format="markdown"><![CDATA[
-Second step of the nf-core/metaboigniter requantification of one sample: hard
+Second step of the metaboigniter requantification of one sample: hard
 quality control of the *FeatureFinderMetaboIdent* candidates for the targets of
 *metaboigniter build requantification library*. Every target gets exactly one
 row: `accepted`, `rejected` (with the first failing check and the list of all

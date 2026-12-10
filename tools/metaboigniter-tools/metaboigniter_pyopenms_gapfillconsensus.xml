@@ -9,10 +9,17 @@
     </required_files>
     <expand macro="version_command_pyopenms"/>
     <command detect_errors="aggressive"><![CDATA[
-#set $map_ids = [str($e.element_identifier) for $e in $sample_maps]
-#set $candidates_by_id = dict([(str($e.element_identifier), $e) for $e in $candidates])
-#set $fills_by_id = dict([(str($e.element_identifier), $e) for $e in $fills])
-#if sorted($map_ids) != sorted($candidates_by_id.keys()) or sorted($map_ids) != sorted($fills_by_id.keys())
+#import re
+## element identifiers are only used to match the collections; sanitized as in the library builder
+#set $map_ids = [re.sub(r'[^\w\-.]', '_', str($e.element_identifier), flags=re.ASCII) for $e in $sample_maps]
+#set $candidate_pairs = [(re.sub(r'[^\w\-.]', '_', str($e.element_identifier), flags=re.ASCII), $e) for $e in $candidates]
+#set $fill_pairs = [(re.sub(r'[^\w\-.]', '_', str($e.element_identifier), flags=re.ASCII), $e) for $e in $fills]
+#set $candidates_by_id = dict($candidate_pairs)
+#set $fills_by_id = dict($fill_pairs)
+#if len(set($map_ids)) != len($map_ids) or len($candidates_by_id) != len($candidate_pairs) or len($fills_by_id) != len($fill_pairs)
+    echo 'ERROR: the element identifiers of a collection are not unique (after replacing characters other than letters, digits, ".", "_" and "-" by "_").' >&2 &&
+    exit 1
+#elif sorted($map_ids) != sorted($candidates_by_id.keys()) or sorted($map_ids) != sorted($fills_by_id.keys())
     #set $map_list = ', '.join(sorted($map_ids))
     #set $candidates_list = ', '.join(sorted($candidates_by_id.keys()))
     #set $fills_list = ', '.join(sorted($fills_by_id.keys()))
@@ -22,12 +29,12 @@
 #else
 ## the sample identifier is the one the library builder wrote into the sample map
 #for $i, $e in enumerate($sample_maps)
-    sample_$i=\$(awk -F '\t' 'NR == 2 { print \$1; exit }' '$e') &&
+    sample_$i=\$(awk -F '\t' 'NR == 2 { print \$1; exit }' '$e' | tr -c 'A-Za-z0-9._\n-' '_') &&
 #end for
 python '$__tool_directory__/bin/gapfill_consensus.py'
     --consensus '$consensus'
     #for $i, $e in enumerate($sample_maps)
-        #set $element_id = str($e.element_identifier)
+        #set $element_id = $map_ids[$i]
         --sample-tables "\$sample_$i" '$e' '${candidates_by_id[$element_id]}' '${fills_by_id[$element_id]}'
     #end for
     --output-consensus '$gapfilled'
@@ -74,6 +81,35 @@ python '$__tool_directory__/bin/gapfill_consensus.py'
                 </collection>
             </param>
             <!-- only the completion time of the gap-filling step differs -->
+            <output name="gapfilled" file="requant_gapfilled.consensusXML" ftype="consensusxml" compare="diff" lines_diff="2"/>
+            <output name="mask" file="requant_mask.tsv" ftype="tabular"/>
+            <output name="provenance" file="requant_provenance.tsv" ftype="tabular"/>
+            <output name="summary" file="requant_summary.tsv" ftype="tabular"/>
+        </test>
+        <!-- an element identifier with a space and a quote: only used to match the collections, the sample id comes from the sample map -->
+        <test expect_num_outputs="4">
+            <param name="consensus" value="requant_linked.consensusXML" ftype="consensusxml"/>
+            <param name="sample_maps">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.sample_map.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.sample_map.tsv" ftype="tabular"/>
+                    <element name="S3 sample's" value="requant_S3.sample_map.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="candidates">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.candidates.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.candidates.tsv" ftype="tabular"/>
+                    <element name="S3 sample's" value="requant_S3.candidates.tsv" ftype="tabular"/>
+                </collection>
+            </param>
+            <param name="fills">
+                <collection type="list">
+                    <element name="S1" value="requant_S1.fills.tsv" ftype="tabular"/>
+                    <element name="S2" value="requant_S2.fills.tsv" ftype="tabular"/>
+                    <element name="S3 sample's" value="requant_S3.fills.tsv" ftype="tabular"/>
+                </collection>
+            </param>
             <output name="gapfilled" file="requant_gapfilled.consensusXML" ftype="consensusxml" compare="diff" lines_diff="2"/>
             <output name="mask" file="requant_mask.tsv" ftype="tabular"/>
             <output name="provenance" file="requant_provenance.tsv" ftype="tabular"/>
@@ -133,7 +169,7 @@ python '$__tool_directory__/bin/gapfill_consensus.py'
         </test>
     </tests>
     <help format="markdown"><![CDATA[
-Last step of the nf-core/metaboigniter requantification: inserts the accepted
+Last step of the metaboigniter requantification: inserts the accepted
 fills of all samples into the initial consensus map. The map is never relinked:
 each accepted fill becomes one feature handle in exactly the consensus row that
 requested it, and nothing else changes (original detections, consensus IDs,

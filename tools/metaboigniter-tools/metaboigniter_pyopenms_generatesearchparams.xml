@@ -160,10 +160,9 @@ mapped MS2 spectrum.
 
 ## Notes
 
-Defaults follow the nf-core/metaboigniter pipeline parameters, not the script
-defaults: `ion_select` all, `ms1_data_from` MS2, `feature_selection` quality,
-`iterations` 3, `ppm_map` 10 (the script default is 20) and normalized intensity
-on (the script default is off).
+Defaults follow the metaboigniter pipeline parameters: `ion_select` all,
+`ms1_data_from` MS2, `feature_selection` quality, `iterations` 3, `ppm_map` 10
+and normalized intensity on.
     ]]></help>
     <expand macro="citations"/>
     <expand macro="creator"/>

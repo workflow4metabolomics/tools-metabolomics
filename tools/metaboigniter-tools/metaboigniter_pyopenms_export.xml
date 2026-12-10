@@ -92,9 +92,11 @@ quantification table.
 
 ## Inputs
 
-- **Consensus map**: the final consensus map. Every sub-feature contributes one
-  column group (intensity, retention time, m/z, charge); the `adduct` column is
-  added if the consensus features carry a `best ion` meta value.
+- **Consensus map**: the final consensus map, or the gap-filled consensus map of
+  *metaboigniter gap-fill consensus map* to get the gap-filled table. Every
+  sub-feature contributes one column group (intensity, retention time, m/z,
+  charge); the `adduct` column is added if the consensus features carry a
+  `best ion` meta value.
 - **Identification tables**: the optional *SIRIUS molecular formula results*,
   *CSI:FingerID structure results* and *MS2Query results* tables. For each table
   that is given, the identifier column (`Feature_ID` for SIRIUS and CSI:FingerID,
@@ -104,23 +106,15 @@ quantification table.
 ## Outputs
 
 - **quantification and identifications**: one row per consensus feature with the
-  OpenMS consensus map columns and a `feature_ids` column listing the unique IDs
-  of the sub-features. The sample intensity columns follow the map order of the
-  consensus map (column headers), so the column order is the same in every run.
+  OpenMS consensus map columns (retention time in column `RT`) and a
+  `feature_ids` column listing the unique IDs of the sub-features. The sample
+  intensity columns follow the map order of the consensus map (column headers),
+  so the column order is the same in every run. Large intensities are written in
+  scientific notation (e.g. `2.3866058e+07`).
 - **identification tables with feature IDs**: the given identification tables
   with the normalised `id` column. They are only produced for the inputs that
   were provided.
 
-## Notes
-
-The table is built with `ConsensusMap.to_df()` of pyOpenMS 3.6; its retention
-time column `rt` is renamed to `RT` as in earlier releases. Large intensities are
-written in scientific notation (e.g. `2.3866058e+07`), as in nf-core/metaboigniter
-2.1.0.
-
-The tool also exports the gap-filled consensus map of the requantification
-(*metaboigniter gap-fill consensus map*), as the pipeline does for
-`output_quantification_Linked_data_gapfilled.tsv`.
     ]]></help>
     <expand macro="citations"/>
     <expand macro="creator"/>

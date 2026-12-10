@@ -15,6 +15,8 @@
 #else
     #set $sample_id = re.sub(r'\.featurexml$', '', str($features.element_identifier), flags=re.IGNORECASE)
 #end if
+## only letters, digits, '.', '_' and '-' (the requantification QC and gap-fill tools sanitize it the same way)
+#set $sample_id = re.sub(r'[^\w\-.]', '_', $sample_id, flags=re.ASCII)
 python '$__tool_directory__/bin/lib_generator.py'
     --consensus '$consensus'
     --features '$features'
@@ -96,7 +98,7 @@ python '$__tool_directory__/bin/lib_generator.py'
         </test>
     </tests>
     <help format="markdown"><![CDATA[
-First step of the nf-core/metaboigniter requantification (gap filling) of one
+First step of the metaboigniter requantification (gap filling) of one
 sample. Every row of the initial consensus map that has no feature of this
 sample becomes one *target*; the tool writes the *FeatureFinderMetaboIdent*
 library for these targets and the tables that the later requantification steps
@@ -118,8 +120,9 @@ QC*, then *metaboigniter gap-fill consensus map*).
   sample without features is identified by the feature map unique ID and the
   primary MS run path recorded by the linker.
 - **Sample identifier**: name used in the output tables (default: the element
-  identifier of the feature map). Use the same identifier for this sample in
-  all requantification tools.
+  identifier of the feature map, in which characters other than letters,
+  digits, `.`, `_` and `-` are replaced by `_`). Use the same identifier for
+  this sample in all requantification tools.
 - **Polarity**: ionization mode.
 - **RT margin**: the extraction window of a target is centred on the midpoint of
   the RT range of the consensus feature's handles and is `span + 2 × margin`

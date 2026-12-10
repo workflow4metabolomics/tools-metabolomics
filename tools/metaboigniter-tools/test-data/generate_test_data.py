@@ -155,6 +155,13 @@ def make_featuremap(path, features):
     py.FeatureXMLFile().store(path, feature_map)
 
 
+MANY_SPECTRA = "".join(
+    "BEGIN IONS\nTITLE=spectrum_%d\nPEPMASS=%.1f\nCHARGE=1+\nMSLEVEL=2\n"
+    "100.0 10\n110.0 5\nEND IONS\n" % (index + 1, 100.0 + 10 * index)
+    for index in range(12)
+)
+
+
 def write_text(path, text):
     with open(path, "w", newline="\n") as handle:
         handle.write(text)
@@ -206,6 +213,15 @@ def main():
     make_featuremap(
         path("single_map.featureXML"), [(200, 181.0707, 100.0, 9000.0)]
     )
+
+    # >9 features/spectra: only then does the lexical vs numeric ordering of
+    # the part collection differ (1, 10, 11, ..., 2)
+    many_features = [
+        (100.0 + 10 * index, 100.0 + index, [1000.0 + index])
+        for index in range(12)
+    ]
+    make_consensus(path("many_features.consensusXML"), 1, many_features)
+    write_text(path("many_spectra.mgf"), MANY_SPECTRA)
 
     write_text(
         path("sirius_sample.tsv"),

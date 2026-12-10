@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="https://www.openms.de/xml-stylesheet/ConsensusXML.xsl" ?>
+<consensusXML version="1.7" id="cm_2103329818691066055" experiment_type="label-free" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/ConsensusXML_1_7.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<mapList count="1">
+		<map id="0" name="map_1.mzML" unique_id="1000" label="" size="1">
+		</map>
+	</mapList>
+	<consensusElementList>
+		<consensusElement id="e_4793897650497760853" quality="0.0" charge="1">
+			<centroid rt="100.0" mz="100.0" it="1000.0"/>
+			<groupedElementList>
+				<element map="0" id="100" rt="100.0" mz="100.0" it="1000.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_6551371263678970717" quality="0.0" charge="1">
+			<centroid rt="101.0" mz="110.0" it="1001.0"/>
+			<groupedElementList>
+				<element map="0" id="200" rt="101.0" mz="110.0" it="1001.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_12666996255167047533" quality="0.0" charge="1">
+			<centroid rt="102.0" mz="120.0" it="1002.0"/>
+			<groupedElementList>
+				<element map="0" id="300" rt="102.0" mz="120.0" it="1002.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_2722334241249612039" quality="0.0" charge="1">
+			<centroid rt="103.0" mz="130.0" it="1003.0"/>
+			<groupedElementList>
+				<element map="0" id="400" rt="103.0" mz="130.0" it="1003.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_6676901702910537214" quality="0.0" charge="1">
+			<centroid rt="104.0" mz="140.0" it="1004.0"/>
+			<groupedElementList>
+				<element map="0" id="500" rt="104.0" mz="140.0" it="1004.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_16253599518647071689" quality="0.0" charge="1">
+			<centroid rt="105.0" mz="150.0" it="1005.0"/>
+			<groupedElementList>
+				<element map="0" id="600" rt="105.0" mz="150.0" it="1005.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_13179921571586497079" quality="0.0" charge="1">
+			<centroid rt="106.0" mz="160.0" it="1006.0"/>
+			<groupedElementList>
+				<element map="0" id="700" rt="106.0" mz="160.0" it="1006.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_850743861010316770" quality="0.0" charge="1">
+			<centroid rt="107.0" mz="170.0" it="1007.0"/>
+			<groupedElementList>
+				<element map="0" id="800" rt="107.0" mz="170.0" it="1007.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_2355044914447615397" quality="0.0" charge="1">
+			<centroid rt="108.0" mz="180.0" it="1008.0"/>
+			<groupedElementList>
+				<element map="0" id="900" rt="108.0" mz="180.0" it="1008.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_15502336648032481176" quality="0.0" charge="1">
+			<centroid rt="109.0" mz="190.0" it="1009.0"/>
+			<groupedElementList>
+				<element map="0" id="1000" rt="109.0" mz="190.0" it="1009.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_4264903998988840845" quality="0.0" charge="1">
+			<centroid rt="110.0" mz="200.0" it="1010.0"/>
+			<groupedElementList>
+				<element map="0" id="1100" rt="110.0" mz="200.0" it="1010.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_4819946440307674699" quality="0.0" charge="1">
+			<centroid rt="111.0" mz="210.0" it="1011.0"/>
+			<groupedElementList>
+				<element map="0" id="1200" rt="111.0" mz="210.0" it="1011.0" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+	</consensusElementList>
+</consensusXML>

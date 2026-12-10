@@ -28,11 +28,11 @@ ls out/
     </inputs>
     <outputs>
         <collection name="mgf_parts" type="list" label="${tool.name} on ${on_string}: MGF parts">
-            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.mgf" format="mgf" directory="out" visible="false"/>
+            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.mgf" format="mgf" directory="out" visible="false" sort_by="numeric_designation"/>
             <filter>str(file_type) == "mgf"</filter>
         </collection>
         <collection name="ms_parts" type="list" label="${tool.name} on ${on_string}: SIRIUS parts">
-            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.ms" format="txt" directory="out" visible="false"/>
+            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.ms" format="txt" directory="out" visible="false" sort_by="numeric_designation"/>
             <filter>str(file_type) == "ms"</filter>
         </collection>
     </outputs>
@@ -71,6 +71,73 @@ ls out/
                 </element>
             </output_collection>
         </test>
+        <test expect_num_outputs="1">
+            <param name="input" value="many_spectra.mgf" ftype="mgf"/>
+            <param name="file_type" value="mgf"/>
+            <param name="num_parts" value="12"/>
+            <output_collection name="mgf_parts" type="list" count="12">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="2">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="3">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="4">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="5">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="6">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="7">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="8">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="9">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="10">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="11">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+                <element name="12">
+                    <assert_contents>
+                        <has_text text="BEGIN IONS"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
     </tests>
     <help format="markdown"><![CDATA[
 Splits an MGF file or a SIRIUS `.ms` file into roughly equal parts so that the
@@ -78,7 +145,7 @@ structure identification can run in parallel.
 
 The parts are named `input_part1.<ext>`, `input_part2.<ext>`, and so on, and are
 returned as a list collection whose element identifiers are the part numbers
-(`1`, `2`, ...). MGF parts are returned in the *MGF parts* collection, SIRIUS
+(`1`, `2`, ...), in numeric order. MGF parts are returned in the *MGF parts* collection, SIRIUS
 `.ms` parts in the *SIRIUS parts* collection, typed as `txt` because Galaxy has
 no datatype for the `.ms` format.
 

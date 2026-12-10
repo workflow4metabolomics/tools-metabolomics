@@ -1,0 +1,20 @@
+categories:
+  - Metabolomics
+description: '[W4M][LC-MS] MS2Query - MS/MS library matching with analogues and exact matches'
+long_description: |
+  MS2Query searches MS/MS spectra against a mass spectral library and reports both
+  exact matches and chemically similar analogues. It combines MS2Deepscore,
+  Spec2Vec and a random forest model (MS2Query) to rank library candidates and
+  additionally returns predicted compound classes.
+
+  This repository contains the MS2Query search tool. Libraries are installed once
+  per Galaxy instance with the companion data manager
+  (data_manager_ms2query_library), so the search tool never needs network access
+  and libraries are not copied into user histories.
+
+  Part of the W4M project: http://workflow4metabolomics.org
+homepage_url: https://github.com/iomega/ms2query
+remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/ms2query
+name: ms2query
+owner: workflow4metabolomics
+type: unrestricted

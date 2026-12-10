@@ -1,0 +1,74 @@
+<tool id="mzml_validator" name="mzML Schema Validator" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="21.05">
+    <description>validates mzML files against XML Schema Definition (XSD)</description>
+    <macros>
+        <token name="@VERSION_SUFFIX@">0</token>
+        <token name="@TOOL_VERSION@">1.0.0</token>
+    </macros>
+    <creator>
+        <person
+            givenName="Michaela"
+            familyName="Bodova"
+            url="https://github.com/mbodova"
+            identifier="..." />
+        <organization
+            url="https://www.recetox.muni.cz/"
+            email="GalaxyToolsDevelopmentandDeployment@space.muni.cz"
+            name="RECETOX MUNI" />
+    </creator>
+
+    <requirements>
+        <requirement type="package" version="@TOOL_VERSION@">bioconductor-rmztabm</requirement>
+    </requirements>
+    <command detect_errors="exit_code"><![CDATA[
+        #if not str($mztab_id).strip():
+            #set $mztab_id = $data_matrix.name
+        #end if
+        
+        Rscript '${__tool_directory__}/converter.R'
+        '${variable_metadata}' 
+        '${data_matrix}'       
+        '${sample_metadata}'   
+        '${polarity}'                   
+        '${mztab_id}' 
+        '${factor_col}'
+        '${validate}'
+        '${output}'
+        ]]></command>
+    <inputs>
+        <param name="variable_metadata" type="data" format="tsv" label="xcms variable metadata file"/>
+        <param name="data_matrix" type="data" format="tsv" label="xcms variable metadat file"/>
+        <param name="sample_metadata" type="data" format="tsv" label="xcms variable metadat file"/>
+        <!-- <param name="factor_col" type="select" label="Factor column name in sample metadata file" value="class"/> -->
+        <param name="validate" type="select" label="Validate mzTab-M output" value="TRUE">
+            <option value="TRUE">TRUE</option>
+            <option value="FALSE">FALSE</option>
+        </param>
+        <param name="polarity" type="select" label="Polarity of the experiment" value="positive">
+            <option value="positive">positive</option>
+            <option value="negative">negative</option>
+        </param>
+    </inputs>
+    <outputs>
+        <data name="mztabm_output" format="mztab2" label="xcms_to_mztabm on ${on_string}" />
+    </outputs>
+
+    <!-- TO DO: add tests - validate against a valid mztab-m output -->
+    <tests>
+        <test expect_failure="true" expect_exit_code="1"> 
+            <param name="variable_metadata" file="faahKO-single-class.xset.group.retcor.group.fillPeaks.variableMetadata.tsv"/>
+            <param name="data_matrix" file="faahKO-single-class.xset.group.retcor.group.fillPeaks.dataMatrix.NAless.tsv"/>
+            <param name="sample_metadata" file="sampleMetadata.tsv"/>
+            <output name="mztabm_output" file="faahKO.mztab2"/>
+        </test>
+    </tests>
+    <!-- TO DO: add more details about the tool and its usage, CORRECT INFORMATION -->
+    <help><![CDATA[
+        **xcms to mztab converter** concerts xmcs 3-table output to mzTab-M format defined by mzTab-M format developed by HUPO Proteomics/Metablomocs Standard Initiative
+        (https://hupo-psi.github.io/mzTab-M/mztabm/2.1/developers/specification.html).
+    ]]></help>
+
+    <!-- TO DO: add citation -->
+    <citations>
+        <citation type="doi"></citation>
+    </citations>
+</tool>

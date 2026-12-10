@@ -23,7 +23,7 @@ ls out/
     </inputs>
     <outputs>
         <collection name="parts" type="list" label="${tool.name} on ${on_string}: consensus map parts">
-            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.consensusXML" format="consensusxml" directory="out" visible="false"/>
+            <discover_datasets pattern="input_part(?P&lt;designation&gt;[0-9]+)\.consensusXML" format="consensusxml" directory="out" visible="false" sort_by="numeric_designation"/>
         </collection>
     </outputs>
     <tests>
@@ -59,6 +59,72 @@ ls out/
                 </element>
             </output_collection>
         </test>
+        <test expect_num_outputs="1">
+            <param name="consensus" value="many_features.consensusXML" ftype="consensusxml"/>
+            <param name="split_parts" value="12"/>
+            <output_collection name="parts" type="list" count="12">
+                <element name="1">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="2">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="3">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="4">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="5">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="6">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="7">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="8">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="9">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="10">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="11">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+                <element name="12">
+                    <assert_contents>
+                        <has_text text="&lt;consensusElementList"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+        </test>
     </tests>
     <help format="markdown"><![CDATA[
 Splits a consensus map into several smaller consensusXML files so that the
@@ -66,7 +132,8 @@ expensive structure identification steps (SIRIUS, MS2Query) can run in parallel
 and each in a smaller job.
 
 The files are named `input_part<N>.consensusXML` and returned as one list
-collection whose element identifiers are the part numbers (`1`, `2`, ...).
+collection whose element identifiers are the part numbers (`1`, `2`, ...), in
+numeric order.
 
 `split_consensus.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
 

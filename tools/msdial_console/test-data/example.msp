@@ -1,0 +1,9 @@
+Name: Test compound
+PrecursorMZ: 150.1234
+Precursor_type: [M+H]+
+Ion_mode: Positive
+Num Peaks: 4
+55.018 4000
+75.032 8000
+105.06 10000
+125.087 5000

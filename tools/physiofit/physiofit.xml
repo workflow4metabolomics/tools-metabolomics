@@ -4,6 +4,10 @@
         <token name="@TOOL_VERSION@">3.4.1</token>
         <token name="@VERSION_SUFFIX@">0</token>
     </macros>
+    <edam_topics>
+        <edam_topic>topic_3955</edam_topic> <!-- Fluxomics -->
+    </edam_topics>
+
     <requirements>
         <requirement type="package" version="@TOOL_VERSION@">physiofit</requirement>
     </requirements>

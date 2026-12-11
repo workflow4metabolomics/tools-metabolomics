@@ -6,6 +6,14 @@
         <token name="@TOOL_VERSION@">7.4.3</token>
         <token name="@VERSION_SUFFIX@">1</token>
     </macros>
+    <edam_topics>
+        <edam_topic>topic_3955</edam_topic> <!-- Fluxomics -->
+        <edam_topic>topic_3172</edam_topic> <!-- Metabolomics -->
+    </edam_topics>
+    <edam_operations>
+        <edam_operation>operation_3929</edam_operation> <!-- Metabolic pathway prediction -->
+    </edam_operations>
+
     <creator>
         <person givenName="Serguei" familyName="Sokol" email="sokol@insa-toulouse.fr" url="https://www.toulouse-biotechnology-institute.fr/en/plateformes-plateaux/cellule-mathematiques/"/>
         <organization name="INRAE" url="https://www.inrae.fr/"/>

@@ -1,7 +1,7 @@
 <tool id="biosigner" name="Biosigner" version="3.0.0+galaxy@VERSION_SUFFIX@" profile="25.1">
   <description>Molecular signature discovery from omics data</description>
   <macros>
-    <token name="@VERSION_SUFFIX@">0</token>
+    <token name="@VERSION_SUFFIX@">1</token>
   </macros>
   <edam_topics>
       <edam_topic>topic_3391</edam_topic> <!-- Omics -->

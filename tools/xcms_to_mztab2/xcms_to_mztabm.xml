@@ -1,0 +1,101 @@
+<tool id="w4m_to_mztab2" name="Convert W4M three table output to mzTab-M" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="21.05">
+    <description>Converts W4M three table output into mzTab-M format</description>
+    <macros>
+        <token name="@VERSION_SUFFIX@">0</token>
+        <token name="@TOOL_VERSION@">1.0.0</token>
+    </macros>
+    <creator>
+        <person
+            givenName="Michaela"
+            familyName="Bodova"
+            url="https://github.com/mbodova"
+            identifier="..." />
+        <organization
+            url="https://www.recetox.muni.cz/"
+            email="GalaxyToolsDevelopmentandDeployment@space.muni.cz"
+            name="RECETOX MUNI" />
+    </creator>
+
+    <requirements>
+        <requirement type="package" version="@TOOL_VERSION@">bioconductor-rmztabm</requirement>
+    </requirements>
+    <command detect_errors="exit_code"><![CDATA[ 
+        #import re
+        #set $mztab_id = re.sub(r"[^\w.-]", "_", str($data_matrix.name))
+       
+        Rscript '${__tool_directory__}/converter.R'
+            --variable_metadata '$variable_metadata'
+            --data_matrix '$data_matrix'
+            --sample_metadata '$sample_metadata'
+            --polarity '$polarity'
+            --mztab_id '$mztab_id'
+            --validate '$validate'
+            --output '$mztabm_output'
+            --factor_mode '$factor.mode'
+            #if str($factor.mode) == "column"
+                #for $col in $factor.factor_cols
+                    --factor_col '$col'
+                #end for
+            #end if
+
+        ]]></command>
+    <inputs>
+        <param name="variable_metadata" type="data" format="tabular" label="variable metadata file"/>
+        <param name="data_matrix" type="data" format="tabular" label="data matrix file"/>
+        <param name="sample_metadata" type="data" format="tabular" label="sample metadata file"/>
+        <param name="validate" type="select" label="Validate mzTab-M output" value="TRUE">
+            <option value="TRUE">TRUE</option>
+            <option value="FALSE">FALSE</option>
+        </param>
+        <param name="polarity" type="select" label="Polarity of the experiment" value="positive">
+            <option value="positive">positive</option>
+            <option value="negative">negative</option>
+        </param>
+        <conditional name="factor">
+            <param name="mode" type="select" label="Study variable groups (experimental factors)"
+                help="How assays are grouped into study variables in the mzTab-M metadata section.
+                 Each selected column becomes one study variable group (multifactorial designs).">
+                <option value="auto" selected="true">Auto-detect (class column, then first other column)</option>
+                <option value="column">Choose column(s) from the sample metadata</option>
+                <option value="none">None (single undefined study variable)</option>
+            </param>
+            <when value="auto"/>
+            <when value="column">
+                <param name="factor_cols" type="data_column" data_ref="sample_metadata"
+                    multiple="true" numerical="false"
+                    label="Column(s)"
+                    help="Column(s) defining the experimental factors, e.g. class and batch.
+                     Each becomes one study variable group. Do not select the sample_name
+                     identifier column.">
+                <validator type="no_options" message="Select at least one column"/>
+                </param>
+            </when>
+            <when value="none"/>
+        </conditional>
+    </inputs>
+    <outputs>
+        <data name="mztabm_output" format="mztab2" label="w4m_to_mztabm on ${on_string}" />
+    </outputs>
+
+    <!-- TO DO: add tests - test options -->
+    <tests>
+        <test expect_num_outputs="1" > 
+            <param name="variable_metadata" value="faahKO-single-class.xset.group.retcor.group.fillPeaks.variableMetadata.tsv"/>
+            <param name="data_matrix" value="faahKO-single-class.xset.group.retcor.group.fillPeaks.dataMatrix.NAless.tsv"/>
+            <param name="sample_metadata" value="sampleMetadata.tsv"/>
+            <output name="mztabm_output" file="faahKO.mztab2"/>
+        </test>
+    </tests>
+    <!-- TO DO: add more details about the tool and its usage -->
+    <help><![CDATA[
+        **W4M to mztab converter** 
+        Converts Workflow4Metabolomics 3-table format to mzTab-M defined by mzTab-M format developed by HUPO Proteomics/Metablomocs Standard Initiative
+        (https://hupo-psi.github.io/mzTab-M/mztabm/2.1/developers/specification.html).
+        Uses API of R package RmzTabM (https://bioconductor.org/packages/rmztabm/).
+    ]]></help>
+
+    <!-- TO DO: add citation -->
+    <citations>
+        <citation type="doi">10.1021/acs.analchem.8b04310</citation>
+    </citations>
+</tool>

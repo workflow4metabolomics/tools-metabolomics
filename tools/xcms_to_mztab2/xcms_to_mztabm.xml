@@ -1,5 +1,5 @@
-<tool id="xcms_to_mztab2" name="Convert XCMS output to mzTab-M" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="21.05">
-    <description>Converts xcms output into mzTab-M format</description>
+<tool id="w4m_to_mztab2" name="Convert W4M three table output to mzTab-M" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="21.05">
+    <description>Converts W4M three table output into mzTab-M format</description>
     <macros>
         <token name="@VERSION_SUFFIX@">0</token>
         <token name="@TOOL_VERSION@">1.0.0</token>
@@ -40,9 +40,9 @@
 
         ]]></command>
     <inputs>
-        <param name="variable_metadata" type="data" format="tabular" label="xcms variable metadata file"/>
-        <param name="data_matrix" type="data" format="tabular" label="xcms data matrix file"/>
-        <param name="sample_metadata" type="data" format="tabular" label="xcms sample metadata file"/>
+        <param name="variable_metadata" type="data" format="tabular" label="variable metadata file"/>
+        <param name="data_matrix" type="data" format="tabular" label="data matrix file"/>
+        <param name="sample_metadata" type="data" format="tabular" label="sample metadata file"/>
         <param name="validate" type="select" label="Validate mzTab-M output" value="TRUE">
             <option value="TRUE">TRUE</option>
             <option value="FALSE">FALSE</option>
@@ -74,10 +74,10 @@
         </conditional>
     </inputs>
     <outputs>
-        <data name="mztabm_output" format="mztab2" label="xcms_to_mztabm on ${on_string}" />
+        <data name="mztabm_output" format="mztab2" label="w4m_to_mztabm on ${on_string}" />
     </outputs>
 
-    <!-- TO DO: add tests - validate against a valid mztab-m output -->
+    <!-- TO DO: add tests - test options -->
     <tests>
         <test expect_num_outputs="1" > 
             <param name="variable_metadata" value="faahKO-single-class.xset.group.retcor.group.fillPeaks.variableMetadata.tsv"/>
@@ -86,10 +86,10 @@
             <output name="mztabm_output" file="faahKO.mztab2"/>
         </test>
     </tests>
-    <!-- TO DO: add more details about the tool and its usage, CORRECT INFORMATION -->
+    <!-- TO DO: add more details about the tool and its usage -->
     <help><![CDATA[
-        **xcms to mztab converter** 
-        Converts xmcs 3-table output to mzTab-M format defined by mzTab-M format developed by HUPO Proteomics/Metablomocs Standard Initiative
+        **W4M to mztab converter** 
+        Converts Workflow4Metabolomics 3-table format to mzTab-M defined by mzTab-M format developed by HUPO Proteomics/Metablomocs Standard Initiative
         (https://hupo-psi.github.io/mzTab-M/mztabm/2.1/developers/specification.html).
         Uses API of R package RmzTabM (https://bioconductor.org/packages/rmztabm/).
     ]]></help>

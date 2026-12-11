@@ -2,19 +2,19 @@
 # install.packages("BiocManager")
 
 #!/usr/bin/env Rscript
-## xcms_to_mztabm.R -- convert the three W4M/xcms tabular outputs into one
+## w4m_to_mztabm.R -- convert the three W4M tabular outputs into one
 ## mzTab-M 2.1 file (profile M+F: metadata + small molecule features).
 ##
 # Requires R >= 4.5, Bioconductor 3.24:
 # BiocManager::install(c("SummarizedExperiment", "RmzTabM"))
 
 ## Usage:
-##   Rscript xcms_to_mztabm.R \
+##   Rscript w4m_to_mztabm.R \
 ##     --variable_metadata variableMetadata.tsv \
 ##     --data_matrix       dataMatrix.tsv \
 ##     --sample_metadata   sampleMetadata.tsv \
 ##     --output            result.mztab \
-##     [--mztab_id xcms-export] [--xcms_version 4.4.0] \
+##     [--mztab_id w4m-export] [--sw_tool <????> #TODO] \
 ##     [--factor_mode auto|column|none] [--factor_col <column>] \
 ##     [--polarity positive] [--ms_run_col "Raw file"] [--validate FALSE]
 
@@ -94,7 +94,7 @@ read_w4m_table <- function(path) {
 ## ---------------------------------------------------------------------------
 
 args <- parse_args(commandArgs(trailingOnly = TRUE), defaults = list(
-    mztab_id = "xcms-export", xcms_version = "", factor_mode = "auto",
+    mztab_id = "w4m-export", factor_mode = "auto",
     factor_col = "", polarity = "positive", ms_run_col = "",
     validate = "FALSE"))
 
@@ -213,10 +213,10 @@ mzt <- MzTabM(se,
               smfCols. = smf_cols,
               assayName = "raw_filled")
 
-if (nzchar(args$xcms_version))
+if (nzchar(args$sw_tool))
     mzt <- setMtdField(mzt, field = "software",
-                       value = sprintf("[MS, MS:1001582, XCMS, %s]",
-                                       args$xcms_version))
+                       value = sprintf("[MS, MS:1001582, %s]",
+                                       args$sw_tool))
 
 ## small_molecule_feature-quantification_unit is required for profile M+F;
 ## only set it if MzTabM() did not already populate it.
@@ -233,9 +233,9 @@ if (is.na(qunit))
 ## ---------------------------------------------------------------------------
 
 comments <- c(
-    "Created by xcms_to_mztabm.R from W4M/xcms tabular outputs",
-    paste("XCMS version:",
-          if (nzchar(args$xcms_version)) args$xcms_version else "not reported"))
+    "Created by w4m_to_mztabm.R from W4M tabular outputs",
+    paste("W4M tool:",
+          if (nzchar(args$sw_tool)) args$sw_tool else "not reported"))
 
 out_path <- args$output
 ## writeMzTabM() appends ".mztab" to paths not ending with it; make sure the
@@ -269,6 +269,6 @@ message("Wrote mzTab-M 2.1 (profile M+F): ", nrow(smf(mzt)),
 #   --data_matrix       test-data/faahKO-single-class.xset.group.retcor.group.fillPeaks.dataMatrix.NAless.tsv \
 #   --sample_metadata   test-data/sampleMetadata.tsv \
 #   --output            test-data/faahKO.mztab \
-#   --mztab_id faahKO-W4M --xcms_version 3.12.0 --factor_mode auto --validate TRUE
+#   --mztab_id faahKO-W4M --sw_tool <????-need to extract from file name?> #TODO --factor_mode auto --validate TRUE
 # With an explicit factor column (data_column passes its index):
 #   Rscript converter.R ... --factor_mode column --factor_col 2

@@ -4,6 +4,10 @@
         <import>macros.xml</import>
         <import>macros_xcms.xml</import>
     </macros>
+    <edam_operations>
+        <edam_operation>operation_3215</edam_operation> <!-- Peak detection -->
+    </edam_operations>
+
     <expand macro="xrefs"/>
     <expand macro="requirements"/>
     <required_files>

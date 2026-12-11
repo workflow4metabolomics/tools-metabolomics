@@ -4,6 +4,10 @@
         <import>macros.xml</import>
         <import>macros_xcms.xml</import>
     </macros>
+    <edam_operations>
+        <edam_operation>operation_3436</edam_operation> <!-- Aggregation -->
+    </edam_operations>
+
     <expand macro="xrefs"/>
     <expand macro="requirements"/>
     <required_files>

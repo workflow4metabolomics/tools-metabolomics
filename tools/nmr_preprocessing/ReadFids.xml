@@ -4,6 +4,10 @@
     <macros>
        <import>macros.xml</import>
     </macros>
+    <edam_topics>
+        <edam_topic>topic_0593</edam_topic> <!-- NMR -->
+    </edam_topics>
+
     
     <expand macro="requirements"/>
 

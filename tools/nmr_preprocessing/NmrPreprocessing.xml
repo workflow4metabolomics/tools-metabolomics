@@ -1,4 +1,4 @@
-<tool id="NMR_Preprocessing" name="NMR_Preprocessing" version="@WRAPPER_VERSION@+galaxy2">
+<tool id="NMR_Preprocessing" name="NMR_Preprocessing" version="@WRAPPER_VERSION@+galaxy3">
     <description> Preprocessing of 1D NMR spectra </description>
 
     <macros>

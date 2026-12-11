@@ -1,4 +1,4 @@
-<tool id="normalization" name="Normalization" version="1.0.7+galaxy2">
+<tool id="normalization" name="Normalization" version="1.0.7+galaxy3">
 
     <description> Normalization of (preprocessed) spectra </description>
     <edam_operations>

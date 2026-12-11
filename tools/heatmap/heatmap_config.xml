@@ -1,5 +1,9 @@
 <tool id="Heatmap" name="Heatmap" version="2.2.2+galaxy1" profile="21.09">
   <description>Heatmap of the dataMatrix</description>
+  <edam_operations>
+      <edam_operation>operation_0531</edam_operation> <!-- Heat map generation -->
+  </edam_operations>
+
   <creator>
     <person givenName="Etienne" familyName="Thevenot" />
     <organization name="CEA, LIST, MetaboHUB Paris" />

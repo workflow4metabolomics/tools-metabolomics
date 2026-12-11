@@ -1,4 +1,4 @@
-<tool id="correlation_analysis" name="Metabolites Correlation Analysis" version="1.0.1+galaxy2" >
+<tool id="correlation_analysis" name="Metabolites Correlation Analysis" version="1.0.1+galaxy3" >
 
     <description>to highlight ion correlations considering PC-groups</description>
     <edam_topics>

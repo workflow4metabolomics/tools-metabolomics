@@ -3,6 +3,10 @@
   <macros>
     <token name="@VERSION_SUFFIX@">0</token>
   </macros>
+  <edam_topics>
+      <edam_topic>topic_3391</edam_topic> <!-- Omics -->
+  </edam_topics>
+
   <requirements>
     <requirement type="package" version="1.1_5">r-batch</requirement>
     <requirement type="package" version="1.38.0">bioconductor-biosigner</requirement>

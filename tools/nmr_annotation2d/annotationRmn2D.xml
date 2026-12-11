@@ -1,5 +1,11 @@
 <tool id="2DNmrAnnotation" name="2DNMRAnnotation" version="2.0.0+galaxy3" profile="20.09">
     <description>Annotation of complex mixture bidimensional NMR spectra</description>
+    <edam_topics>
+        <edam_topic>topic_0593</edam_topic> <!-- NMR -->
+    </edam_topics>
+    <edam_operations>
+        <edam_operation>operation_3215</edam_operation> <!-- Peak detection -->
+    </edam_operations>
 
     <requirements>
         <requirement type="package" version="1.1_5">r-batch</requirement>

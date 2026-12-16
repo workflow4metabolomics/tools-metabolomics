@@ -1,273 +1,233 @@
-################################################################################################
-# SPECTRA BUCKETING AND INTEGRATION FROM RAW BRUKER FILES                                      #
-# User : Galaxy                                                                                #
-# Original data : --                                                                           #
-# Starting date : 20-10-2014                                                                   #
-# Version 1 : 18-12-2014                                                                       #
-# Version 2 : 07-01-2015                                                                       #
-# Version 3 : 24-10-2016                                                                       #
-#                                                                                              #
-# Input files : modification on october 2016                                                   #
-#   - Raw bruker files included in user-defined fileName                                      #
-#   - Preprocessed files (alignment, ...) included in p x n dataframe                          #
-################################################################################################
-NmrBucketing <- function(fileType,fileName,leftBorder = 10.0,rightBorder = 0.5,bucketSize = 0.04,exclusionZones,
-                         exclusionZonesBorders=NULL,graph=c("None","Overlay","One_per_individual"),
-                         nomFichier,savLog.txtC = NULL) 
-{
-  ## Option
-  ##---------------
-  strAsFacL <- options()$stringsAsFactors
-  options(stingsAsFactors = FALSE)
-  options(warn = -1)
-  
-  
-  ## Constants
-  ##---------------
-  topEnvC <- environment()
-  flgC <- "\n"
-  
-  ## Log file (in case of integration into Galaxy)
-  ##----------------------------------------------
-  if(!is.null(savLog.txtC))
-    sink(savLog.txtC, append = TRUE)
-  
-  ## Functions definition
-  ##---------------------  
-    ## RAW BRUKER FILE READING FUNCTION
-  NmRBrucker_read <- function(DataDir,SampleSpectrum)
-  {
-    
-    bruker.get_param <- function (ACQ,paramStr)
-    {
-      regexpStr <- paste("^...",paramStr,"=",sep="")
-      as.numeric(gsub("^[^=]+= ","" ,ACQ[which(simplify2array(regexpr(regexpStr,ACQ))>0)]))
-    }
-    
-    ACQFILE <- "acqus"
-    SPECFILE <- paste(DataDir,"/1r",sep="")
-    PROCFILE <- paste(DataDir,"/procs",sep="")
-    
-    ACQ <- readLines(ACQFILE)
-    TD      <- bruker.get_param(ACQ,"TD")
-    SW      <- bruker.get_param(ACQ,"SW")
-    SWH     <- bruker.get_param(ACQ,"SW_h")
-    DTYPA   <- bruker.get_param(ACQ,"DTYPA")
-    BYTORDA <- bruker.get_param(ACQ,"BYTORDA")
-    #ENDIAN = ifelse( BYTORDA==0, "little", "big")
-    ENDIAN <- "little"
-    SIZE = ifelse( DTYPA==0, 4, 8)
-    
-    PROC <- readLines(PROCFILE)
-    OFFSET <- bruker.get_param(PROC,"OFFSET")
-    SI <- bruker.get_param(PROC,"SI")
-    
-    to.read = file(SPECFILE,"rb")
-    maxTDSI = max(TD,SI)
-    #  signal<-rev(readBin(to.read, what="int",size=SIZE, n=TD, signed = TRUE, endian = ENDIAN))
-    signal<-rev(readBin(to.read, what="int",size=SIZE, n=maxTDSI, signed = TRUE, endian = ENDIAN))
-    close(to.read)
-    
-    td <- length(signal)
-    
-    #  dppm <- SW/(TD-1)
-    dppm <- SW/(td-1)
-    pmax <- OFFSET
-    pmin <- OFFSET - SW
-    ppmseq <- seq(from=pmin, to=pmax, by=dppm)
-    signal <- 100*signal/max(signal)
-    
-    SampleSpectrum <- cbind(ppmseq,signal)
-    return(SampleSpectrum)
-  }
-  
-    ## SPECTRUM BUCKETING
-  NmrBrucker_bucket <- function(spectrum)
-  {
-    # Initialisations
-    b <- 1
-    j <- 1
-    # Variable number
-    J <- round((spectrum[1,1]-spectrum[dim(spectrum)[1],1])/bucketSize)
-    f.bucket <- matrix(rep(0,J*2),ncol=2)
-    colnames(f.bucket) <- c("Bucket",FileNames[i])
-    
-    
-    # Data bucketing
-    while (j < dim(spectrum)[1])
-    {
-      # chemical shift
-      BUB <- spectrum[j,1]
-      
-      # In zone exclusion?
-      exclusion.in <- FALSE
-      if (!is.null(exclusionZonesBorders))
-      {
-        for (k in 1:nrow(exclusion.zone.m))
-             if (BUB <= exclusion.zone.m[k,1] && exclusion.zone.m[k,2] < BUB)
-                 exclusion.in <- TRUE
-      }
+# NMR spectra bucketing and integration functions for the NMR_Bucketing Galaxy
+# tool.
 
-      if (exclusion.in)
-      {
-        # Bucketing
-        {
-          BLB <- BUB - bucketSize
-          bucket <- spectrum[j,]
-          while (j < dim(spectrum)[1] && spectrum[j,1] > BLB)
-          {
-            j <- j + 1
-            if (spectrum[j,1] > BLB)
-              bucket <- rbind(bucket,spectrum[j,])
-          }
-          
-          f.bucket[b,] <- c(round(mean(bucket[,1]),3),0)
-          
-          # Next bucket boundary
-          BUB <- spectrum[j,1]
-          b <- b + 1
-        }
-      }
-      
-      if (!exclusion.in)
-        # Bucketing
-      {
-        BLB <- BUB - bucketSize
-        bucket <- spectrum[j,]
-        while (j < dim(spectrum)[1] && spectrum[j,1] > BLB)
-        {
-          j <- j + 1
-          if (spectrum[j,1] > BLB)
-            bucket <- rbind(bucket,spectrum[j,])
-        }
-        
-        # Integration (trapezoid method)
-        s <- cumtrapz(bucket[,1],bucket[,2])
-        f.bucket[b,] <- c(round(mean(bucket[,1]),3),abs(s[length(s)][[1]]))
-        
-        # Next bucket boundary
-        BUB <- spectrum[j,1]
-        b <- b + 1
-      }
-    }
-    return(f.bucket)
-  }
-  
-  # Exclusion zones
-  if (!is.null(exclusionZonesBorders))
-  {
-    exclusion.zone.m <- matrix(exclusionZonesBorders[[1]],nrow=1)
-    if (length(exclusionZonesBorders) > 1)
-      for (k in 2:length(exclusionZonesBorders))
-        exclusion.zone.m <- rbind(exclusion.zone.m,exclusionZonesBorders[[k]])
-  }
-  
-  ## CHANGES
-    ## Inputs from zip or library (raw files)
-  if (fileType == "zip")
-  {
-      # File names
-    FileNames <- list.files(fileName)
-    n <- length(FileNames)
-    
-    # Reading and Bucketing
-    fileName <- paste(fileName,"/",sep="")
-  
-    i <- 1
-    while (i <= n)
-    {
-      # File reading
-      SampleDir <- paste(fileName,FileNames[i],"/1/",sep="")
-      setwd(SampleDir)
-      DataDir <- "pdata/1"
-  
-      rawSpectrum <- NmRBrucker_read(DataDir,rawSpectrum)
-  
-      orderedSpectrum <- rawSpectrum[order(rawSpectrum[,1],decreasing=T), ]
-      
-      # Removal of chemical shifts > leftBorder or < rightBorder boundaries
-      truncatedSpectrum <- orderedSpectrum[orderedSpectrum[,1] < leftBorder & orderedSpectrum[,1] > rightBorder, ]
-      truncatedSpectrum[,1] <- round(truncatedSpectrum[,1],3)
-      
-      # Bucketing
-      spectrum.bucket <- NmrBrucker_bucket(truncatedSpectrum)
-      ppm <- spectrum.bucket[,1]
-      
-      # spectrum Concatenation
-      if (i == 1)
-        bucketedSpectra <- spectrum.bucket
-      if (i > 1)
-        bucketedSpectra <- cbind(bucketedSpectra,spectrum.bucket[,2])
-      colnames(bucketedSpectra)[i+1] <- FileNames[i]
-      
-      # Next sample
-      rm(spectrum.bucket)
-      i <- i +1
-    }
-    # Directory
-    cd(fileName)  
-  }
-  
-  ## Inputs from dataset (preprocessed files)
-  if (fileType=="tsv")
-  {
-    FileNames <- colnames(fileName)
-    n <- length(FileNames)
-    
-    for (i in 1:ncol(fileName))
-    {
-      orderedSpectrum <- cbind(as.numeric(rownames(fileName)),fileName[,i])
-      orderedSpectrum <- orderedSpectrum[order(orderedSpectrum[,1],decreasing=T), ]
-      
-      truncatedSpectrum <- orderedSpectrum[orderedSpectrum[,1] < leftBorder & orderedSpectrum[,1] > rightBorder, ]
-      truncatedSpectrum[,1] <- round(truncatedSpectrum[,1],3)
-      
-      # Bucketing
-      spectrum.bucket <- NmrBrucker_bucket(truncatedSpectrum)
-      ppm <- spectrum.bucket[,1]
-      
-      # spectrum Concatenation
-      if (i == 1)
-        bucketedSpectra <- spectrum.bucket
-      if (i > 1)
-        bucketedSpectra <- cbind(bucketedSpectra,spectrum.bucket[,2])
-      colnames(bucketedSpectra)[i+1] <- colnames(fileName)[i]
-    }
-  }
-  
-  identifiants <- gsub("([- , * { } | \\[ ])","_",colnames(bucketedSpectra)[-1])
-  colnames(bucketedSpectra) <- c(colnames(bucketedSpectra)[1],identifiants)
-
-  bucketedSpectra <- bucketedSpectra[bucketedSpectra[,1]!=0,]
-  rownames(bucketedSpectra) <- paste("B",bucketedSpectra[,1],sep="")
-  bucketedSpectra <- bucketedSpectra[,-1]
-  
-  # Metadata matrice outputs
-  sampleMetadata <- data.frame(1:n)
-  rownames(sampleMetadata) <- colnames(bucketedSpectra)
-  colnames(sampleMetadata) <- "SampleOrder"
-  
-  variableMetadata <- data.frame(1:nrow(bucketedSpectra))
-  rownames(variableMetadata) <- rownames(bucketedSpectra)
-  colnames(variableMetadata) <- "VariableOrder"
-
-
-  return(list(bucketedSpectra,sampleMetadata,variableMetadata,ppm)) # ,truncatedSpectrum_matrice
+bruker_get_param <- function(acq_lines, param) {
+    pattern <- paste0("^...", param, "=")
+    matches <- acq_lines[which(simplify2array(regexpr(pattern, acq_lines)) > 0)]
+    as.numeric(gsub("^[^=]+= ", "", matches))
 }
 
+read_bruker_spectrum <- function(sample_dir) {
+    acq_file <- file.path(sample_dir, "acqus")
+    proc_dir <- file.path(sample_dir, "pdata", "1")
+    spec_file <- file.path(proc_dir, "1r")
+    proc_file <- file.path(proc_dir, "procs")
 
-#################################################################################################################
-## Typical function call
-#################################################################################################################
-## StudyDir <- "K:/PROJETS/Metabohub/Bruker/Tlse_BPASourisCerveau/"
-## upper <- 9.5
-## lower <- 0.8
-## bucket.width <- 0.01
-## exclusion <- TRUE
-## exclusion.zone <- list(c(5.1,4.5))
-## graphique <- "Overlay"
-## nomFichier <- "Tlse_BPASourisCerveau_NmrBucketing_graph.pdf"
-## tlse_cerveaupnd21.bucket <- NmrBucketing(StudyDir,upper,lower,bucket.width,exclusion,exclusion.zone,graphique,nomFichier)
-## write.table(tlse_cerveaupnd21.bucket,file=paste(StudyDir,"Tlse_BPASourisCerveau_NmrBucketing_dataMatrix.tsv",sep=""),
-##             quote=FALSE,row.nmaes=FALSE,sep="\t")
-#################################################################################################################
+    acq <- readLines(acq_file)
+    td <- bruker_get_param(acq, "TD")
+    sw <- bruker_get_param(acq, "SW")
+    dtypa <- bruker_get_param(acq, "DTYPA")
+    byte_order <- "little"
+    size <- ifelse(dtypa == 0, 4, 8)
+
+    proc <- readLines(proc_file)
+    offset <- bruker_get_param(proc, "OFFSET")
+    si <- bruker_get_param(proc, "SI")
+
+    to_read <- file(spec_file, "rb")
+    on.exit(close(to_read), add = TRUE)
+    max_td_si <- max(td, si)
+    signal <- rev(readBin(to_read, what = "int", size = size, n = max_td_si, signed = TRUE,
+        endian = byte_order))
+
+    n_points <- length(signal)
+    dppm <- sw/(n_points - 1)
+    ppm_seq <- seq(from = offset - sw, to = offset, by = dppm)
+    signal <- 100 * signal/max(signal)
+    cbind(ppm_seq, signal)
+}
+
+bucket_spectrum <- function(spectrum, bucket_size, exclusion_zone_matrix = NULL,
+    sample_name = "Bucket") {
+    b <- 1
+    j <- 1
+    n_buckets <- round((spectrum[1, 1] - spectrum[dim(spectrum)[1], 1])/bucket_size)
+    f_bucket <- matrix(rep(0, n_buckets * 2), ncol = 2)
+    colnames(f_bucket) <- c("Bucket", sample_name)
+
+    while (j < dim(spectrum)[1]) {
+        bub <- spectrum[j, 1]
+
+        exclusion_in <- FALSE
+        if (!is.null(exclusion_zone_matrix)) {
+            for (k in seq_len(nrow(exclusion_zone_matrix))) {
+                if (bub <= exclusion_zone_matrix[k, 1] && exclusion_zone_matrix[k,
+                  2] < bub) {
+                  exclusion_in <- TRUE
+                }
+            }
+        }
+
+        blb <- bub - bucket_size
+        bucket <- spectrum[j, ]
+        while (j < dim(spectrum)[1] && spectrum[j, 1] > blb) {
+            j <- j + 1
+            if (spectrum[j, 1] > blb) {
+                bucket <- rbind(bucket, spectrum[j, ])
+            }
+        }
+
+        if (exclusion_in) {
+            integral <- 0
+        } else {
+            s <- pracma::cumtrapz(bucket[, 1], bucket[, 2])
+            integral <- abs(s[length(s)][[1]])
+        }
+        f_bucket[b, ] <- c(round(mean(bucket[, 1]), 3), integral)
+        b <- b + 1
+    }
+    f_bucket
+}
+
+process_bruker_zip <- function(zipfile, left_border, right_border, bucket_size, exclusion_zone_matrix = NULL) {
+    extraction_dir <- tempfile("nmr_bucketing_")
+    dir.create(extraction_dir, recursive = TRUE)
+    on.exit(unlink(extraction_dir, recursive = TRUE), add = TRUE)
+
+    unzip(zipfile, exdir = extraction_dir)
+    top_dirs <- list.dirs(extraction_dir, recursive = FALSE, full.names = TRUE)
+    root_dir <- if (length(top_dirs) == 1)
+        top_dirs[[1]] else extraction_dir
+    entries <- list.files(root_dir, full.names = FALSE)
+    sample_names <- entries[dir.exists(file.path(root_dir, entries))]
+
+    bucketed_spectra <- NULL
+    ppm <- NULL
+    for (i in seq_along(sample_names)) {
+        sample_dir <- file.path(root_dir, sample_names[[i]], "1")
+        raw_spectrum <- read_bruker_spectrum(sample_dir)
+        ordered_spectrum <- raw_spectrum[order(raw_spectrum[, 1], decreasing = TRUE),
+            , drop = FALSE]
+        truncated_spectrum <- ordered_spectrum[ordered_spectrum[, 1] < left_border &
+            ordered_spectrum[, 1] > right_border, , drop = FALSE]
+        truncated_spectrum[, 1] <- round(truncated_spectrum[, 1], 3)
+        spectrum_bucket <- bucket_spectrum(truncated_spectrum, bucket_size, exclusion_zone_matrix,
+            sample_names[[i]])
+        ppm <- spectrum_bucket[, 1]
+        if (i == 1) {
+            bucketed_spectra <- spectrum_bucket
+        } else {
+            bucketed_spectra <- cbind(bucketed_spectra, spectrum_bucket[, 2])
+        }
+        colnames(bucketed_spectra)[i + 1] <- sample_names[[i]]
+    }
+    list(bucketedSpectra = bucketed_spectra, ppm = ppm)
+}
+
+process_tsv_spectra <- function(tsvfile, left_border, right_border, bucket_size,
+    exclusion_zone_matrix = NULL) {
+    spectra <- read.table(tsvfile, check.names = FALSE, header = TRUE, sep = "\t")
+    sample_names <- colnames(spectra)
+    bucketed_spectra <- NULL
+    ppm <- NULL
+    for (i in seq_len(ncol(spectra))) {
+        ordered_spectrum <- cbind(as.numeric(rownames(spectra)), spectra[, i])
+        ordered_spectrum <- ordered_spectrum[order(ordered_spectrum[, 1], decreasing = TRUE),
+            , drop = FALSE]
+        truncated_spectrum <- ordered_spectrum[ordered_spectrum[, 1] < left_border &
+            ordered_spectrum[, 1] > right_border, , drop = FALSE]
+        truncated_spectrum[, 1] <- round(truncated_spectrum[, 1], 3)
+        spectrum_bucket <- bucket_spectrum(truncated_spectrum, bucket_size, exclusion_zone_matrix,
+            sample_names[[i]])
+        ppm <- spectrum_bucket[, 1]
+        if (i == 1) {
+            bucketed_spectra <- spectrum_bucket
+        } else {
+            bucketed_spectra <- cbind(bucketed_spectra, spectrum_bucket[, 2])
+        }
+        colnames(bucketed_spectra)[i + 1] <- sample_names[[i]]
+    }
+    list(bucketedSpectra = bucketed_spectra, ppm = ppm)
+}
+
+NmrBucketing <- function(input_file, input_type = c("zip", "tsv"), left_border = 10,
+    right_border = 0.5, bucket_size = 0.04, exclusion_zones_borders = NULL) {
+    input_type <- match.arg(input_type)
+
+    exclusion_zone_matrix <- NULL
+    if (!is.null(exclusion_zones_borders)) {
+        exclusion_zone_matrix <- do.call(rbind, lapply(exclusion_zones_borders, function(x) matrix(as.numeric(x),
+            nrow = 1)))
+    }
+
+    if (input_type == "zip") {
+        result <- process_bruker_zip(input_file, left_border, right_border, bucket_size,
+            exclusion_zone_matrix)
+    } else {
+        result <- process_tsv_spectra(input_file, left_border, right_border, bucket_size,
+            exclusion_zone_matrix)
+    }
+
+    bucketed_spectra <- result$bucketedSpectra
+    ppm <- result$ppm
+
+    identifiers <- gsub("([- , * { } | \\[ ])", "_", colnames(bucketed_spectra)[-1])
+    colnames(bucketed_spectra) <- c(colnames(bucketed_spectra)[1], identifiers)
+
+    nonzero_buckets <- bucketed_spectra[, 1] != 0
+    bucketed_spectra <- bucketed_spectra[nonzero_buckets, , drop = FALSE]
+    ppm <- ppm[nonzero_buckets]
+    rownames(bucketed_spectra) <- paste("B", bucketed_spectra[, 1], sep = "")
+    bucketed_spectra <- bucketed_spectra[, -1, drop = FALSE]
+
+    if (nrow(bucketed_spectra) > 0) {
+        row_sums <- apply(bucketed_spectra, 1, sum)
+        nonzero_rows <- row_sums != 0
+        bucketed_spectra <- bucketed_spectra[nonzero_rows, , drop = FALSE]
+        ppm <- ppm[nonzero_rows]
+    }
+
+    sample_metadata <- data.frame(SampleOrder = seq_len(ncol(bucketed_spectra)))
+    rownames(sample_metadata) <- colnames(bucketed_spectra)
+    variable_metadata <- data.frame(VariableOrder = seq_len(nrow(bucketed_spectra)))
+    rownames(variable_metadata) <- rownames(bucketed_spectra)
+
+    list(bucketedSpectra = bucketed_spectra, sampleMetadata = sample_metadata, variableMetadata = variable_metadata,
+        ppm = ppm)
+}
+
+run_nmr_bucketing <- function(input_file, input_type = c("zip", "tsv"), bucket_width = 0.04,
+    left_border = 10, right_border = 0.5, exclusion_zones_borders = NULL, graph_type = c("None",
+        "Overlay", "One_per_individual"), ppm_precision = 2, output_data_matrix,
+    output_sample_metadata, output_variable_metadata, output_graph, output_log = NULL) {
+    input_type <- match.arg(input_type)
+    graph_type <- match.arg(graph_type)
+
+    if (!is.null(output_log)) {
+        sink(output_log)
+        on.exit(sink(), add = TRUE)
+        cat("\t PACKAGE INFO \n")
+        cat("pracma\t", as.character(packageVersion("pracma")), "\n", sep = "")
+        cat("\n")
+    }
+
+    outputs <- NmrBucketing(input_file = input_file, input_type = input_type, left_border = left_border,
+        right_border = right_border, bucket_size = bucket_width, exclusion_zones_borders = exclusion_zones_borders)
+    data_bucket <- outputs$bucketedSpectra
+    data_sample <- outputs$sampleMetadata
+    data_variable <- outputs$variableMetadata
+    ppm <- outputs$ppm
+
+    if (graph_type != "None") {
+        plot_bucketed_spectra(data_bucket = data_bucket, ppm = ppm, exclusion_zones_borders = exclusion_zones_borders,
+            graph_type = graph_type, output_graph = output_graph, ppm_precision = ppm_precision)
+    }
+
+    data_bucket_out <- cbind(rownames(data_bucket), data_bucket)
+    colnames(data_bucket_out) <- c("Bucket", colnames(data_bucket_out)[-1])
+    write.table(data_bucket_out, file = output_data_matrix, quote = FALSE, row.names = FALSE,
+        sep = "\t")
+
+    data_sample_out <- cbind(rownames(data_sample), data_sample)
+    colnames(data_sample_out) <- c("Sample", colnames(data_sample_out)[-1])
+    write.table(data_sample_out, file = output_sample_metadata, quote = FALSE, row.names = FALSE,
+        sep = "\t")
+
+    data_variable_out <- cbind(rownames(data_variable), data_variable)
+    colnames(data_variable_out) <- c("Bucket", colnames(data_variable_out)[-1])
+    write.table(data_variable_out, file = output_variable_metadata, quote = FALSE,
+        row.names = FALSE, sep = "\t")
+
+    cat("\nEnd of 'NMR bucketing' Galaxy module call: ", as.character(Sys.time()),
+        sep = "")
+}

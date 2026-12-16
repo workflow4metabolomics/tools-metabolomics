@@ -15,38 +15,38 @@
         Rscript '$__tool_directory__/NmrBucketing_wrapper.R'
 
         #if $inputs.input == "tsv_file":
-            tsvfile '$inputs.tsv_file'
+            --tsvfile '$inputs.tsv_file'
         #elif $inputs.input == "zip_file":
-            zipfile '$inputs.zip_file'
+            --zipfile '$inputs.zip_file'
         #end if
 
 
         ## Bucket width
-        bucket_width $bucket_width
+        --bucket_width $bucket_width
 
         ## Spectra borders
-        left_border $left_border
-        right_border $right_border
+        --left_border $left_border
+        --right_border $right_border
 
 
         ## Spectra representation
-        graphType $graphType
+        --graphType $graphType
+        --ppm_precision $ppm_precision
 
         ## Exclusion zone
-        zone_exclusion_choices.choice ${zone_exclusion_choices.choice}
         #if str($zone_exclusion_choices.choice) == 'yes':
             #for $i in $zone_exclusion_choices.conditions:
-                zone_exclusion_left ${i.zone_exclusion_left}
-                zone_exclusion_right ${i.zone_exclusion_right}
+                --zone_exclusion_left ${i.zone_exclusion_left}
+                --zone_exclusion_right ${i.zone_exclusion_right}
             #end for
         #end if
 
         ## Outputs
-        logOut $logOut
-        dataMatrixOut '$dataMatrixOut'
-        sampleOut '$sampleOut'
-        variableOut '$variableOut'
-        graphOut '$graphOut'
+        --logOut '$logOut'
+        --dataMatrixOut '$dataMatrixOut'
+        --sampleOut '$sampleOut'
+        --variableOut '$variableOut'
+        --graphOut '$graphOut'
     </command>
 
     <inputs>
@@ -88,6 +88,8 @@
             <option value="Overlay"> Overlay </option>
             <option value="One_per_individual"> One_per_individual </option>
         </param>
+
+        <param name="ppm_precision" label="PPM precision" type="integer" value="2" min="0" max="6" help="Number of decimal places used for chemical shift matching in graphical outputs"/>
 
     </inputs>
 

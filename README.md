@@ -1,16 +1,29 @@
 # Galaxy tools for metabolomics
 
-[![install with bioconda](https://img.shields.io/badge/install%20with-bioconda-brightgreen.svg?style=flat)](http://bioconda.github.io/recipes/bioconductor-xcms/README.html) ![Galaxy Tool Linting and Tests for push and PR](https://github.com/workflow4metabolomics/tools-metabolomics/workflows/Galaxy%20Tool%20Linting%20and%20Tests%20for%20push%20and%20PR/badge.svg)
+[![install with bioconda](https://img.shields.io/badge/install%20with-bioconda-brightgreen.svg?style=flat)](http://bioconda.github.io/recipes/bioconductor-xcms/README.html) [![Weekly global Tool Linting and Tests](https://github.com/workflow4metabolomics/tools-metabolomics/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/workflow4metabolomics/tools-metabolomics/actions/workflows/ci.yaml)
 
 ## Purpose
 This repository aims to gather tools and contributors from the metabolomics world.
 
-It is maintained by the Workflow4Metabolomics project but open to any contributors.
+It is maintained by Galaxy metabolomics community and open to any contributors.
 
 Tools themselves should stick with the [IUC](https://github.com/galaxyproject/tools-iuc) (Galaxy Intergalactic Utilities Commission) [standards and best practices](https://galaxy-iuc-standards.readthedocs.io/en/latest/)
 
-### Workflow4Metabolomics
-The [Workflow4Metabolomics](http://workflow4metabolomics.org), W4M in short, is a French infrastructure offering software tool processing, analyzing and annotating metabolomics data.
+## Team Members
+
+- Bjorn Gruening (@bgruening)
+- Gildas Le Corguillé (@lecorguille)
+- Guitton Yann (@yguitton)
+
+New team members can be suggested by a PR against this file which
+needs to be approved by a majority of the current team members.
+
+## Workflow4Metabolomics
+
+This repository was initiated by the Workflow4Metabolomics project. 
+[Workflow4Metabolomics](http://workflow4metabolomics.org), W4M in short, is a
+collective offering ressources for processing, analyzing and
+annotating metabolomic data.
 
 ## Related open source projects
 
@@ -124,6 +137,10 @@ generates an MSnExp object. This function uses the functionality
 provided by the ‘mzR’ package to access data and meta data in
 ‘mzData’, ‘mzXML’ and ‘mzML’.
 
+
+### [mz(X)MLShaper](tools/mzxmlshaper)
+The tool was created to cope with unsupported file formats that may not be read by W4M's Galaxy XCMS.
+It can be used for any purpose necessitating standardized mzML or mzXML files, be it visualization in a third-party software, local workflows or W4M XCMS workflows.  
 
 ### [nmr_annotation](tools/nmr_annotation)
 ASICS, based on a strong statistical theory, handles automatically the metabolite identification and quantification

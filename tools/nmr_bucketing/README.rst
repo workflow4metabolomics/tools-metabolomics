@@ -21,12 +21,3 @@ Changelog/News
 
 **Version 2015-01-08 - 08/01/2015**
 
-
-
-Test Status
------------
-
-Planemo test using conda: passed
-
-Planemo shed_test: passed
-

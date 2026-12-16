@@ -1,17 +1,34 @@
-<tool id="NmrBucketing" name="NMR_Bucketing" version="2.0.3">
+<tool id="NmrBucketing" name="NMR_Bucketing" version="2.0.3" profile="21.05">
 
-    <description> Bucketing and integration of NMR Bruker raw data</description>
+    <description>Bucketing and integration of NMR Bruker raw data</description>
+
+    <edam_topics>
+        <edam_topic>topic_3172</edam_topic>
+        <edam_topic>topic_0593</edam_topic>
+    </edam_topics>
+
+    <edam_operations>
+        <edam_operation>operation_3214</edam_operation>
+        <edam_operation>operation_3799</edam_operation>
+    </edam_operations>
+
+    <creator>
+        <person givenName="Marie" familyName="Tremblay-Franco" email="marie.tremblay-franco@toulouse.inra.fr"/>
+        <person givenName="Marion" familyName="Landi" email="marion.landi@clermont.inra.fr"/>
+        <person givenName="Franck" familyName="Giacomoni" email="fgiacomoni@clermont.inra.fr"/>
+    </creator>
 
     <requirements>
-	    <requirement type="package" version="1.1_4">r-batch</requirement>
-	    <requirement type="package" version="1.8.8">r-pracma</requirement>
+        <requirement type="package" version="1.8.8">r-pracma</requirement>
     </requirements>
 
-    <stdio>
-        <exit_code range="1:" level="fatal" />
-    </stdio>
+    <required_files>
+        <include path="NmrBucketing_script.R"/>
+        <include path="DrawSpec.R"/>
+        <include path="NmrBucketing_wrapper.R"/>
+    </required_files>
 
-    <command>
+    <command detect_errors="exit_code"><![CDATA[
         Rscript '$__tool_directory__/NmrBucketing_wrapper.R'
 
         #if $inputs.input == "tsv_file":
@@ -47,7 +64,7 @@
         --sampleOut '$sampleOut'
         --variableOut '$variableOut'
         --graphOut '$graphOut'
-    </command>
+    ]]></command>
 
     <inputs>
         <conditional name="inputs">
@@ -56,27 +73,27 @@
                 <option value="tsv_file">Tsv file containing preprocessed spectra (from your history)</option>
             </param>
             <when value="zip_file">
-                <param name="zip_file" type="data" format="no_unzip.zip,zip" label="Zip file" />
+                <param name="zip_file" type="data" format="zip" label="Zip file" />
             </when>
             <when value="tsv_file">
-                <param name="tsv_file" type="data" format="tabular" label="Tsv file" />
+                <param name="tsv_file" type="data" format="tabular" label="TSV file" />
             </when>
         </conditional>
 
-        <param name="bucket_width" label="Bucket width" type="float" value="0.04" help="Default value is 0.04 ppm"/>
+        <param name="bucket_width" label="Bucket width" type="float" value="0.04" min="0.001" max="1" help="Default value is 0.04 ppm"/>
 
-        <param name="left_border" label="Left Border" type="float" value="10.0" size="10" help="Default value is 10 ppm"/>
-        <param name="right_border" label="Right Border" type="float" value="0.5" size="10" help="Default value is 0.5 ppm"/>
+        <param name="left_border" label="Left Border" type="float" value="10.0" min="0" max="20" size="10" help="Default value is 10 ppm"/>
+        <param name="right_border" label="Right Border" type="float" value="0.5" min="0" max="20" size="10" help="Default value is 0.5 ppm"/>
 
         <conditional name="zone_exclusion_choices">
             <param name="choice" type="select" label="Exclusion zone(s)" help="Choose if you want to exclude particular zone(s)" >
-                <option value="yes" > yes </option>
-                <option value="no" selected="true"> no </option>
+                <option value="yes">Yes</option>
+                <option value="no" selected="true">No</option>
             </param>
             <when value="yes">
-                <repeat name="conditions" title="exclusion zones">
-                    <param name="zone_exclusion_left" label="Left exclusion zone border" type="float" value="10.0" />
-                    <param name="zone_exclusion_right" label="Right exclusion zone border" type="float" value="10.0" />
+                <repeat name="conditions" title="exclusion zones" min="1">
+                    <param name="zone_exclusion_left" label="Left exclusion zone border" type="float" value="10.0" min="0" max="20" />
+                    <param name="zone_exclusion_right" label="Right exclusion zone border" type="float" value="10.0" min="0" max="20" />
                 </repeat>
             </when>
             <when value="no">
@@ -84,9 +101,9 @@
         </conditional>
 
         <param name="graphType" label="Spectra representation" type="select" help="Select 'None' for no representation,'Overlay' to overlay all spectra on a unique chart and 'One per individual' to generate an individual chart for each observation">
-            <option value="None"> none </option>
-            <option value="Overlay"> Overlay </option>
-            <option value="One_per_individual"> One_per_individual </option>
+            <option value="None">None</option>
+            <option value="Overlay">Overlay</option>
+            <option value="One_per_individual">One_per_individual</option>
         </param>
 
         <param name="ppm_precision" label="PPM precision" type="integer" value="2" min="0" max="6" help="Number of decimal places used for chemical shift matching in graphical outputs"/>
@@ -94,9 +111,17 @@
     </inputs>
 
     <outputs>
-		<data format="txt" name="logOut" label="${tool.name}_log" />
-        <data format="tabular" name="sampleOut" label="${tool.name}_sampleMetadata" />
-        <data format="tabular" name="variableOut" label="${tool.name}_variableMetadata" />
+        <data format="txt" name="logOut" label="${tool.name}_log" hidden="true" />
+        <data format="tabular" name="sampleOut" label="${tool.name}_sampleMetadata">
+            <actions>
+                <action name="column_names" type="metadata" default="Sample,SampleOrder" />
+            </actions>
+        </data>
+        <data format="tabular" name="variableOut" label="${tool.name}_variableMetadata">
+            <actions>
+                <action name="column_names" type="metadata" default="Bucket,VariableOrder" />
+            </actions>
+        </data>
         <data format="tabular" name="dataMatrixOut" label="${tool.name}_bucketedData" />
         <data format="pdf" name="graphOut" label="${tool.name}_spectra" >
             <filter> graphType != "None" </filter>
@@ -123,11 +148,6 @@
     </tests>
 
     <help>
-
-.. class:: infomark
-
-**Authors** Marie Tremblay-Franco (marie.tremblay-franco@toulouse.inra.fr), Marion Landi (marion.landi@clermont.inra.fr) and Franck Giacomoni (fgiacomoni@clermont.inra.fr)
-
 
 =============
 NMR Bucketing
@@ -268,34 +288,6 @@ Under construction
 
 .. image:: ./static/images/Mth_Travaux.png
 :width: 100
-
----------------------------------------------------
-
-Changelog/News
---------------
-
-**Version 2.0.3 - 25/09/2018**
-
-- Removal of zero's for normalisation
-
-**Version 2.0.2 - 21/04/2017**
-
-- IMPROVEMENT: Add “zoomed” representations of bucketed spectra, depending on exclusion zone borders
-
-**Version 1.0.3 - 24/10/2016**
-
-- ENHANCEMENT: add possibility of bucketing processed files (upstream tools)
-
-**Version 1.0.2 - 12/08/2016**
-
-- ENHANCEMENT: x-axis customization: add chemical shift labels
-
-**Version 1.0.1 - 04/04/2016**
-
-- TEST: refactoring to pass planemo test using conda dependencies
-
-
-**Version 2015-01-08 - 08/01/2015**
 
     </help>
     <citations>

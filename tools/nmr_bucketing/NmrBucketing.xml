@@ -130,20 +130,46 @@
 
     <tests>
         <test>
-            <param name="inputs|input" value="zip_file" />
-            <param name="inputs|zip_file" value="MTBLS1.zip"  ftype="zip" />
+            <conditional name="inputs">
+                <param name="input" value="zip_file" />
+                <param name="zip_file" value="test_bruker.zip" ftype="zip" />
+            </conditional>
             <param name="bucket_width" value="0.01" />
             <param name="left_border" value="9.3" />
             <param name="right_border" value="0.8" />
-            <param name="zone_exclusion_choices|choice" value="yes" />
-            <param name="zone_exclusion_choices|conditions_0|zone_exclusion_left" value="6.0" />
-            <param name="zone_exclusion_choices|conditions_0|zone_exclusion_right" value="4.24" />
-            <param name="zone_exclusion_choices|conditions_1|zone_exclusion_left" value="3.99" />
-            <param name="zone_exclusion_choices|conditions_1|zone_exclusion_right" value="3.19" />
+            <conditional name="zone_exclusion_choices">
+                <param name="choice" value="yes" />
+                <repeat name="conditions">
+                    <param name="zone_exclusion_left" value="6.0" />
+                    <param name="zone_exclusion_right" value="4.24" />
+                </repeat>
+                <repeat name="conditions">
+                    <param name="zone_exclusion_left" value="3.99" />
+                    <param name="zone_exclusion_right" value="3.19" />
+                </repeat>
+            </conditional>
             <param name="graphType" value="Overlay" />
-            <output name="dataMatrixOut" file="MTBLS1_bucketedData.tabular" />
-            <output name="sampleOut" file="MTBLS1_sampleMetadata.tabular" />
-            <output name="variableOut" file="MTBLS1_variableMetadata.tabular" />
+            <param name="ppm_precision" value="2" />
+            <output name="dataMatrixOut" file="expected_bucketedData.tabular" />
+            <output name="sampleOut" file="expected_sampleMetadata.tabular" />
+            <output name="variableOut" file="expected_variableMetadata.tabular" />
+        </test>
+        <test>
+            <conditional name="inputs">
+                <param name="input" value="tsv_file" />
+                <param name="tsv_file" value="test_spectra.tsv" ftype="tabular" />
+            </conditional>
+            <param name="bucket_width" value="0.04" />
+            <param name="left_border" value="9.0" />
+            <param name="right_border" value="0.5" />
+            <conditional name="zone_exclusion_choices">
+                <param name="choice" value="no" />
+            </conditional>
+            <param name="graphType" value="None" />
+            <param name="ppm_precision" value="2" />
+            <output name="dataMatrixOut" file="expected_tsv_bucketedData.tabular" />
+            <output name="sampleOut" file="expected_tsv_sampleMetadata.tabular" />
+            <output name="variableOut" file="expected_tsv_variableMetadata.tabular" />
         </test>
     </tests>
 

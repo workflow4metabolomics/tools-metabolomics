@@ -1,6 +1,11 @@
 # NMR spectra bucketing and integration functions for the NMR_Bucketing Galaxy
 # tool.
 
+round_ppm <- function(x, digits = 3) {
+    factor <- 10^digits
+    sign(x) * floor(abs(x) * factor + 0.5 + 1e-9) / factor
+}
+
 bruker_get_param <- function(acq_lines, param) {
     pattern <- paste0("^...", param, "=")
     matches <- acq_lines[which(simplify2array(regexpr(pattern, acq_lines)) > 0)]
@@ -79,7 +84,7 @@ bucket_spectrum <- function(
             s <- pracma::cumtrapz(bucket[, 1], bucket[, 2])
             integral <- abs(s[length(s)][[1]])
         }
-        f_bucket[b, ] <- c(round(mean(bucket[, 1]), 3), integral)
+        f_bucket[b, ] <- c(round_ppm(mean(bucket[, 1]), 3), integral)
         b <- b + 1
     }
     f_bucket
@@ -110,7 +115,7 @@ process_bruker_zip <- function(zipfile, left_border, right_border, bucket_size, 
         ]
         truncated_spectrum <- ordered_spectrum[ordered_spectrum[, 1] < left_border &
             ordered_spectrum[, 1] > right_border, , drop = FALSE]
-        truncated_spectrum[, 1] <- round(truncated_spectrum[, 1], 3)
+        truncated_spectrum[, 1] <- round_ppm(truncated_spectrum[, 1], 3)
         spectrum_bucket <- bucket_spectrum(
             truncated_spectrum, bucket_size, exclusion_zone_matrix,
             sample_names[[i]]
@@ -141,7 +146,7 @@ process_tsv_spectra <- function(
         ]
         truncated_spectrum <- ordered_spectrum[ordered_spectrum[, 1] < left_border &
             ordered_spectrum[, 1] > right_border, , drop = FALSE]
-        truncated_spectrum[, 1] <- round(truncated_spectrum[, 1], 3)
+        truncated_spectrum[, 1] <- round_ppm(truncated_spectrum[, 1], 3)
         spectrum_bucket <- bucket_spectrum(
             truncated_spectrum, bucket_size, exclusion_zone_matrix,
             sample_names[[i]]

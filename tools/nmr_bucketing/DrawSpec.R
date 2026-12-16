@@ -1,6 +1,8 @@
-drawSpec <- function(X, startP = -1, endP = -1, groupLabel = NULL, useLog = -1, highBound = Inf,
-    lowBound = -Inf, xlab = "index", ylab = "intensity", main = NULL, nAxisPos = 4,
-    offside = 0) {
+drawSpec <- function(
+  X, startP = -1, endP = -1, groupLabel = NULL, useLog = -1, highBound = Inf,
+  lowBound = -Inf, xlab = "index", ylab = "intensity", main = NULL, nAxisPos = 4,
+  offside = 0
+) {
     group_label_name <- groupLabel
     X <- as.data.frame(X)
     X <- as.matrix(X)
@@ -36,9 +38,11 @@ drawSpec <- function(X, startP = -1, endP = -1, groupLabel = NULL, useLog = -1, 
         yn <- log(yn)
     }
     if (length(yn) > ncol(X)) {
-        plot(yn[1, ], ylim = c(min(yn), max(yn)), type = "n", ylab = ylab, xlab = xlab,
-            main = main, xaxt = "n")
-        tempVal <- trunc(length(GraphRange)/nAxisPos)
+        plot(yn[1, ],
+            ylim = c(min(yn), max(yn)), type = "n", ylab = ylab, xlab = xlab,
+            main = main, xaxt = "n"
+        )
+        tempVal <- trunc(length(GraphRange) / nAxisPos)
         xPos <- c(0:nAxisPos) * tempVal
         axis(1, at = xPos, labels = colnames(X)[xPos + startP + offside])
         for (i in seq_len(length(levels(groupLabel)))) {
@@ -50,14 +54,18 @@ drawSpec <- function(X, startP = -1, endP = -1, groupLabel = NULL, useLog = -1, 
         }
         if (!is.null(group_label_name)) {
             legendPos <- "topleft"
-            legend(legendPos, group_label_name, col = seq_along(levels(groupLabel)),
-                text.col = "black", pch = c(19, 19), bg = "gray90")
+            legend(legendPos, group_label_name,
+                col = seq_along(levels(groupLabel)),
+                text.col = "black", pch = c(19, 19), bg = "gray90"
+            )
         }
     }
     if (length(yn) == ncol(X)) {
-        plot(yn, ylim = c(min(yn), max(yn)), type = "n", ylab = ylab, xlab = xlab,
-            main = main, xaxt = "n")
-        tempVal <- trunc(length(GraphRange)/nAxisPos)
+        plot(yn,
+            ylim = c(min(yn), max(yn)), type = "n", ylab = ylab, xlab = xlab,
+            main = main, xaxt = "n"
+        )
+        tempVal <- trunc(length(GraphRange) / nAxisPos)
         xPos <- c(0:nAxisPos) * tempVal
         axis(1, at = xPos, labels = colnames(X)[xPos + startP + offside])
         lines(yn)
@@ -72,7 +80,7 @@ get_zoom_windows <- function(data_bucket, ppm, exclusion_zones_borders = NULL, p
     }
 
     excluded_zone <- sort(unlist(exclusion_zones_borders))
-    nb_zones <- length(excluded_zone)/2
+    nb_zones <- length(excluded_zone) / 2
     n <- length(excluded_zone)
 
     match_ppm <- function(value) {
@@ -107,15 +115,19 @@ get_zoom_windows <- function(data_bucket, ppm, exclusion_zones_borders = NULL, p
     windows
 }
 
-plot_bucketed_spectra <- function(data_bucket, ppm, exclusion_zones_borders = NULL,
-    graph_type = c("None", "Overlay", "One_per_individual"), output_graph, ppm_precision = 2) {
+plot_bucketed_spectra <- function(
+  data_bucket, ppm, exclusion_zones_borders = NULL,
+  graph_type = c("None", "Overlay", "One_per_individual"), output_graph, ppm_precision = 2
+) {
     graph_type <- match.arg(graph_type)
     if (graph_type == "None") {
         return(invisible(NULL))
     }
 
-    windows <- get_zoom_windows(data_bucket, ppm, exclusion_zones_borders = exclusion_zones_borders,
-        ppm_precision = ppm_precision)
+    windows <- get_zoom_windows(data_bucket, ppm,
+        exclusion_zones_borders = exclusion_zones_borders,
+        ppm_precision = ppm_precision
+    )
 
     pdf(output_graph, onefile = TRUE)
     on.exit(dev.off(), add = TRUE)
@@ -133,8 +145,11 @@ plot_bucketed_spectra <- function(data_bucket, ppm, exclusion_zones_borders = NU
                 spectra <- data.frame(t(data_bucket[window_rows, i, drop = FALSE]))
                 colnames(spectra) <- rownames(data_bucket)[window_rows]
                 drawSpec(spectra, xlab = "", ylab = "Intensity", main = if (w ==
-                  1)
-                  colnames(data_bucket)[i] else "")
+                    1) {
+                    colnames(data_bucket)[i]
+                } else {
+                    ""
+                })
             }
         }
     }

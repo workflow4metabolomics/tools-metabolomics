@@ -1,5 +1,9 @@
-<tool id="checkFormat" name="Check Format" version="4.0.0+galaxy0" license="CECILL-2.1" profile="23.0">
+<tool id="checkFormat" name="Check Format" version="4.0.0+galaxy1" license="CECILL-2.1" profile="23.0">
   <description>Checking/formatting the sample and variable names of the dataMatrix, sampleMetadata, and variableMetadata files</description>
+  <edam_operations>
+      <edam_operation>operation_0336</edam_operation> <!-- Format validation -->
+  </edam_operations>
+
   
   <requirements>
     <requirement type="package" version="4.3.3">r-base</requirement>

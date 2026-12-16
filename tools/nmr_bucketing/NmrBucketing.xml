@@ -1,4 +1,4 @@
-<tool id="NmrBucketing" name="NMR_Bucketing" version="2.0.3" profile="21.05">
+<tool id="NmrBucketing" name="NMR_Bucketing" version="2.0.4" profile="21.05">
 
     <description>Bucketing and integration of NMR Bruker raw data</description>
 
@@ -129,7 +129,7 @@
     </outputs>
 
     <tests>
-        <test>
+        <test expect_num_outputs="5">
             <conditional name="inputs">
                 <param name="input" value="zip_file" />
                 <param name="zip_file" value="test_bruker.zip" ftype="zip" />
@@ -154,7 +154,7 @@
             <output name="sampleOut" file="expected_sampleMetadata.tabular" />
             <output name="variableOut" file="expected_variableMetadata.tabular" />
         </test>
-        <test>
+        <test expect_num_outputs="4">
             <conditional name="inputs">
                 <param name="input" value="tsv_file" />
                 <param name="tsv_file" value="test_spectra.tsv" ftype="tabular" />
@@ -226,13 +226,13 @@ Input files
 
 **Choose your inputs**
 
-You have three methods for your inputs:
+You have two methods for your inputs:
 
 | Zip file (recommended): You can put a zip file containing your inputs as raw Bruker files: myinputs.zip (containing all your conditions as sub-directories).
 | Tsv file: You can put a tsv file containing your inputs as preprocessed spectra: myinputs.tsv (containing all your conditions in columns and chemical shifts in rows).
 
 .. image:: ./static/images/Mth_Architecture_Repertoire_Bruker.png
-:width: 800
+   :width: 800
 
 ----------
 Parameters
@@ -313,7 +313,7 @@ Working example
 Under construction
 
 .. image:: ./static/images/Mth_Travaux.png
-:width: 100
+   :width: 100
 
     </help>
     <citations>

@@ -4,4 +4,4 @@ homepage_url: http://workflow4metabolomics.org
 long_description: 'Part of the W4M project: http://workflow4metabolomics.org'
 name: normalization
 owner: marie-tremblay-metatoul
-remote_repository_url: https://github.com/workflow4metabolomics/normalization
+remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/normalization

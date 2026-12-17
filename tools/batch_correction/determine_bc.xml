@@ -52,8 +52,9 @@
       <param name="dataMatrix" value="input-determinebc-dataMatrix.tsv"/>
       <param name="sampleMetadata" value="input-determinebc-sampleMetadata.tsv"/>
       <param name="ref_factor" value="batch"/>
-      <param name="option" value="hide"/>
-      <param name="span" value="none"/>
+      <conditional name="advance">
+        <param name="option" value="hide"/>
+      </conditional>
       <output name="out_preNormSummary" file="output-determinebc-preNormSummary.txt"/>
     </test>
   </tests>

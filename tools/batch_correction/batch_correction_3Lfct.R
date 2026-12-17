@@ -470,7 +470,6 @@ normloess <- function(xb, detail = "no", vref = 1, b, span = NULL, valneg = "non
 }
 
 
-
 norm_QCpool <- function(x, nbid, outlog, fact, metaion, detail = "no", NormMoyPool = FALSE, NormInt = FALSE, method = "linear", span = "none", valNull = "0",
                         sm_meta = list(
                             batch = "batch", injectionOrder = "injectionOrder", sampleType = "sampleType",
@@ -641,9 +640,6 @@ norm_QCpool <- function(x, nbid, outlog, fact, metaion, detail = "no", NormMoyPo
     names(res.norm) <- c("dataMatrix", "variableMetadata", "sampleMetadata")
     return(res.norm)
 }
-
-
-
 
 
 acplight <- function(ids, scaling = "uv", indiv = FALSE, indcol = NULL) {

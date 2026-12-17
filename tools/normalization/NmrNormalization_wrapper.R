@@ -77,7 +77,11 @@ if (!runExampleL) {
 ## Parameters Loading
 ## -------------------
 # Inputs
-data <- read.table(argLs[["dataMatrix"]], check.names = FALSE, header = TRUE, sep = "\t", row.names = 1)
+data <- read.table(argLs[["dataMatrix"]], check.names = FALSE, header = TRUE, sep = "\t")
+# keep the original name of the identifier column to write it back unchanged
+id_column_name <- names(data)[1]
+rownames(data) <- data[[1]]
+data[[1]] <- NULL
 names <- rownames(data)
 ## Add a test to check if all values are numercical
 if (!all(vapply(data, is.numeric, FUN.VALUE = FALSE))) {
@@ -162,7 +166,7 @@ if (graphique != "None") {
 ## -------
 # Data
 data_normalized <- cbind(rownames(data_normalized), data_normalized)
-colnames(data_normalized) <- c("Variable", colnames(data_normalized)[-1])
+colnames(data_normalized) <- c(id_column_name, colnames(data_normalized)[-1])
 write.table(data_normalized, file = argLs$dataMatrixOut, quote = FALSE, row.names = FALSE, sep = "\t")
 
 

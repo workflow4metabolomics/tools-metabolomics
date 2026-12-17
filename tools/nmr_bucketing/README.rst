@@ -5,6 +5,7 @@ Changelog/News
 **Version 2.0.4**
 
 - Refactoring, tool metadata updates and compact test data
+- Modernized wrapper profile and dependencies, added TSV datatype support and improved help documentation
 
 **Version 2.0.2 - 21/04/2017**
 

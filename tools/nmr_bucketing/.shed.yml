@@ -6,3 +6,4 @@ long_description: 'Part of the W4M project: http://workflow4metabolomics.org'
 name: nmr_bucketing
 owner: marie-tremblay-metatoul
 remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/tools/nmr_bucketing
+type: unrestricted

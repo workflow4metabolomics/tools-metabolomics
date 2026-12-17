@@ -1,9 +1,12 @@
-<tool id="NMR_Preprocessing" name="NMR_Preprocessing" version="@WRAPPER_VERSION@+galaxy2">
+<tool id="NMR_Preprocessing" name="NMR_Preprocessing" version="@WRAPPER_VERSION@+galaxy3">
     <description> Preprocessing of 1D NMR spectra </description>
 
     <macros>
         <import>macros.xml</import>
     </macros>
+    <edam_topics>
+        <edam_topic>topic_0593</edam_topic> <!-- NMR -->
+    </edam_topics>
 
     <requirements>
             <requirement type="package" version="3.4.4">r-ggplot2</requirement>

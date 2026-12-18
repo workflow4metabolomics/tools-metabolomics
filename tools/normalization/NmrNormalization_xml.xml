@@ -1,6 +1,10 @@
-<tool id="normalization" name="Normalization" version="1.0.7+galaxy2">
+<tool id="normalization" name="Normalization" version="1.0.7+galaxy3">
 
     <description> Normalization of (preprocessed) spectra </description>
+    <edam_operations>
+        <edam_operation>operation_3214</edam_operation> <!-- Spectral analysis -->
+        <edam_operation>operation_3435</edam_operation> <!-- Standardisation and normalisation -->
+    </edam_operations>
 
     <requirements>
           <requirement type="package" version="1.1_4">r-batch</requirement>

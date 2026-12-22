@@ -1,4 +1,4 @@
-<tool id="xcms_plot_eic" name="xcms plot eic" version="@TOOL_VERSION@+galaxy0" profile="21.09">
+<tool id="xcms_plot_eic" name="xcms plot eic" version="@TOOL_VERSION@+galaxy1" profile="21.09">
     <description>Plot the extracted ion chromatogram (EIC) from mzML file</description>
     <macros>
         <import>macros_xcms_plot.xml</import>
@@ -22,7 +22,7 @@ sessionInfo()
 mse = readMsExperiment(file.path('${input}'))
 offset = ${tolerance_ppm} * 1e-6 * ${mz_value}
 chr = chromatogram(mse, mz = ${mz_value} + c(-offset, offset), msLevel = ${mslevel})
-png(filename = '${output_filename}')
+png(filename = '${output_filename}', width = 1280, height = 1024, res = 150, pointsize = 12)
 plot(chr)
 dev.off()
         </configfile>

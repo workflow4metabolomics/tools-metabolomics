@@ -1,0 +1,396 @@
+<tool id="msdial_console" name="MS-DIAL" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="24.2">
+    <description>detect, annotate and align LC-MS features</description>
+    <macros>
+        <token name="@TOOL_VERSION@">5.5.261105</token>
+        <token name="@VERSION_SUFFIX@">9</token>
+        <token name="@NEGATIVE_RUN@">AlignResult-synthetic_batch_01_plate_02_well_A01_sample_03_replicate_04_timepoint_05_injection_06_centroid_dda_negative_ion_acquisition_series_07_quality_control_reference</token>
+        <token name="@LONG_RUN_PREFIX@">plasma_cohort_07_plate_12_well_C08_pooled_quality_control_positive_ion_DDA_batch_03_sample_019_technical_replicate_02_injection_05_chromatography_method_01_instrument_QTOF_column_HILIC_extraction_protocol_04_processing_series_06</token>
+        <xml name="ms_data_type" tokens="level">
+            <param name="ms@LEVEL@_data_type" type="select" label="MS@LEVEL@ data type">
+                <option value="Centroid" selected="true">Centroid</option>
+                <option value="Profile">Profile</option>
+            </param>
+        </xml>
+        <xml name="run_spectrum" tokens="sample">
+            <element name="@SAMPLE@" ftype="msp">
+                <assert_contents>
+                    <yield/>
+                </assert_contents>
+            </element>
+        </xml>
+    </macros>
+    <xrefs>
+        <xref type="bio.tools">ms_dial</xref>
+    </xrefs>
+    <requirements>
+        <container type="docker">ghcr.io/systemsomicslab/msdial-console:@TOOL_VERSION@-r3</container>
+    </requirements>
+    <required_files>
+        <include path="stage_inputs.py"/>
+    </required_files>
+    <version_command>/opt/msdial/MSDIALCUI --version</version_command>
+    <command detect_errors="exit_code"><![CDATA[
+mkdir input results &&
+## Link the runs into input/ under their sample labels and, with a sample table, write samples.csv.
+python3 '$__tool_directory__/stage_inputs.py' '$staging' &&
+#if $sample_table
+    ## Show the table MS-DIAL reads in the job's standard output.
+    cat samples.csv &&
+    #set $msdial_input = 'samples.csv'
+#else
+    #set $msdial_input = 'input'
+#end if
+#if $library
+    ln -s -- '$library' library.msp &&
+#end if
+slots=\${GALAXY_SLOTS:-1} &&
+{ cat '$method_settings' && printf '\nNumber of threads: %s\n' "\$slots"; } > method.txt &&
+## MS-DIAL uses ProcessorCount / 2 export workers and needs at least one.
+DOTNET_PROCESSOR_COUNT=\$((slots < 2 ? 2 : slots)) /opt/msdial/MSDIALCUI lcms --input '$msdial_input' --method method.txt --output results &&
+alignment=results/\$(basename results/AlignResult-*.mzTab .mzTab) &&
+mv "\$alignment.mzTab" '$aligned' &&
+mv "\${alignment}_Height.txt" '$heights' &&
+mv "\$alignment.mdmsp" '$aligned_spectra'
+    ]]></command>
+    <configfiles>
+        <configfile name="method_settings"><![CDATA[MS1 data type: $ms1_data_type
+MS2 data type: $ms2_data_type
+Acquisition type: $acquisition_type
+Ion mode: $polarity
+Searched adduct ions: ${'[M-H]-' if str($polarity) == 'Negative' else '[M+H]+'}
+Minimum peak height: $detection.min_peak_height
+Minimum peak width: $detection.min_peak_width
+Mass slice width: $detection.mass_slice_width
+Smoothing level: $detection.smoothing_level
+MS1 tolerance for centroid: $detection.ms1_tolerance
+MS2 tolerance for centroid: $detection.ms2_tolerance
+Together with alignment: True
+Retention time tolerance for alignment: $alignment.rt_tolerance
+MS1 tolerance for alignment: $alignment.ms1_tolerance
+#if $library
+MSP file path: library.msp
+MS1 tolerance for MSP-based annotation: $annotation.ms1_tolerance
+MS2 tolerance for MSP-based annotation: $annotation.ms2_tolerance
+Minimum spectrum match for MSP-based annotation: $annotation.min_matched_peaks
+#end if
+]]></configfile>
+        <configfile name="staging"><![CDATA[
+## What stage_inputs.py has to know, as JSON.
+#import json
+#set $run_list = [{'name': str(run.element_identifier), 'id': run.id, 'path': str(run)} for run in $runs]
+#set $table = str($sample_table) if $sample_table else None
+#set $config = {'runs': $run_list, 'sample_table': $table, 'acquisition_type': str($acquisition_type)}
+$json.dumps($config)
+]]></configfile>
+    </configfiles>
+    <inputs>
+        <param name="runs" argument="--input" type="data" format="mzml" multiple="true" label="LC-MS runs (mzML)"/>
+        <param name="sample_table" type="data" format="csv" optional="true" label="Sample table (MS-DIAL input CSV)" help="Optional CSV with one row per run. The file name in file_path must be the name of a selected run, and every selected run must be listed once. The file_type, class_id, acquisition_type, batch_order, analytical_order and factor columns are passed to MS-DIAL."/>
+        <param name="polarity" type="select" label="Ion mode">
+            <option value="Positive" selected="true">Positive</option>
+            <option value="Negative">Negative</option>
+        </param>
+        <param name="acquisition_type" type="select" label="Acquisition type" help="Applies to every run, unless the sample table gives a run its own acquisition_type.">
+            <option value="DDA" selected="true">Data-dependent acquisition (DDA)</option>
+            <option value="SWATH">Windowed data-independent acquisition (SWATH)</option>
+            <option value="AIF">All-ion fragmentation (AIF)</option>
+        </param>
+        <expand macro="ms_data_type" level="1"/>
+        <expand macro="ms_data_type" level="2"/>
+        <param name="library" type="data" format="msp" optional="true" label="MS/MS reference library (MSP)" help="Select a spectral library to annotate features by their fragment spectra."/>
+        <section name="detection" title="Peak detection" expanded="false">
+            <param name="min_peak_height" type="integer" value="1000" min="0" max="2147483647" label="Minimum peak height (intensity)"/>
+            <param name="min_peak_width" type="integer" value="5" min="1" label="Minimum peak width (data points)"/>
+            <param name="mass_slice_width" type="float" value="0.1" label="Mass slice width (Da)">
+                <validator type="in_range" min="0" exclude_min="true" message="Mass slice width must be positive."/>
+            </param>
+            <param name="smoothing_level" type="integer" value="3" min="0" label="Smoothing level (data points)"/>
+            <param name="ms1_tolerance" type="float" value="0.01" min="0" label="MS1 centroid tolerance (Da)"/>
+            <param name="ms2_tolerance" type="float" value="0.025" min="0" label="MS2 centroid tolerance (Da)"/>
+        </section>
+        <section name="alignment" title="Alignment" expanded="false">
+            <param name="rt_tolerance" type="float" value="0.1" min="0" label="Retention time tolerance (minutes)"/>
+            <param name="ms1_tolerance" type="float" value="0.015" min="0" label="MS1 tolerance (Da)"/>
+        </section>
+        <section name="annotation" title="MSP library matching" expanded="false" help="These settings apply when a reference library is selected.">
+            <param name="ms1_tolerance" type="float" value="0.01" min="0" label="Precursor mass tolerance (Da)"/>
+            <param name="ms2_tolerance" type="float" value="0.025" min="0" label="Fragment mass tolerance (Da)"/>
+            <param name="min_matched_peaks" type="integer" value="3" min="0" label="Minimum number of matched peaks"/>
+        </section>
+    </inputs>
+    <outputs>
+        <data name="aligned" format="mztab2" label="${tool.name} on ${on_string}: aligned features (mzTab-M)"/>
+        <data name="heights" format="tabular" label="${tool.name} on ${on_string}: peak heights"/>
+        <data name="aligned_spectra" format="msp" label="${tool.name} on ${on_string}: aligned spectra (MSP)"/>
+        <collection name="peaks" type="list" label="${tool.name} on ${on_string}: peaks per run">
+            <discover_datasets pattern="(?P&lt;designation&gt;.+)\.mdpeak$" directory="results" ext="tabular"/>
+        </collection>
+        <collection name="spectra" type="list" label="${tool.name} on ${on_string}: spectra per run (MSP)">
+            <discover_datasets pattern="(?P&lt;designation&gt;.+)\.mdmsp$" directory="results" ext="msp"/>
+        </collection>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="5">
+            <param name="runs" value="peak.mzML"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line line="MTD&#9;mzTab-version&#9;2.0.0-M"/>
+                    <has_line line="MTD&#9;assay[1]&#9;peak"/>
+                    <has_line_matching expression="SMF\t.*\t150\.1234\t.*"/>
+                </assert_contents>
+            </output>
+            <output name="heights">
+                <assert_contents>
+                    <has_text text="Average Mz"/>
+                    <has_line_matching expression=".*\tpeak"/>
+                </assert_contents>
+            </output>
+            <output name="aligned_spectra" ftype="msp">
+                <assert_contents>
+                    <has_line line="PRECURSORMZ: 150.1234"/>
+                    <has_line line="Num Peaks: 4"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="1">
+                <element name="peak">
+                    <assert_contents>
+                        <has_text text="Precursor m/z"/>
+                        <has_text text="150.12340"/>
+                    </assert_contents>
+                </element>
+            </output_collection>
+            <output_collection name="spectra" type="list" count="1">
+                <expand macro="run_spectrum" sample="peak">
+                    <has_text text="|MS1SCAN=12|MS2SCAN=13|"/>
+                </expand>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="peak.mzML,peak.mzML"/>
+            <section name="detection">
+                <param name="min_peak_height" value="750"/>
+            </section>
+            <param name="library" value="example.msp"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line_matching expression="SME\t.*MspDB:Test compound\t.*ms_run\[\d+\]:ms1scanID=\d+ ms2scanID=\d+.*"/>
+                    <has_text text="abundance_assay[2]"/>
+                </assert_contents>
+            </output>
+            <output name="heights">
+                <assert_contents>
+                    <has_text text="Test compound"/>
+                    <has_text text="peak_2"/>
+                </assert_contents>
+            </output>
+            <output name="aligned_spectra" ftype="msp">
+                <assert_contents>
+                    <has_line line="NAME: Test compound"/>
+                    <has_text text="|EVIDENCE=ReferenceSpectrum|"/>
+                    <has_line line="Num Peaks: 4"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="2"/>
+            <output_collection name="spectra" type="list" count="2">
+                <expand macro="run_spectrum" sample="peak">
+                    <has_line line="NAME: Test compound"/>
+                </expand>
+                <expand macro="run_spectrum" sample="peak_2">
+                    <has_line line="NAME: Test compound"/>
+                </expand>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="@NEGATIVE_RUN@.mzML,AlignResult-negative.mzML"/>
+            <param name="polarity" value="Negative"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t(?:@NEGATIVE_RUN@|.*~0a6a16b9e4d434ef)$"/>
+                </assert_contents>
+            </output>
+            <output name="aligned_spectra" ftype="msp">
+                <assert_contents>
+                    <has_line line="IONMODE: Negative"/>
+                    <has_line line="PRECURSORTYPE: [M-H]-"/>
+                </assert_contents>
+            </output>
+            <output_collection name="spectra" type="list" count="2">
+                <expand macro="run_spectrum" sample="AlignResult-negative">
+                    <has_line line="IONMODE: Negative"/>
+                </expand>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="peak.mzML"/>
+            <param name="library" value="example.msp"/>
+            <section name="annotation">
+                <param name="min_matched_peaks" value="10"/>
+            </section>
+            <output name="aligned_spectra" ftype="msp">
+                <assert_contents>
+                    <has_line line="Num Peaks: 4"/>
+                    <has_text text="|EVIDENCE=UnmatchedSpectrum|"/>
+                </assert_contents>
+            </output>
+            <output_collection name="spectra" type="list" count="1">
+                <expand macro="run_spectrum" sample="peak">
+                    <has_line line="Num Peaks: 4"/>
+                    <has_text text="|EVIDENCE=UnmatchedSpectrum|"/>
+                </expand>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="peak.mzML,peak.mzML,peak_2.mzML,AlignResult-12345.mzML"/>
+            <output_collection name="peaks" type="list" count="4">
+                <element name="AlignResult-12345_2" ftype="tabular"/>
+                <element name="peak" ftype="tabular"/>
+                <element name="peak_2" ftype="tabular"/>
+                <element name="peak_3" ftype="tabular"/>
+            </output_collection>
+            <output_collection name="spectra" type="list" count="4">
+                <element name="AlignResult-12345_2" ftype="msp"/>
+                <element name="peak" ftype="msp"/>
+                <element name="peak_2" ftype="msp"/>
+                <element name="peak_3" ftype="msp"/>
+            </output_collection>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="@LONG_RUN_PREFIX@_B.mzML,@LONG_RUN_PREFIX@_A.mzML,@LONG_RUN_PREFIX@_A.mzML"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t.*~2baea92a[0-9a-f]*$"/>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t.*~6d266db4[0-9a-f]*$"/>
+                    <has_line_matching expression="MTD\tassay\[\d+\]\t.*~1b56935e[0-9a-f]*$"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="3"/>
+            <output_collection name="spectra" type="list" count="3"/>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="peak.mzML,peak_2.mzML"/>
+            <param name="sample_table" value="samples.csv" ftype="csv"/>
+            <param name="acquisition_type" value="SWATH"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line line="MTD&#9;assay[1]&#9;peak_2"/>
+                    <has_line line="MTD&#9;assay[1]-custom[1]&#9;[MS,MS:4000088,batch label,2]"/>
+                    <has_line line="MTD&#9;assay[1]-custom[2]&#9;[MS,MS:4000089,injection sequence label,7]"/>
+                    <has_line line="MTD&#9;assay[2]&#9;peak"/>
+                    <has_line line="MTD&#9;study_variable[1]&#9;pool"/>
+                    <has_line line="MTD&#9;study_variable[2]&#9;plasma"/>
+                </assert_contents>
+            </output>
+            <output name="heights">
+                <assert_contents>
+                    <has_line_matching expression=".*\tFile type\tQC\tSample"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="2">
+                <element name="peak" ftype="tabular"/>
+                <element name="peak_2" ftype="tabular"/>
+            </output_collection>
+            <output_collection name="spectra" type="list" count="2"/>
+            <assert_stdout>
+                <has_line line="input/peak_2.mzML,peak_2,DDA,raw/peak_2.mzML,ignored,QC,pool,DDA,2,7,1.0,NA"/>
+                <has_line line="input/peak.mzML,peak,SWATH,D:\data\peak.mzML,ignored,Sample,plasma,,1,3,2.0,Ctrl"/>
+            </assert_stdout>
+        </test>
+        <test expect_num_outputs="5">
+            <param name="runs" value="@LONG_RUN_PREFIX@_B.mzML,@LONG_RUN_PREFIX@_A.mzML"/>
+            <param name="sample_table" value="samples_long.csv" ftype="csv"/>
+            <output name="aligned">
+                <assert_contents>
+                    <has_line_matching expression="MTD\tassay\[1\]\t.*~2baea92a[0-9a-f]*$"/>
+                    <has_line_matching expression="MTD\tassay\[2\]\t.*~1b56935e[0-9a-f]*$"/>
+                    <has_line line="MTD&#9;study_variable[1]&#9;treated"/>
+                    <has_line line="MTD&#9;study_variable[2]&#9;control"/>
+                </assert_contents>
+            </output>
+            <output_collection name="peaks" type="list" count="2"/>
+            <output_collection name="spectra" type="list" count="2"/>
+        </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML"/>
+            <param name="sample_table" value="samples.csv" ftype="csv"/>
+            <assert_stderr>
+                <has_line line="Sample table: row 1: raw/peak_2.mzML does not match a selected run."/>
+            </assert_stderr>
+        </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML,peak_2.mzML,AlignResult-12345.mzML"/>
+            <param name="sample_table" value="samples.csv" ftype="csv"/>
+            <assert_stderr>
+                <has_line line="Sample table: selected run AlignResult-12345 is not listed."/>
+            </assert_stderr>
+        </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML,peak.mzML"/>
+            <param name="sample_table" value="samples.csv" ftype="csv"/>
+            <assert_stderr>
+                <has_line line="Sample table: two selected runs are named peak. Rename one of them."/>
+            </assert_stderr>
+        </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML"/>
+            <param name="sample_table" value="samples_dia.csv" ftype="csv"/>
+            <assert_stderr>
+                <has_line line="Sample table: row 1: acquisition_type must be DDA, SWATH or AIF, not DIA."/>
+            </assert_stderr>
+        </test>
+        <test expect_failure="true">
+            <param name="runs" value="peak.mzML"/>
+            <param name="sample_table" value="samples_short_row.csv" ftype="csv"/>
+            <assert_stderr>
+                <has_line line="Sample table: row 1 has a different number of fields (1) than the header (2)."/>
+            </assert_stderr>
+        </test>
+    </tests>
+    <help><![CDATA[
+MS-DIAL detects chromatographic peaks in LC-MS runs, deconvolves their spectra
+and aligns features across samples. Supply one or more mzML files acquired in
+the same polarity. Choose the ion mode, acquisition type and MS1/MS2 data types
+that match your runs. The defaults are positive-ion centroid DDA. Select an MSP
+library from your Galaxy history to annotate features by their fragment spectra.
+
+Galaxy builds the MS-DIAL method from the form. Open **Peak detection** to set
+the minimum peak height and width, smoothing and mass tolerances. **Alignment**
+controls the retention-time and mass tolerances used to match features across
+runs. **MSP library matching** controls the precursor and fragment tolerances
+and the minimum number of matched peaks. Other LC-MS settings use the MS-DIAL
+defaults. Alignment is enabled for every run, and MS-DIAL uses the CPU slots
+allocated by Galaxy.
+
+To describe the runs, select a sample table in MS-DIAL's `input CSV format
+<https://systemsomicslab.github.io/msdial5tutorial/consoleapp.html#input-csv-format>`_:
+a header and one comma-separated row per run. ``file_path`` is required. Its
+folder part is ignored, and its file name must be the Galaxy name of a selected
+run, with or without ``.mzML``. List every selected run exactly once, and make
+sure no two selected runs share a name. MS-DIAL reads ``file_type``
+(``Sample``, ``Standard``, ``QC`` or ``Blank``), ``class_id``,
+``acquisition_type`` (``DDA``, ``SWATH`` or ``AIF``), ``batch_order``,
+``analytical_order`` and ``factor``, and ignores other columns.
+Runs without an ``acquisition_type`` use the acquisition type selected in the
+form. ``file_name`` is not used, because sample identifiers come from the
+Galaxy input names. MS-DIAL processes the runs in row order and uses the first
+row as the alignment reference. Quoted fields are not supported. Every row
+needs as many fields as the header: a field may be left empty, but an empty
+``class_id`` is a class without a name. If Galaxy does not detect the upload
+as ``csv``, set its datatype to ``csv``.
+
+The mzTab-M output records aligned features, assay abundances and identification
+evidence. The peak-height matrix reports one intensity column per sample. The
+peak tables collection contains detections before alignment, one table per run.
+MS-DIAL's ``.mdmsp`` files appear in Galaxy as an MSP dataset of representative
+spectra for the aligned features and an MSP collection with one file of peak
+spectra per run.
+Sample identifiers come from the Galaxy input names with the mzML extension
+removed. For example, two runs named ``plasma.mzML`` appear as ``plasma`` and
+``plasma_2``. Unsupported filename characters become underscores. Names that
+are too long for MS-DIAL's intermediate files or Galaxy's output collections
+are shortened and given a hash of the full sample label. Reordering the inputs
+preserves the sample labels.
+    ]]></help>
+    <citations>
+        <citation type="doi">10.1038/s41467-024-54137-w</citation>
+    </citations>
+</tool>

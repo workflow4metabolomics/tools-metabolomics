@@ -1,0 +1,5 @@
+consensus_index	consensus_uid	S1.mzML	S2.mzML	S3.mzML
+0	7234428838376828091	observed	observed	observed
+1	11305809587296483236	observed	observed	observed
+2	6419113144523700297	observed	observed	requantified
+3	6599559945876552964	observed	observed	missing_no_candidate

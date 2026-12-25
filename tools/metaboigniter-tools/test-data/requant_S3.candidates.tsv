@@ -1,0 +1,3 @@
+sample	map_index	consensus_index	consensus_uid	target_id	target_mz	target_rt	consensus_rt	window_min	window_max	n_observed	charge	status	rejection_reason	failed_checks	fill_feature_uid	candidate_rt	candidate_apex_rt	rt_error_s	ffmi_masserror_ppm	model_status	model_area	raw_intensity	exported_intensity	left_width	right_width	apex_signal_fraction	peak_apex_int	overlapping_original_uids
+S3	2	2	6419113144523700297	requant_2_6419113144523700297	400.20000000000005	130.0	130.0	100.0	160.0	2	1	accepted				130.0	130.0	0.0	3.654497771776771e-05	0 (valid)	67.67843623280916	133.2540283203125	67.67843623280916	116.5	143.5	1.0	9.0	
+S3	2	3	6599559945876552964	requant_2_6599559945876552964	500.25	170.0	170.0	140.0	200.0	2	1	no_candidate	no_candidate	no_candidate														

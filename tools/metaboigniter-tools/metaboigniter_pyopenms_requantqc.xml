@@ -1,0 +1,122 @@
+<tool id="metaboigniter_pyopenms_requantqc" name="metaboigniter requantification QC" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>accept or reject the FeatureFinderMetaboIdent candidates of a sample</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/requantification_qc.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+## the sample identifier written by the library builder; a sample without targets has none, and then it is not used
+sample=\$(awk -F '\t' 'NR == 2 { print \$1; exit }' '$targets' | tr -c 'A-Za-z0-9._\n-' '_') &&
+sample=\${sample:-no_targets} &&
+python '$__tool_directory__/bin/requantification_qc.py'
+    --sample "\$sample"
+    --targets '$targets'
+    --originals '$originals'
+    #if $candidates
+        --candidates '$candidates'
+    #end if
+    --mz-window $mz_window
+    --min-apex-signal-fraction $min_apex_signal_fraction
+    --output-candidates '$out_candidates'
+    --output-fills '$out_fills'
+    ]]></command>
+    <inputs>
+        <param name="targets" type="data" format="tabular" label="Targets" help="The 'targets' output of metaboigniter build requantification library for this sample."/>
+        <param name="originals" type="data" format="tabular" label="Original features" help="The 'original features' output of metaboigniter build requantification library for the same sample."/>
+        <param name="candidates" type="data" format="featurexml" optional="true" label="FeatureFinderMetaboIdent candidates" help="The featureXML of FeatureFinderMetaboIdent run with the library of this sample. Leave empty only for a sample without targets."/>
+        <param argument="--mz-window" type="float" value="10.0" label="FeatureFinderMetaboIdent m/z window" help="The extract:mz_window used for FeatureFinderMetaboIdent (ppm if at least 1, otherwise Th). Half of it is the tolerance for the overlap with original features.">
+            <validator type="in_range" min="0" exclude_min="true" message="Must be greater than zero"/>
+        </param>
+        <param argument="--min-apex-signal-fraction" type="float" value="0.3" min="0" max="1" label="Minimum apex signal fraction" help="Fraction of the scans within 3 s of the candidate apex that must have signal."/>
+    </inputs>
+    <outputs>
+        <data name="out_candidates" format="tabular" label="${tool.name} on ${on_string}: candidates"/>
+        <data name="out_fills" format="tabular" label="${tool.name} on ${on_string}: fills"/>
+    </outputs>
+    <tests>
+        <!-- S3: one accepted fill, one target without candidate -->
+        <test expect_num_outputs="2">
+            <param name="targets" value="requant_S3.targets.tsv" ftype="tabular"/>
+            <param name="originals" value="requant_S3.originals.tsv" ftype="tabular"/>
+            <param name="candidates" value="requant_S3.ffmi.featureXML" ftype="featurexml"/>
+            <output name="out_candidates" file="requant_S3.candidates.tsv" ftype="tabular"/>
+            <output name="out_fills" file="requant_S3.fills.tsv" ftype="tabular"/>
+        </test>
+        <!-- S1: no targets, so no candidates input -->
+        <test expect_num_outputs="2">
+            <param name="targets" value="requant_S1.targets.tsv" ftype="tabular"/>
+            <param name="originals" value="requant_S1.originals.tsv" ftype="tabular"/>
+            <output name="out_candidates" file="requant_S1.candidates.tsv" ftype="tabular"/>
+            <output name="out_fills" file="requant_S1.fills.tsv" ftype="tabular"/>
+        </test>
+        <!-- an original feature at the candidate position rejects the fill (S2 features stand in for S3 here) -->
+        <test expect_num_outputs="2">
+            <param name="targets" value="requant_S3.targets.tsv" ftype="tabular"/>
+            <param name="originals" value="requant_S2.originals.tsv" ftype="tabular"/>
+            <param name="candidates" value="requant_S3.ffmi.featureXML" ftype="featurexml"/>
+            <output name="out_candidates">
+                <assert_contents>
+                    <has_n_lines n="3"/>
+                    <has_text text="rejected"/>
+                    <has_text text="existing_signal_overlap"/>
+                </assert_contents>
+            </output>
+            <output name="out_fills">
+                <assert_contents>
+                    <has_n_lines n="1"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help format="markdown"><![CDATA[
+Second step of the metaboigniter requantification of one sample: hard
+quality control of the *FeatureFinderMetaboIdent* candidates for the targets of
+*metaboigniter build requantification library*. Every target gets exactly one
+row: `accepted`, `rejected` (with the first failing check and the list of all
+failing checks) or `no_candidate`. Rejected targets stay missing.
+
+`requantification_qc.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
+
+## Inputs
+
+- **Targets** and **Original features**: outputs of *metaboigniter build
+  requantification library* for this sample.
+- **FeatureFinderMetaboIdent candidates**: featureXML of *FeatureFinderMetaboIdent*
+  run on the sample's mzML with the library of this sample. Not needed (and not
+  allowed to contain features) for a sample without targets.
+- **m/z window**: the `extract:mz_window` of *FeatureFinderMetaboIdent* (pipeline
+  parameter `--extract_mz_window_featurefindermetaboident_openms`, default 10).
+- **Minimum apex signal fraction**: pipeline parameter
+  `--requantification_min_apex_signal_fraction` (default 0.3).
+
+## Checks
+
+In this order (the first failing check is the rejection reason):
+malformed QC metadata, overlap with an original feature of the same sample, no
+MS1 peak at the apex, apex outside the target RT window, elution model not valid,
+too few scans with signal around the apex, signal shared with another candidate,
+duplicate feature identity. Problems that point to a pipeline fault rather than
+a bad candidate (e.g. a candidate label that is not a target) stop the tool.
+
+## Outputs
+
+- **candidates**: one row per target with status, rejection reason, candidate
+  RT/apex, mass error, model status and area, intensities and the QC values.
+- **fills**: the accepted targets (`sample`, `map_index`, `consensus_index`,
+  `consensus_uid`, `target_id`, `rt`, `mz`, `intensity`, `charge`), to be
+  inserted by *metaboigniter gap-fill consensus map*.
+
+## Notes
+
+*FeatureFinderMetaboIdent* 3.6 exits with status 8 when it finds no candidate
+for any target of a sample. nf-core/metaboigniter turns this case (and only
+this case) into an empty feature map; the Galaxy *FeatureFinderMetaboIdent*
+wrapper does not, so such a job fails.
+    ]]></help>
+    <expand macro="citations"/>
+    <expand macro="creator_requant"/>
+</tool>

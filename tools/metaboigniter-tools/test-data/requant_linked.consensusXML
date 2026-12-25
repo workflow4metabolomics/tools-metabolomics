@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="https://www.openms.de/xml-stylesheet/ConsensusXML.xsl" ?>
+<consensusXML version="1.7" id="cm_17254118271416329465" experiment_type="label-free" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/OpenMS/OpenMS/develop/share/OpenMS/SCHEMAS/ConsensusXML_1_7.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<dataProcessing completion_time="2026-12-10T12:23:01">
+		<software name="FeatureLinkerUnlabeledKD" version="3.6.0" />
+		<processingAction name="Feature grouping" />
+		<UserParam type="stringList" name="parameter: in" value="[S1.featureXML,S2.featureXML,S3.featureXML]"/>
+		<UserParam type="string" name="parameter: out" value="linked.consensusXML"/>
+		<UserParam type="string" name="parameter: log" value=""/>
+		<UserParam type="int" name="parameter: debug" value="0"/>
+		<UserParam type="int" name="parameter: threads" value="1"/>
+		<UserParam type="string" name="parameter: no_progress" value="true"/>
+		<UserParam type="string" name="parameter: force" value="false"/>
+		<UserParam type="string" name="parameter: test" value="false"/>
+		<UserParam type="string" name="parameter: keep_subelements" value="false"/>
+		<UserParam type="string" name="parameter: algorithm:mz_unit" value="ppm"/>
+		<UserParam type="int" name="parameter: algorithm:nr_partitions" value="100"/>
+		<UserParam type="string" name="parameter: algorithm:warp:enabled" value="true"/>
+		<UserParam type="float" name="parameter: algorithm:warp:rt_tol" value="100.0"/>
+		<UserParam type="float" name="parameter: algorithm:warp:mz_tol" value="5.0"/>
+		<UserParam type="float" name="parameter: algorithm:warp:max_pairwise_log_fc" value="0.5"/>
+		<UserParam type="float" name="parameter: algorithm:warp:min_rel_cc_size" value="0.5"/>
+		<UserParam type="int" name="parameter: algorithm:warp:max_nr_conflicts" value="0"/>
+		<UserParam type="float" name="parameter: algorithm:link:rt_tol" value="30.0"/>
+		<UserParam type="float" name="parameter: algorithm:link:mz_tol" value="10.0"/>
+		<UserParam type="string" name="parameter: algorithm:link:charge_merging" value="With_charge_zero"/>
+		<UserParam type="string" name="parameter: algorithm:link:adduct_merging" value="Any"/>
+		<UserParam type="float" name="parameter: algorithm:distance_RT:exponent" value="1.0"/>
+		<UserParam type="float" name="parameter: algorithm:distance_RT:weight" value="1.0"/>
+		<UserParam type="float" name="parameter: algorithm:distance_MZ:exponent" value="2.0"/>
+		<UserParam type="float" name="parameter: algorithm:distance_MZ:weight" value="1.0"/>
+		<UserParam type="float" name="parameter: algorithm:distance_intensity:exponent" value="1.0"/>
+		<UserParam type="float" name="parameter: algorithm:distance_intensity:weight" value="1.0"/>
+		<UserParam type="string" name="parameter: algorithm:distance_intensity:log_transform" value="enabled"/>
+		<UserParam type="float" name="parameter: algorithm:LOWESS:span" value="0.666666666666667"/>
+		<UserParam type="string" name="parameter: algorithm:LOWESS:auto_span" value="false"/>
+		<UserParam type="float" name="parameter: algorithm:LOWESS:auto_span_min" value="0.15"/>
+		<UserParam type="float" name="parameter: algorithm:LOWESS:auto_span_max" value="0.8"/>
+		<UserParam type="int" name="parameter: algorithm:LOWESS:auto_min_neighbors" value="5"/>
+		<UserParam type="int" name="parameter: algorithm:LOWESS:auto_k_folds" value="5"/>
+		<UserParam type="string" name="parameter: algorithm:LOWESS:auto_metric" value="mae"/>
+		<UserParam type="string" name="parameter: algorithm:LOWESS:auto_span_grid" value=""/>
+		<UserParam type="int" name="parameter: algorithm:LOWESS:num_iterations" value="3"/>
+		<UserParam type="float" name="parameter: algorithm:LOWESS:delta" value="-1.0"/>
+		<UserParam type="string" name="parameter: algorithm:LOWESS:interpolation_type" value="cspline"/>
+		<UserParam type="string" name="parameter: algorithm:LOWESS:extrapolation_type" value="four-point-linear"/>
+	</dataProcessing>
+	<mapList count="3">
+		<map id="0" name="S1.mzML" unique_id="14087073084874278096" label="" size="4">
+		</map>
+		<map id="1" name="S2.mzML" unique_id="1509874654419807914" label="" size="4">
+		</map>
+		<map id="2" name="S3.mzML" unique_id="588523869100354386" label="" size="2">
+		</map>
+	</mapList>
+	<consensusElementList>
+		<consensusElement id="e_7234428838376828091" quality="0.182459" charge="1">
+			<centroid rt="50.0" mz="200.099999999999994" it="6.335701e05"/>
+			<groupedElementList>
+				<element map="0" id="11891908655613437042" rt="50.0" mz="200.099999999999909" it="6.131324e05" charge="1"/>
+				<element map="1" id="14346357777874059200" rt="50.0" mz="200.099999999999966" it="7.357588e05" charge="1"/>
+				<element map="2" id="15907096740414665343" rt="50.0" mz="200.100000000000023" it="5.518191e05" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_11305809587296483236" quality="0.377765" charge="1">
+			<centroid rt="90.0" mz="300.150000000000034" it="1.2262648e06"/>
+			<groupedElementList>
+				<element map="0" id="14468898061196558887" rt="90.0" mz="300.150000000000034" it="1.2262648e06" charge="1"/>
+				<element map="1" id="5037195625825270026" rt="90.0" mz="300.14999999999992" it="1.1036382e06" charge="1"/>
+				<element map="2" id="9242253253073982091" rt="90.0" mz="300.150000000000034" it="1.3488911e06" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_6419113144523700297" quality="0.349145" charge="1">
+			<centroid rt="130.0" mz="400.200000000000045" it="1.686114e06"/>
+			<groupedElementList>
+				<element map="0" id="9325754493891385088" rt="130.0" mz="400.199999999999932" it="1.839397e06" charge="1"/>
+				<element map="1" id="12301892486345634394" rt="130.0" mz="400.200000000000102" it="1.5328309e06" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+		<consensusElement id="e_6599559945876552964" quality="0.184528" charge="1">
+			<centroid rt="170.0" mz="500.25" it="8.890419e05"/>
+			<groupedElementList>
+				<element map="0" id="14902609006596567488" rt="170.0" mz="500.25" it="9.196985e05" charge="1"/>
+				<element map="1" id="14373122919149175595" rt="170.0" mz="500.25" it="8.5838525e05" charge="1"/>
+			</groupedElementList>
+		</consensusElement>
+	</consensusElementList>
+</consensusXML>

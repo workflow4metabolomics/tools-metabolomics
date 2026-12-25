@@ -1,0 +1,130 @@
+<tool id="metaboigniter_pyopenms_msmapping" name="metaboigniter map MS/MS to consensus map" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>annotate consensus features with the MS/MS spectra of the input files</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements_pyopenms"/>
+    <required_files>
+        <include path="bin/extract_mapping.py"/>
+    </required_files>
+    <expand macro="version_command_pyopenms"/>
+    <command detect_errors="aggressive"><![CDATA[
+#import re
+#set $names = []
+#for $mzml in $mzml_files
+    #set $safe = re.sub(r'[^\w.-]', '_', str($mzml.element_identifier))
+    #set $safe = re.sub(r'\.(?:mzml|mzxml|mgf|txt)$', '', $safe, flags=re.IGNORECASE)
+    #set $names = $names + [$safe]
+#end for
+#if len(set($names)) != len($names)
+    echo 'ERROR: the mzML collection contains duplicate element identifiers.' >&2 &&
+    exit 1 &&
+#end if
+mkdir -p spectra &&
+#for $i, $mzml in enumerate($mzml_files)
+    ln -s '$mzml' 'spectra/${names[$i]}.mzML' &&
+#end for
+python '$__tool_directory__/bin/extract_mapping.py'
+    --consensus_input '$consensus_input'
+    --mzml_file_paths
+    #for $name in $names
+        'spectra/${name}.mzML'
+    #end for
+    --output '$output'
+    --rt_tolerance $rt_tolerance
+    --mz_tolerance $mz_tolerance
+    #if $annotate_ids_with_subelements
+        --annotate_ids_with_subelements
+    #end if
+    #if $measure_from_subelements
+        --measure_from_subelements
+    #end if
+    #if $ignore_charge
+        --ignore_charge
+    #end if
+    ]]></command>
+    <inputs>
+        <param name="consensus_input" type="data" format="consensusxml" label="Consensus map" help="ConsensusXML to annotate, e.g. the output of MetaboliteAdductDecharger plus C13 detection."/>
+        <param name="mzml_files" type="data" format="mzml" multiple="true" min="1" label="MS/MS (mzML) files" help="The MS2 mzML files. The position of a file in this list is stored as map index on the mapped identifications, so the order must match the order of the maps in the consensus map."/>
+        <section name="mapping" title="Mapping options" expanded="false">
+            <param argument="--rt_tolerance" type="float" value="5.0" min="0" label="Retention time tolerance (s)"/>
+            <param argument="--mz_tolerance" type="float" value="20.0" min="0" label="m/z tolerance (ppm)"/>
+            <param argument="--annotate_ids_with_subelements" type="boolean" checked="true" label="Move identifications to the sub-elements of a consensus feature" help="If set, peptide identifications are attached to the feature handles instead of the consensus feature."/>
+            <param argument="--measure_from_subelements" type="boolean" checked="true" label="Measure the m/z and retention time from the sub-elements" help="If set, the sub-element (meta) data are used for the matching instead of the consensus feature position."/>
+            <param argument="--ignore_charge" type="boolean" checked="false" label="Ignore the charge state when matching" help="Assign identifications regardless of whether the charge of the spectrum matches the charge of the consensus feature."/>
+        </section>
+    </inputs>
+    <outputs>
+        <data name="output" format="consensusxml" label="${tool.name} on ${on_string}: annotated consensus map"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="consensus_input" value="three_maps.consensusXML" ftype="consensusxml"/>
+            <param name="mzml_files" value="tiny_ms2.mzML" ftype="mzml"/>
+            <section name="mapping">
+                <param name="rt_tolerance" value="100.0"/>
+                <param name="mz_tolerance" value="100.0"/>
+            </section>
+            <output name="output">
+                <assert_contents>
+                    <has_text text="spectrum_index"/>
+                    <has_text text="id_file"/>
+                    <has_text text="tiny_ms2.mzML"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_num_outputs="1">
+            <param name="consensus_input" value="three_maps.consensusXML" ftype="consensusxml"/>
+            <param name="mzml_files" value="tiny_ms2.mzML,tiny_ms2b.mzML" ftype="mzml"/>
+            <section name="mapping">
+                <param name="rt_tolerance" value="100.0"/>
+                <param name="mz_tolerance" value="100.0"/>
+                <param name="annotate_ids_with_subelements" value="false"/>
+                <param name="measure_from_subelements" value="false"/>
+                <param name="ignore_charge" value="true"/>
+            </section>
+            <output name="output">
+                <assert_contents>
+                    <has_text text="id_file"/>
+                    <has_text text="id_file_index"/>
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help format="markdown"><![CDATA[
+Maps MS/MS spectra onto the features of a consensus map and records, for every
+mapped spectrum, which input file it came from.
+
+`extract_mapping.py` is vendored from [nf-core/metaboigniter](https://github.com/nf-core/metaboigniter) (MIT licence).
+
+## Inputs
+
+- **Consensus map**: ConsensusXML that carries the feature positions to map
+  spectra to.
+- **MS/MS (mzML) files**: one or more mzML files with MS2 spectra. The position
+  of a file in the list becomes its `id_file_index`; therefore the order must
+  match the map order used when the consensus map was built. The files are staged
+  under their element identifier, so the `id_file` meta value of a mapped
+  spectrum is the element identifier of its file.
+- **Mapping options**: retention time tolerance (seconds), m/z tolerance (ppm),
+  and how identifications are attached to the consensus features.
+
+Defaults follow the metaboigniter pipeline parameters: `rt_tolerance` 5 s,
+`mz_tolerance` 20 ppm, identifications are attached to the sub-elements and
+measured from them.
+
+## Outputs
+
+ConsensusXML in which every consensus feature has peptide identifications for the
+spectra that fall within the tolerances. Each identification carries
+
+- `spectrum_index`: spectrum index in its mzML file,
+- `id_file`: file name of the mzML file,
+- `id_file_index`: position of that file in the input list.
+
+These meta values are what *metaboigniter generate search parameters* needs to
+write the SIRIUS `.ms` and MGF files.
+    ]]></help>
+    <expand macro="citations"/>
+    <expand macro="creator"/>
+</tool>

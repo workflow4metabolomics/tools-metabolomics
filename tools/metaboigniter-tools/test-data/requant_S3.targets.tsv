@@ -1,0 +1,3 @@
+sample	map_index	consensus_index	consensus_uid	target_id	target_mz	target_rt	consensus_rt	window_min	window_max	handle_rt_min	handle_rt_max	n_observed	charge
+S3	2	2	6419113144523700297	requant_2_6419113144523700297	400.20000000000005	130.0	130.0	100.0	160.0	130.0	130.0	2	1
+S3	2	3	6599559945876552964	requant_2_6599559945876552964	500.25	170.0	170.0	140.0	200.0	170.0	170.0	2	1

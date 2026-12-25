@@ -1,0 +1,35 @@
+<macros>
+    <token name="@TOOL_VERSION@">2.1.0</token>
+    <token name="@VERSION_SUFFIX@">0</token>
+    <token name="@PROFILE@">24.2</token>
+    <!-- The scripts under bin/ are vendored from nf-core/metaboigniter
+         (bin/, release 2.1.0, commit e0e612cb24a674bdc637df95cf4d5bfc2ec4ebc8, MIT licence) -->
+    <xml name="requirements_pyopenms">
+        <requirements>
+            <requirement type="package" version="3.6.0">pyopenms</requirement>
+        </requirements>
+    </xml>
+    <xml name="version_command_pyopenms">
+        <version_command><![CDATA[python -c "import pyopenms; print(pyopenms.__version__)"]]></version_command>
+    </xml>
+    <xml name="creator">
+        <creator>
+            <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
+            <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
+        </creator>
+    </xml>
+    <xml name="creator_requant">
+        <creator>
+            <person givenName="Matthias" familyName="Bernt" email="m.bernt@ufz.de"/>
+            <organization name="Helmholtz Centre for Environmental Research - UFZ" url="https://www.ufz.de/"/>
+            <person givenName="Franziska" familyName="Nicolaus" email="f.nicolaus@fz-juelich.de"/>
+            <organization name="Forschungszentrum Jülich" url="https://www.fz-juelich.de/"/>
+        </creator>
+    </xml>
+    <xml name="citations">
+        <citations>
+            <citation type="doi">10.5281/zenodo.4743790</citation>
+            <citation type="doi">10.1038/nmeth.3959</citation>
+        </citations>
+    </xml>
+</macros>

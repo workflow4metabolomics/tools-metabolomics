@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# flake8: noqa  (vendored verbatim from nf-core/metaboigniter bin/; kept unmodified, style issues are upstream)
+# flake8: noqa  (vendored from nf-core/metaboigniter bin/; local fixes are marked)
 
 # Written by Payam Emami and Axel Walter and released under the MIT license.
 
@@ -446,7 +446,9 @@ for cons_i in range(consensus_map.size()):
                 + "\n"
             )
 
-    most_common_charge = max(all_precursor_charges, key=all_precursor_charges.get)
+    # Local fix: 'most_common_charge = max(all_precursor_charges, ...)' was
+    # unused and raised ValueError when no mapped spectrum had a precursor
+    # charge, before the empty_spectra check below.
 
     if empty_spectra == True:
         continue

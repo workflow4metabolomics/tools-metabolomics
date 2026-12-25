@@ -13,10 +13,11 @@ output files were created by running the tools on them. The fixtures of the
 
     python generate_test_data.py --requant <output dir>
 
-writes three synthetic centroided MS1 runs S1-S3.mzML for the requantification
-tools instead. They are not part of the test data; generate_requant_test_data.sh
-runs the nf-core/metaboigniter 2.1.0 requantification chain (OpenMS 3.6) on them
-and writes the requant_* fixtures.
+writes three synthetic centroided MS1 runs S1-S3.mzML for the
+requantification tools instead. They are not part of the test data;
+generate_requant_test_data.sh runs the nf-core/metaboigniter 2.1.0
+requantification chain (OpenMS 3.6) on them and writes the requant_*
+fixtures.
 """
 
 import math
@@ -189,11 +190,12 @@ REQUANT_COMPOUNDS = [
 
 
 def make_requant_run(sample, path, sigma_s=3.0, rt_step_s=0.5):
-    """Gaussian elution profiles (with one isotope trace) on random background."""
+    """Gaussian elution peaks (one isotope trace) on random background."""
     # fixed seed per sample: the fixtures are reproducible
     rng = np.random.default_rng({"S1": 1, "S2": 2, "S3": 3}[sample])
     experiment = py.MSExperiment()
-    for scan, rt in enumerate(np.arange(0.0, 200.0 + 1e-9, rt_step_s), start=1):
+    rt_values = np.arange(0.0, 200.0 + 1e-9, rt_step_s)
+    for scan, rt in enumerate(rt_values, start=1):
         mz_values, intensities = [], []
         for mono_mz, apex_rt, apex in REQUANT_COMPOUNDS:
             height = apex.get(sample, 0.0) * math.exp(
@@ -211,7 +213,8 @@ def make_requant_run(sample, path, sigma_s=3.0, rt_step_s=0.5):
         spectrum.setMSLevel(1)
         spectrum.setRT(float(rt))
         spectrum.setType(py.SpectrumSettings.SpectrumType.CENTROID)
-        spectrum.setNativeID(f"controllerType=0 controllerNumber=1 scan={scan}")
+        native_id = f"controllerType=0 controllerNumber=1 scan={scan}"
+        spectrum.setNativeID(native_id)
         order = np.argsort(mz_values)
         spectrum.set_peaks(
             (
@@ -270,6 +273,7 @@ def main():
     ]
     make_consensus(path("many_features.consensusXML"), 1, many_features)
     write_text(path("many_spectra.mgf"), MANY_SPECTRA)
+    write_text(path("empty.mgf"), "# no spectra\n")
 
     write_text(
         path("sirius_sample.tsv"),

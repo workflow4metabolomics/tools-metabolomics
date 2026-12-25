@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# flake8: noqa  (vendored verbatim from nf-core/metaboigniter bin/; kept unmodified, style issues are upstream)
+# flake8: noqa  (vendored from nf-core/metaboigniter bin/; local fixes are marked)
 
 # Written by Payam Emami and Axel Walter and released under the MIT license.
 
@@ -24,6 +24,12 @@ def split_file(input_file, num_parts, output_dir, input_type):
         delimiter = ">compound"
     else:
         raise ValueError("Unsupported file format. Only .mgf and .ms are supported.")
+
+    if not spectra:
+        # Local fix: an input without spectra has nothing to split. Without
+        # this, num_parts becomes 0 and the division below raises
+        # ZeroDivisionError.
+        return
 
     num_parts = min(len(spectra), num_parts)
     spectra_per_file = len(spectra) // num_parts

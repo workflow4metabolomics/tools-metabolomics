@@ -16,6 +16,7 @@ python '$__tool_directory__/bin/split_mgf.py'
     --file_type '$file_type'
     --num_parts $num_parts
     --output out/ &&
+ls out/* >/dev/null 2>&1 || { echo 'ERROR: the input file contains no spectra to split.' >&2; exit 1; } &&
 ls out/
     ]]></command>
     <inputs>
@@ -138,6 +139,11 @@ ls out/
                 </element>
             </output_collection>
         </test>
+        <test expect_failure="true">
+            <param name="input" value="empty.mgf" ftype="mgf"/>
+            <param name="file_type" value="mgf"/>
+            <param name="num_parts" value="2"/>
+        </test>
     </tests>
     <help format="markdown"><![CDATA[
 Splits an MGF file or a SIRIUS `.ms` file into roughly equal parts so that the
@@ -163,7 +169,8 @@ no datatype for the `.ms` format.
 ## Outputs
 
 A list collection with one file per part. The first block (the MGF header) is
-repeated in every part.
+repeated in every part. An input without any spectrum is rejected with an error
+message.
     ]]></help>
     <expand macro="citations"/>
     <expand macro="creator"/>

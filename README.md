@@ -131,6 +131,22 @@ A Tool for automated Optimization of XCMS Parameters
  We strongly encourage you to read the `documentation <https://isoplot.readthedocs.io/en/latest/>`_ before using Isoplot.
 
 
+### [ms2query](tools/ms2query)
+MS2Query - analogue and exact-match MS/MS library search
+Searches MS/MS spectra against a mass spectral library and reports both exact
+matches and chemically similar analogues, combining MS2Deepscore, Spec2Vec and a
+random forest model. Libraries are installed once per Galaxy instance with the
+[ms2query_data_manager](data_managers/data_manager_ms2query_library), so query
+jobs run offline and libraries are not copied into user histories.
+
+
+### [ms2query_data_manager](data_managers/data_manager_ms2query_library)
+MS2Query library data manager
+Installs pre-trained MS2Query libraries (GNPS 15-12-2021, positive and negative
+mode) from Zenodo into the `ms2query_libraries` tool data table used by the
+MS2Query tool.
+
+
 ### [msnbase_readmsdata](tools/msnbase_readmsdata)
 Reads as set of XML-based mass-spectrometry data files and
 generates an MSnExp object. This function uses the functionality

@@ -1,0 +1,13 @@
+categories:
+  - Metabolomics
+description: '[W4M][LC-MS] MS2Query library data manager'
+long_description: |
+  Installs pre-trained MS2Query libraries (GNPS 15-12-2021 positive and negative
+  mode, MS2Query 1.2.x model format) from Zenodo and registers them in the
+  ms2query_libraries tool data table used by the MS2Query tool. Library files are
+  stored server side, so query jobs need no network access.
+homepage_url: https://github.com/iomega/ms2query
+remote_repository_url: https://github.com/workflow4metabolomics/tools-metabolomics/tree/master/data_managers/data_manager_ms2query_library
+name: data_manager_ms2query_library
+owner: workflow4metabolomics
+type: unrestricted
